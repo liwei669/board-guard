@@ -27,10 +27,16 @@ try {
   const report=auditNetlist(readFileSync(safe(manifest.input),'utf8'),read(manifest.config));
   const missing=expected.expectedFindings.filter(e=>!report.findings.some(f=>subset(f,e)));
   const unexpected=report.findings.filter(f=>!expected.expectedFindings.some(e=>subset(f,e)));
-  const passed=!missing.length&&!unexpected.length&&!report.unverified.length;
+  // A case may pin down how much of the netlist was actually reviewed, so a
+  // narrowed reviewScope cannot turn a failing case green by skipping parts.
+  // A narrowed run must also declare its scale: otherwise the case is rejected.
+  const coverageMismatch=expected.coverage?!subset(report.coverage,expected.coverage):report.coverage.skippedComponents>0;
+  const passed=!missing.length&&!unexpected.length&&!report.unverified.length&&!coverageMismatch;
   const result={caseId:id,generatedAt:new Date().toISOString(),status:passed?'PASSED':'FAILED',
-    reason:passed?'Expected diagnostic matched within the declared scope':'Expected diagnostic missing, unexpected findings, or unresolved evidence',
-    input:manifest.input,provenance:read(manifest.provenance),expected,missing,unexpected,report,
+    reason:passed?'Expected diagnostic matched within the declared scope'
+      :coverageMismatch&&!expected.coverage?'A narrowed review must declare expected coverage in the case file'
+      :'Expected diagnostic missing, unexpected findings, unresolved evidence, or coverage mismatch',
+    input:manifest.input,provenance:read(manifest.provenance),expected,missing,unexpected,coverageMismatch,report,
     limitation:'This is a diagnostic comparison against saved or hand-authored fixtures; it does not execute a model or perform live EDA repair.'};
   mkdirSync(resolve(root,'out/cases'),{recursive:true});
   writeFileSync(resolve(root,`out/cases/${id}.result.json`),JSON.stringify(result,null,2)+'\n');

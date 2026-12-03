@@ -174,3 +174,40 @@ test('an address pin on an undeclared net requires review instead of an invented
 test('an unknown rule name is rejected rather than silently ignored', () => {
   assert.throws(() => auditNetlist(case03, { rails: { GND: 0 }, rules: ['MAGIC'] }), /Unsupported rule/);
 });
+
+const withUnlistedPart = () => {
+  const mixed = clone(before);
+  mixed.components.ext = { props: { Designator: 'U9', 'Manufacturer Part': 'UNLISTED-SENSOR' },
+    pinInfoMap: { '1': { number: '1', name: 'OUT', net: 'I2C_SDA' } } };
+  return mixed;
+};
+
+test('reviewScope judges only declared parts and reports the rest as skipped, not unknown', () => {
+  const report = auditNetlist(withUnlistedPart(), { ...config, reviewScope: { components: ['U1', 'R1'] } });
+  assert.equal(report.findings.length, 1);
+  assert.ok(!report.unverified.some(u => u.code === 'UNKNOWN_PART'));
+  assert.deepEqual([report.coverage.components, report.coverage.reviewedComponents,
+    report.coverage.skippedComponents], [3, 2, 1]);
+  assert.deepEqual(report.coverage.reviewScope, ['R1', 'U1']);
+  assert.match(report.limitation, /other 1 were not examined/);
+});
+
+test('a part declared in scope still needs a profile', () => {
+  const report = auditNetlist(withUnlistedPart(), { ...config, reviewScope: { components: ['U1', 'R1', 'U9'] } });
+  assert.ok(report.unverified.some(u => u.code === 'UNKNOWN_PART' && u.component === 'U9'));
+  assert.equal(report.coverage.skippedComponents, 0);
+});
+
+test('rules only evaluate the declared scope', () => {
+  const report = auditNetlist(case03, { ...case03Config, reviewScope: { components: ['U2'] } });
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedI2cTargets, 1);
+  assert.equal(report.coverage.reviewedComponents, 1);
+});
+
+test('a malformed or unverifiable reviewScope is rejected instead of silently auditing nothing', () => {
+  assert.throws(() => auditNetlist(before, { ...config, reviewScope: [] }), /must be an object/);
+  assert.throws(() => auditNetlist(before, { ...config, reviewScope: { components: [] } }), /nonempty array/);
+  assert.throws(() => auditNetlist(before, { ...config, reviewScope: { components: ['U1', 'U1'] } }), /Duplicate/);
+  assert.throws(() => auditNetlist(before, { ...config, reviewScope: { components: ['U404'] } }), /not present/);
+});

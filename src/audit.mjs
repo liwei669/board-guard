@@ -11,6 +11,32 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : object(
 export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'I2C_ADDRESS_CONFLICT'];
 const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
 
+// A complex board rarely has a curated profile for every part. config.reviewScope
+// declares which designators this run is allowed to judge; everything else is
+// reported as skipped instead of being turned into UNKNOWN_PART noise. Absent
+// scope keeps the original whole-netlist behavior.
+function normalizeReviewScope(input, components) {
+  if (input === undefined) return null;
+  if (!object(input)) throw new Error('config.reviewScope must be an object when provided.');
+  if (!Array.isArray(input.components) || !input.components.length) {
+    throw new Error('config.reviewScope.components must be a nonempty array of designators.');
+  }
+  const declared = new Set();
+  for (const designator of input.components) {
+    if (typeof designator !== 'string' || !designator) {
+      throw new Error('config.reviewScope.components must contain nonempty designator strings.');
+    }
+    if (declared.has(designator)) throw new Error(`Duplicate designator in reviewScope: ${designator}`);
+    declared.add(designator);
+  }
+  const known = new Set(components.map(component => component.designator));
+  const missing = [...declared].filter(designator => !known.has(designator));
+  if (missing.length) {
+    throw new Error(`reviewScope references designators not present in the netlist: ${missing.join(', ')}`);
+  }
+  return declared;
+}
+
 export function normalizeNetlist(input) {
   const raw = typeof input === 'string' ? JSON.parse(input.replace(/^\uFEFF/, '')) : input;
   if (!object(raw) || raw.version !== '2.0.0' || !object(raw.components) || !Object.keys(raw.components).length) {
@@ -62,11 +88,16 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   const enabled = new Set(rules);
 
   const rails = config.rails;
+  const reviewedDesignators = normalizeReviewScope(config.reviewScope, netlist.components);
+  const reviewed = reviewedDesignators
+    ? netlist.components.filter(component => reviewedDesignators.has(component.designator))
+    : netlist.components;
+  const skippedComponents = netlist.components.length - reviewed.length;
   const profileFor = component => profiles.find(p => p.manufacturerPart === component.manufacturerPart
     && (!p.supplierPart || p.supplierPart === component.supplierPart));
   const findings = [], unverified = [], proposals = [];
   const connections = new Map();
-  for (const component of netlist.components) {
+  for (const component of reviewed) {
     if (!profileFor(component)) unverified.push({ code: 'UNKNOWN_PART', component: component.designator,
       message: 'No verified electrical profile for this part.' });
     for (const pin of component.pins) if (pin.net) {
@@ -77,7 +108,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
 
   let checkedPullups = 0;
   if (enabled.has('PULLUP_OVERVOLTAGE')) {
-    for (const module of netlist.components) {
+    for (const module of reviewed) {
       const profile = profileFor(module);
       if (profile?.kind !== 'digital-module') continue;
       const supply = module.pins.find(pin => pin.number === profile.supplyPin);
@@ -137,7 +168,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
 
   let checkedEnablePins = 0;
   if (enabled.has('ENABLE_FLOATING')) {
-    for (const component of netlist.components) {
+    for (const component of reviewed) {
       const profile = profileFor(component);
       if (!profile?.notFloatingPins) continue;
       for (const [number, name] of Object.entries(profile.notFloatingPins)) {
@@ -163,7 +194,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   let checkedI2cTargets = 0;
   if (enabled.has('I2C_ADDRESS_CONFLICT')) {
     const targets = [];
-    for (const component of netlist.components) {
+    for (const component of reviewed) {
       const profile = profileFor(component);
       if (profile?.kind !== 'i2c-target') continue;
       const pinOf = (number, name) => {
@@ -223,15 +254,20 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     }
   }
 
+  const scopeLimitation = reviewedDesignators
+    ? ` Only ${reviewed.length} declared components were reviewed; the other ${skippedComponents} were not examined, and no conclusion is drawn about them.`
+    : '';
   return {
     schemaVersion: 2, generatedAt: new Date().toISOString(),
     mode: 'deterministic-electrical-proof', projectId: netlist.projectId,
     status: findings.length ? 'ISSUES_FOUND' : unverified.length ? 'REVIEW_REQUIRED' : 'SUPPORTED_RULE_PASSED',
     fingerprint: netlistFingerprint(input), findings, unverified, proposals,
-    coverage: { components: netlist.components.length, checkedPullups, checkedEnablePins, checkedI2cTargets,
+    coverage: { components: netlist.components.length, reviewedComponents: reviewed.length,
+      skippedComponents, reviewScope: reviewedDesignators ? [...reviewedDesignators].sort() : null,
+      checkedPullups, checkedEnablePins, checkedI2cTargets,
       rules, declaredRails: rails },
     assumptions: config,
-    limitation: 'Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.',
+    limitation: 'Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.' + scopeLimitation,
   };
 }
 
