@@ -99,9 +99,10 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       return profile.deviceName === component.props.DeviceName
         && (!profile.supplierPart || profile.supplierPart === component.supplierPart);
     }
-    return Boolean(profile.manufacturerPart)
-      && profile.manufacturerPart === component.manufacturerPart
-      && (!profile.supplierPart || profile.supplierPart === component.supplierPart);
+    const aliases = profile.manufacturerPartAliases || [];
+    const mpnMatches = Boolean(profile.manufacturerPart)
+      && (profile.manufacturerPart === component.manufacturerPart || aliases.includes(component.manufacturerPart));
+    return mpnMatches && (!profile.supplierPart || profile.supplierPart === component.supplierPart);
   });
   const findings = [], unverified = [], proposals = [];
   const familyOnly = [];

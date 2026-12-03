@@ -51,6 +51,7 @@
     },
     {
       "manufacturerPart": "TMP102",
+      "manufacturerPartAliases": ["TMP102AIDRLR"],
       "kind": "i2c-target",
       "supplyPin": "5",
       "supplyPinName": "V+",

@@ -312,3 +312,28 @@ test('enabling the pull-up rule on a profile without input pins reports unsuppor
   assert.ok(report.unverified.some(item => item.code === 'NO_SUPPORTED_PULLUPS'));
   assert.equal(report.coverage.checkedPullups, 0);
 });
+
+test('vendor library values with ohm signs and inductors are parsed', () => {
+  assert.equal(parsePassiveValue('10kΩ').ohms, 10000);
+  assert.equal(parsePassiveValue('100kΩ').ohms, 100000);
+  assert.equal(parsePassiveValue('4.7uH').family, 'inductor');
+  assert.ok(Math.abs(parsePassiveValue('4.7uH').henries - 4.7e-6) < 1e-12);
+});
+
+test('footprint and designator hints classify parts that carry only a vendor part number', () => {
+  const part = (designator, footprint, pins) => ({
+    props: { Designator: designator, FootprintName: footprint },
+    pins: Array.from({ length: pins }, (_, index) => ({ number: String(index + 1), name: String(index + 1), net: '' })),
+  });
+  assert.equal(classifyComponent(part('D5', 'LED0603-RD', 2)).family, 'led');
+  assert.equal(classifyComponent(part('TP1', 'TEST-SMD_L2.7-W1.0', 1)).family, 'testpoint');
+  assert.equal(classifyComponent(part('U7', 'SOT-23-6_L2.9-W1.6-P0.95', 6)).family, 'ic');
+  assert.equal(classifyComponent(part('U9', '', 1)).family, 'unknown');
+});
+
+test('a full orderable TMP102 part number resolves through the alias list', () => {
+  const alias = clone(case03);
+  for (const component of Object.values(alias.components)) component.props['Manufacturer Part'] = 'TMP102AIDRLR';
+  const report = auditNetlist(alias, case03Config);
+  assert.ok(report.findings.some(item => item.rule === 'I2C_ADDRESS_CONFLICT'));
+});

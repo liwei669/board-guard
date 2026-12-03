@@ -5,10 +5,14 @@
 // an electrical limit; limits still come from curated device profiles.
 
 const CAPACITANCE = /^(\d+(?:\.\d+)?)\s*(p|n|u|µ)F\b/i;
-const RESISTANCE = /^(\d+(?:\.\d+)?)\s*(k|m|r|Ω|ohm)?\s*$/i;
+const INDUCTANCE = /^(\d+(?:\.\d+)?)\s*(p|n|u|µ)H\b/i;
+// Accepts 10k, 10kΩ, 10 kOhm, 0R, 330, 10mΩ. The unit letter and the ohm sign
+// are separate groups because real library values write both ("10kΩ").
+const RESISTANCE = /^(\d+(?:\.\d+)?)\s*(k|m|r)?\s*(?:Ω|ohms?)?\s*$/i;
 
 const CAP_SCALE = { p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6 };
-const RES_SCALE = { k: 1e3, m: 1e-3, r: 1, 'Ω': 1, ohm: 1 };
+const IND_SCALE = { p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6 };
+const RES_SCALE = { k: 1e3, m: 1e-3, r: 1, '': 1 };
 
 export function parsePassiveValue(value) {
   if (typeof value !== 'string') return null;
@@ -17,6 +21,9 @@ export function parsePassiveValue(value) {
 
   const cap = text.match(CAPACITANCE);
   if (cap) return { family: 'capacitor', farads: Number(cap[1]) * CAP_SCALE[cap[2].toLowerCase()] };
+
+  const ind = text.match(INDUCTANCE);
+  if (ind) return { family: 'inductor', henries: Number(ind[1]) * IND_SCALE[ind[2].toLowerCase()] };
 
   const res = text.match(RESISTANCE);
   if (res) {
@@ -31,24 +38,58 @@ export function parseResistorOhms(value) {
   return parsed?.family === 'resistor' ? parsed.ohms : null;
 }
 
+// Footprint names are the most reliable family hint on boards drawn from a
+// vendor library: R0603, C0603, LED0603, SOT-23, TEST-SMD, RELAY-TH, ...
+const FOOTPRINT_FAMILIES = [
+  [/^R\d|^RES/i, 'resistor'],
+  [/^C\d|^CAP/i, 'capacitor'],
+  [/^L\d|^IND/i, 'inductor'],
+  [/^LED/i, 'led'],
+  [/^D\d|^DIODE|^SOD|^SMA|^SMB|^SMC/i, 'diode'],
+  [/^F\d|^FUSE/i, 'fuse'],
+  [/^TEST/i, 'testpoint'],
+  [/^SW/i, 'switch'],
+  [/^RELAY/i, 'relay'],
+  [/^CONN|^HDR|^KF|^TYPE-C|^FPC|^PZ|^XH/i, 'connector'],
+];
+
+const DESIGNATOR_FAMILIES = {
+  R: 'resistor', C: 'capacitor', L: 'inductor', D: 'diode', Q: 'transistor',
+  U: 'ic', J: 'connector', CN: 'connector', P: 'connector', SW: 'switch',
+  K: 'relay', TP: 'testpoint', F: 'fuse', JP: 'connector', LED: 'led',
+};
+
 export function classifyComponent(component) {
   const props = component.props || {};
   const text = [props.DeviceName, props.Name, props.Value, props.FootprintName].filter(Boolean).join(' ');
+  const footprint = String(props.FootprintName || '');
   const designator = String(props.Designator || '');
   const pinNames = component.pins.map(pin => String(pin.name).trim());
 
-  if (/\bLED\b/i.test(text)) return { family: 'led', basis: 'name' };
+  if (/(^|[^A-Z])LED([^A-Z]|$)/i.test(text) || /^LED/i.test(footprint)) return { family: 'led', basis: 'name' };
   if (/FERRITE|BEAD/i.test(text)) return { family: 'ferrite', basis: 'name' };
   if (/PTC|FUSE/i.test(text)) return { family: 'fuse', basis: 'name' };
 
   const parsed = parsePassiveValue(props.Value) || parsePassiveValue(props.Name);
   if (parsed) return { ...parsed, basis: 'value' };
 
+  for (const [pattern, family] of FOOTPRINT_FAMILIES) {
+    if (pattern.test(footprint)) return { family, basis: 'footprint' };
+  }
+
   if (component.pins.length === 3 && pinNames.length === 3
     && pinNames.every(name => /^[EBCGDS]$/i.test(name))) {
     return { family: 'transistor', basis: 'pin-names' };
   }
-  if (/^(JP|J|CN|P)\d+$/i.test(designator)) return { family: 'connector', basis: 'designator' };
+
+const DESIGNATOR_MIN_PINS = { ic: 3, relay: 3, switch: 2, transistor: 3 };
+
+  const prefix = designator.match(/^([A-Za-z]+)/)?.[1]?.toUpperCase();
+  if (prefix && DESIGNATOR_FAMILIES[prefix]) {
+    const family = DESIGNATOR_FAMILIES[prefix];
+    if (component.pins.length >= (DESIGNATOR_MIN_PINS[family] || 1)) return { family, basis: 'designator' };
+  }
+
   if (component.pins.length >= 8) return { family: 'ic', basis: 'pin-count' };
   return { family: 'unknown', basis: 'none' };
 }
