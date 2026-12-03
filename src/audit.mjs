@@ -236,7 +236,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         for (const peer of peers) {
           const other = peer.component.pins.find(candidate => candidate.number !== peer.pin.number);
           const family = classifyComponent(peer.component).family;
-          if (family === 'switch' || family === 'testpoint') continue;
+          if (family === 'switch' || family === 'testpoint' || family === 'connector') continue;
           if (family === 'capacitor') {
             if (other?.net && rails[other.net] !== 0) unknown = true;
             continue;
@@ -250,7 +250,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           }
           const peerProfile = profileFor(peer.component);
           if (peerProfile?.outputPins?.[peer.pin.number]) hasPullHigh = true;
-          else unknown = true;
+          else if (family === 'ic' || family === 'transistor') unknown = true;
         }
         if (hasPullLow && !hasPullHigh && !unknown) {
           const resistor = peers.find(peer => classifyComponent(peer.component).family === 'resistor'
