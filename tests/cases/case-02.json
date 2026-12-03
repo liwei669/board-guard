@@ -1,0 +1,8 @@
+{
+  "id": "case-02",
+  "title": "复位/使能脚缺少上拉且悬空",
+  "input": "samples/case-02/input.netlist.json",
+  "config": "samples/case-02/config.json",
+  "expected": "tests/expected/case-02.json",
+  "provenance": "samples/case-02/provenance.json"
+}

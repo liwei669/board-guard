@@ -1,0 +1,7 @@
+{
+  "kind": "actual-eda-export",
+  "source": "docs/demo/after.netlist.json",
+  "sha256": "06e4d6443d7c1052cea6fb0bd8ce953c6faefde86afc4af9f70c54bb7e17f937",
+  "newLiveRun": false,
+  "note": "The existing EN floating pin is selected from the real exported fragment; this is not a separately generated or measured reset circuit."
+}

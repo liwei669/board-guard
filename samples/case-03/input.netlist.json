@@ -1,0 +1,88 @@
+{
+  "version": "2.0.0",
+  "projectId": "synthetic-case-03-tmp102-address-conflict",
+  "components": {
+    "sensorA": {
+      "props": {
+        "Designator": "U2",
+        "Manufacturer": "Texas Instruments",
+        "Manufacturer Part": "TMP102",
+        "Supplier Part": "",
+        "Value": "TMP102"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "SCL",
+          "net": "I2C_SCL"
+        },
+        "2": {
+          "number": "2",
+          "name": "GND",
+          "net": "GND"
+        },
+        "3": {
+          "number": "3",
+          "name": "ALERT",
+          "net": ""
+        },
+        "4": {
+          "number": "4",
+          "name": "ADD0",
+          "net": "GND"
+        },
+        "5": {
+          "number": "5",
+          "name": "V+",
+          "net": "3V3"
+        },
+        "6": {
+          "number": "6",
+          "name": "SDA",
+          "net": "I2C_SDA"
+        }
+      }
+    },
+    "sensorB": {
+      "props": {
+        "Designator": "U3",
+        "Manufacturer": "Texas Instruments",
+        "Manufacturer Part": "TMP102",
+        "Supplier Part": "",
+        "Value": "TMP102"
+      },
+      "pinInfoMap": {
+        "1": {
+          "number": "1",
+          "name": "SCL",
+          "net": "I2C_SCL"
+        },
+        "2": {
+          "number": "2",
+          "name": "GND",
+          "net": "GND"
+        },
+        "3": {
+          "number": "3",
+          "name": "ALERT",
+          "net": ""
+        },
+        "4": {
+          "number": "4",
+          "name": "ADD0",
+          "net": "GND"
+        },
+        "5": {
+          "number": "5",
+          "name": "V+",
+          "net": "3V3"
+        },
+        "6": {
+          "number": "6",
+          "name": "SDA",
+          "net": "I2C_SDA"
+        }
+      }
+    }
+  }
+}

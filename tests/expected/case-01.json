@@ -1,0 +1,8 @@
+{
+  "caseId": "case-01",
+  "expectedFindings": [
+    { "rule": "PULLUP_RAIL_TOO_HIGH", "component": "U1", "pin": "18", "pinName": "IO4", "signalNet": "I2C_SDA", "resistor": "R1", "railNet": "5V" }
+  ],
+  "reason": "3.3 V 供电时 VIH 上限按手册表 6-3 为 VDD+0.3 V，受控支路被拉向声明的 5 V。",
+  "evidence": { "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet", "version": "2.2", "page": 21, "table": "6-3", "parameter": "VIH", "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf" }
+}

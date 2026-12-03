@@ -1,0 +1,8 @@
+{
+  "id": "case-03",
+  "title": "同一 I2C 总线两个 TMP102 地址冲突",
+  "input": "samples/case-03/input.netlist.json",
+  "config": "samples/case-03/config.json",
+  "expected": "tests/expected/case-03.json",
+  "provenance": "samples/case-03/provenance.json"
+}

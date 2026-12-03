@@ -1,0 +1,7 @@
+{
+  "kind": "actual-eda-export",
+  "source": "docs/demo/before.netlist.json",
+  "sha256": "19e38daefad138fa3d54f1fece8e6fd238ac5419e13ffaf1379b6f5412ab1021",
+  "newLiveRun": false,
+  "note": "Identical copy of the recorded fault export."
+}
