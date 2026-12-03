@@ -25,3 +25,8 @@ exports/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Node 与本机 EDA 会话（不公开本机会话、凭据或临时调用）
+node_modules/
+artifacts/runtime/
+!docs/logs/

@@ -1,0 +1,52 @@
+{
+  "verifiedAt": "2026-12-03T14:07:55.737Z",
+  "clientVersion": "4.1.123.e61f456f",
+  "scope": "Schematic connectivity only; no PCB routing or whole-board validation",
+  "projectFile": "C:\\Users\\PUBLIC_USER\\Documents\\LCEDA-Pro\\projects\\BoardGuard-Pullup-Demo-20261203\\boardguard-pullup-demo-20261203.eprj3",
+  "proposal": {
+    "kind": "reconnect-pullup",
+    "componentId": "gge2",
+    "component": "R1",
+    "pin": "1",
+    "fromNet": "5V",
+    "toNet": "3V3",
+    "expectedFingerprint": "67bdd2e86f22e3ae7c29d1758fd86b60a772db46b3cfd00e64aed9dc34828015",
+    "reason": "R1 pulls I2C_SDA toward 5 V; U1.IO4 specifies at most 3.6 V at a 3.3 V supply.",
+    "evidence": {
+      "publisher": "Espressif Systems",
+      "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
+      "version": "2.2",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+      "pdfSha256": "b53790a43866afb431ecc121d1b73d514aea1bf4934906f2eab630310528b1e0",
+      "pinTable": {
+        "page": 11,
+        "table": "3-1"
+      },
+      "voltageTable": {
+        "page": 21,
+        "table": "6-3",
+        "row": "VIH",
+        "conditions": "3.3 V, 25 C"
+      },
+      "interpretation": "High-level input range, not a prediction of actual pin voltage or a GPIO absolute-maximum rating.",
+      "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
+    }
+  },
+  "diff": {
+    "changedPins": 1,
+    "unrelatedComponentPropertiesAndConnectionsUnchanged": true
+  },
+  "beforeIssues": 1,
+  "afterIssues": 0,
+  "afterStatus": "SUPPORTED_RULE_PASSED",
+  "beforeFingerprint": "67bdd2e86f22e3ae7c29d1758fd86b60a772db46b3cfd00e64aed9dc34828015",
+  "afterFingerprint": "723bb6d4eee54f571d046a6c9767dd10d4097c8059b9f268a9d802d7616b6659",
+  "persistence": {
+    "verifiedAt": "2026-12-03T14:18:35.398Z",
+    "reopenedSavedLocalProject": true,
+    "sameComponentPropertiesAndConnections": true,
+    "projectPath": "C:\\Users\\PUBLIC_USER\\Documents\\LCEDA-Pro\\projects\\BoardGuard-Pullup-Demo-20261203\\boardguard-pullup-demo-20261203.eprj3",
+    "method": "Explicit DMT_Project.openProject(projectUuid) followed by page activation",
+    "clientCompatibilityNote": "CLI --path did not bind a current project in the tested headless sessions; copied-snapshot opening was not verified."
+  }
+}

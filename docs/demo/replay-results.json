@@ -1,0 +1,195 @@
+{
+  "replayedAt": "2026-12-03T14:12:59.632Z",
+  "results": [
+    {
+      "name": "真实故障工程的网表",
+      "expected": "ISSUES_FOUND",
+      "report": {
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-03T14:12:59.619Z",
+        "mode": "deterministic-electrical-proof",
+        "projectId": "9650a9fa9988c990621390b5c0164e4822fa2b844081c2a7d37e0e370b12c673",
+        "status": "ISSUES_FOUND",
+        "fingerprint": "67bdd2e86f22e3ae7c29d1758fd86b60a772db46b3cfd00e64aed9dc34828015",
+        "findings": [
+          {
+            "rule": "PULLUP_RAIL_TOO_HIGH",
+            "severity": "error",
+            "component": "U1",
+            "pin": "18",
+            "pinName": "IO4",
+            "signalNet": "I2C_SDA",
+            "resistor": "R1",
+            "resistorPin": "1",
+            "railNet": "5V",
+            "pullupVoltage": 5,
+            "supplyVoltage": 3.3,
+            "highInputLimit": 3.6,
+            "message": "R1 pulls I2C_SDA toward 5 V; U1.IO4 specifies at most 3.6 V at a 3.3 V supply.",
+            "qualification": "A voltage-compatibility risk under the declared undriven-input assumptions; pin voltage and damage are not simulated.",
+            "evidence": {
+              "publisher": "Espressif Systems",
+              "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
+              "version": "2.2",
+              "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+              "pdfSha256": "b53790a43866afb431ecc121d1b73d514aea1bf4934906f2eab630310528b1e0",
+              "pinTable": {
+                "page": 11,
+                "table": "3-1"
+              },
+              "voltageTable": {
+                "page": 21,
+                "table": "6-3",
+                "row": "VIH",
+                "conditions": "3.3 V, 25 C"
+              },
+              "interpretation": "High-level input range, not a prediction of actual pin voltage or a GPIO absolute-maximum rating.",
+              "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
+            }
+          }
+        ],
+        "unverified": [],
+        "proposals": [
+          {
+            "kind": "reconnect-pullup",
+            "componentId": "gge2",
+            "component": "R1",
+            "pin": "1",
+            "fromNet": "5V",
+            "toNet": "3V3",
+            "expectedFingerprint": "67bdd2e86f22e3ae7c29d1758fd86b60a772db46b3cfd00e64aed9dc34828015",
+            "reason": "R1 pulls I2C_SDA toward 5 V; U1.IO4 specifies at most 3.6 V at a 3.3 V supply.",
+            "evidence": {
+              "publisher": "Espressif Systems",
+              "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
+              "version": "2.2",
+              "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+              "pdfSha256": "b53790a43866afb431ecc121d1b73d514aea1bf4934906f2eab630310528b1e0",
+              "pinTable": {
+                "page": 11,
+                "table": "3-1"
+              },
+              "voltageTable": {
+                "page": 21,
+                "table": "6-3",
+                "row": "VIH",
+                "conditions": "3.3 V, 25 C"
+              },
+              "interpretation": "High-level input range, not a prediction of actual pin voltage or a GPIO absolute-maximum rating.",
+              "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
+            }
+          }
+        ],
+        "coverage": {
+          "components": 2,
+          "checkedPullups": 1,
+          "rules": [
+            "PULLUP_OVERVOLTAGE"
+          ],
+          "declaredRails": {
+            "3V3": 3.3,
+            "5V": 5,
+            "GND": 0
+          }
+        },
+        "assumptions": {
+          "rails": {
+            "3V3": 3.3,
+            "5V": 5,
+            "GND": 0
+          },
+          "conditions": "Nominal DC, 3.3 V module supply, 25 C; an undriven GPIO pulled up through a resistor.",
+          "scope": "Controlled schematic fragment, not a complete board. Rail voltages are declared inputs, not inferred from net names or measured."
+        },
+        "limitation": "Only the supported pull-up overvoltage rule is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof."
+      }
+    },
+    {
+      "name": "真实修复工程重新导出的网表",
+      "expected": "SUPPORTED_RULE_PASSED",
+      "report": {
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-03T14:12:59.623Z",
+        "mode": "deterministic-electrical-proof",
+        "projectId": "9650a9fa9988c990621390b5c0164e4822fa2b844081c2a7d37e0e370b12c673",
+        "status": "SUPPORTED_RULE_PASSED",
+        "fingerprint": "723bb6d4eee54f571d046a6c9767dd10d4097c8059b9f268a9d802d7616b6659",
+        "findings": [],
+        "unverified": [],
+        "proposals": [],
+        "coverage": {
+          "components": 2,
+          "checkedPullups": 1,
+          "rules": [
+            "PULLUP_OVERVOLTAGE"
+          ],
+          "declaredRails": {
+            "3V3": 3.3,
+            "5V": 5,
+            "GND": 0
+          }
+        },
+        "assumptions": {
+          "rails": {
+            "3V3": 3.3,
+            "5V": 5,
+            "GND": 0
+          },
+          "conditions": "Nominal DC, 3.3 V module supply, 25 C; an undriven GPIO pulled up through a resistor.",
+          "scope": "Controlled schematic fragment, not a complete board. Rail voltages are declared inputs, not inferred from net names or measured."
+        },
+        "limitation": "Only the supported pull-up overvoltage rule is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof."
+      }
+    },
+    {
+      "name": "缺失电压声明（从故障网表派生的边界案例）",
+      "expected": "REVIEW_REQUIRED",
+      "report": {
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-03T14:12:59.626Z",
+        "mode": "deterministic-electrical-proof",
+        "projectId": "9650a9fa9988c990621390b5c0164e4822fa2b844081c2a7d37e0e370b12c673",
+        "status": "REVIEW_REQUIRED",
+        "fingerprint": "67bdd2e86f22e3ae7c29d1758fd86b60a772db46b3cfd00e64aed9dc34828015",
+        "findings": [],
+        "unverified": [
+          {
+            "code": "UNVERIFIED_RESISTOR_BRANCH",
+            "component": "R1",
+            "net": "5V",
+            "message": "The other resistor terminal has no declared voltage; no pull-up assumption made."
+          },
+          {
+            "code": "NO_SUPPORTED_PULLUPS",
+            "message": "No supported pull-up path was evaluated; this is not a passing electrical review."
+          }
+        ],
+        "proposals": [],
+        "coverage": {
+          "components": 2,
+          "checkedPullups": 0,
+          "rules": [
+            "PULLUP_OVERVOLTAGE"
+          ],
+          "declaredRails": {
+            "3V3": 3.3,
+            "GND": 0
+          }
+        },
+        "assumptions": {
+          "rails": {
+            "3V3": 3.3,
+            "GND": 0
+          },
+          "conditions": "Nominal DC, 3.3 V module supply, 25 C; an undriven GPIO pulled up through a resistor.",
+          "scope": "Controlled schematic fragment, not a complete board. Rail voltages are declared inputs, not inferred from net names or measured."
+        },
+        "limitation": "Only the supported pull-up overvoltage rule is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof."
+      }
+    }
+  ],
+  "diff": {
+    "changedPins": 1,
+    "unrelatedComponentPropertiesAndConnectionsUnchanged": true
+  }
+}

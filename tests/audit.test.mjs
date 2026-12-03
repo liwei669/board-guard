@@ -1,0 +1,136 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { auditNetlist, assertExpectedPinChange, normalizeNetlist, netlistFingerprint } from '../src/audit.mjs';
+
+const before = JSON.parse(readFileSync(new URL('../docs/demo/before.netlist.json', import.meta.url), 'utf8'));
+const after = JSON.parse(readFileSync(new URL('../docs/demo/after.netlist.json', import.meta.url), 'utf8'));
+const config = JSON.parse(readFileSync(new URL('../configs/demo.config.json', import.meta.url), 'utf8'));
+const clone = value => structuredClone(value);
+
+test('detects the actual EDA-exported 5 V pull-up and cites the manufacturer table', () => {
+  const result = auditNetlist(before, config);
+  assert.equal(result.status, 'ISSUES_FOUND');
+  assert.equal(result.findings.length, 1);
+  assert.deepEqual([result.findings[0].component, result.findings[0].pinName,
+    result.findings[0].resistor, result.findings[0].pullupVoltage, result.findings[0].highInputLimit],
+  ['U1', 'IO4', 'R1', 5, 3.6]);
+  assert.equal(result.findings[0].evidence.voltageTable.table, '6-3');
+  assert.equal(result.proposals[0].toNet, '3V3');
+});
+
+test('the independently re-exported repaired schematic passes only the supported rule', () => {
+  const result = auditNetlist(after, config);
+  assert.equal(result.status, 'SUPPORTED_RULE_PASSED');
+  assert.equal(result.findings.length, 0);
+  assert.equal(result.coverage.checkedPullups, 1);
+  assert.match(result.limitation, /whole-board/);
+});
+
+test('missing voltage information requires review and is never guessed from 5V in the net name', () => {
+  const incomplete = clone(config); delete incomplete.rails['5V'];
+  const result = auditNetlist(before, incomplete);
+  assert.equal(result.status, 'REVIEW_REQUIRED');
+  assert.equal(result.proposals.length, 0);
+  assert.ok(result.unverified.some(u => u.code === 'UNVERIFIED_RESISTOR_BRANCH'));
+});
+
+test('detection survives arbitrary net and designator renaming', () => {
+  const renamed = clone(before);
+  const mapping = { '5V': 'EXT_RAIL', '3V3': 'CORE_RAIL', 'I2C_SDA': 'BUS_ALPHA' };
+  for (const component of Object.values(renamed.components)) {
+    component.props.Designator = component.props.Designator === 'U1' ? 'IC97' : 'RP22';
+    for (const pin of Object.values(component.pinInfoMap)) pin.net = mapping[pin.net] || pin.net;
+  }
+  const result = auditNetlist(renamed, { rails: { EXT_RAIL: 5, CORE_RAIL: 3.3, GND: 0 } });
+  assert.equal(result.findings[0].component, 'IC97');
+  assert.equal(result.findings[0].resistor, 'RP22');
+  assert.equal(result.proposals[0].toNet, 'CORE_RAIL');
+});
+
+test('resistor pin orientation does not determine which terminal is the supply side', () => {
+  const reversed = clone(before);
+  [reversed.components.gge2.pinInfoMap['1'].net, reversed.components.gge2.pinInfoMap['2'].net]
+    = [reversed.components.gge2.pinInfoMap['2'].net, reversed.components.gge2.pinInfoMap['1'].net];
+  assert.equal(auditNetlist(reversed, config).proposals[0].pin, '2');
+});
+
+test('unknown bus participants prevent a repair proposal', () => {
+  const unknown = clone(before);
+  unknown.components.external = { props: { Designator: 'U2', 'Manufacturer Part': 'UNKNOWN-SENSOR' },
+    pinInfoMap: { '1': { number: '1', name: 'SDA', net: 'I2C_SDA' } } };
+  const result = auditNetlist(unknown, config);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.proposals.length, 0);
+  assert.ok(result.unverified.some(u => u.code === 'UNKNOWN_PART'));
+});
+
+test('an unknown MCU cannot receive an invented electrical limit', () => {
+  const unknown = clone(before); unknown.components.gge1.props['Manufacturer Part'] = 'UNKNOWN-MCU';
+  const result = auditNetlist(unknown, config);
+  assert.equal(result.status, 'REVIEW_REQUIRED');
+  assert.equal(result.findings.length, 0);
+  assert.equal(result.proposals.length, 0);
+});
+
+test('a pin-name mismatch with the curated module profile requires review', () => {
+  const mismatch = clone(before); mismatch.components.gge1.pinInfoMap['18'].name = 'POWER_OUT';
+  const result = auditNetlist(mismatch, config);
+  assert.equal(result.status, 'REVIEW_REQUIRED');
+  assert.ok(result.unverified.some(u => u.code === 'PIN_PROFILE_MISMATCH'));
+});
+
+test('an unconnected or unverified supply prevents a voltage calculation', () => {
+  const missing = clone(before); missing.components.gge1.pinInfoMap['3'].net = '';
+  assert.ok(auditNetlist(missing, config).unverified.some(u => u.code === 'UNVERIFIED_SUPPLY'));
+});
+
+test('no supported pull-up paths means review required', () => {
+  const unsupported = clone(before); delete unsupported.components.gge2;
+  assert.equal(auditNetlist(unsupported, config).status, 'REVIEW_REQUIRED');
+});
+
+test('malformed and ambiguous inputs are rejected rather than silently producing an empty result', () => {
+  assert.throws(() => normalizeNetlist({ version: '2.0.0', components: {} }), /nonempty/);
+  const malformed = clone(before); delete malformed.components.gge2.pinInfoMap;
+  assert.throws(() => normalizeNetlist(malformed), /pinInfoMap/);
+  const duplicate = clone(before); duplicate.components.gge2.props.Designator = 'U1';
+  assert.throws(() => normalizeNetlist(duplicate), /duplicate/);
+  assert.throws(() => auditNetlist(before, { rails: { '3V3': NaN } }), /Invalid/);
+});
+
+test('real before/after exports differ at exactly the intended resistor terminal', () => {
+  const proposal = auditNetlist(before, config).proposals[0];
+  assert.deepEqual(assertExpectedPinChange(before, after, proposal),
+    { changedPins: 1, unrelatedComponentPropertiesAndConnectionsUnchanged: true });
+});
+
+test('a stale proposal is rejected', () => {
+  const proposal = auditNetlist(before, config).proposals[0];
+  assert.throws(() => assertExpectedPinChange(after, after, proposal), /Stale/);
+});
+
+test('an unintended change to another pin is detected', () => {
+  const unexpected = clone(after); unexpected.components.gge1.pinInfoMap['1'].net = '3V3';
+  assert.throws(() => assertExpectedPinChange(before, unexpected, auditNetlist(before, config).proposals[0]), /beyond/);
+});
+
+test('unexpected part-property changes are also detected', () => {
+  const unexpected = clone(after); unexpected.components.gge2.props.Value = '10k';
+  assert.throws(() => assertExpectedPinChange(before, unexpected, auditNetlist(before, config).proposals[0]), /beyond/);
+});
+
+test('semantic fingerprints are stable when object key order changes', () => {
+  const shuffled = clone(before);
+  shuffled.components = Object.fromEntries(Object.entries(shuffled.components).reverse());
+  assert.equal(netlistFingerprint(shuffled), netlistFingerprint(before));
+});
+
+test('the command exits with a finding status for the bad export and zero for the repaired export', () => {
+  const cwd = new URL('..', import.meta.url);
+  const bad = spawnSync(process.execPath, ['scripts/audit.mjs', 'docs/demo/before.netlist.json'], { cwd, encoding: 'utf8' });
+  const good = spawnSync(process.execPath, ['scripts/audit.mjs', 'docs/demo/after.netlist.json'], { cwd, encoding: 'utf8' });
+  assert.equal(bad.status, 2, bad.stderr);
+  assert.equal(good.status, 0, good.stderr);
+});

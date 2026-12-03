@@ -1,0 +1,580 @@
+{
+  "validatedAt": "2026-12-03T14:35:30.138Z",
+  "command": "node scripts/validate-source.mjs",
+  "help": {
+    "args": [
+      "format",
+      "validate",
+      "--help"
+    ],
+    "status": 0,
+    "stdout": "\r\nformat.validate\n\nValidate a complete eprj3 source text file (any extension, e.g. .esch2/.epcb2/.epan2) after generating or editing it: structure, JSON, document headers, required fields, cross-atom references and grouping; run this before opening/saving so write-time defects surface with line/field/hint\n\nUse this whenever you write or modify eprj3 source files, including AI-generated ones: it checks the whole record stream (one file may contain multiple DOCHEAD documents) and reports each problem with its record, file line, field and a fix hint. Exit-semantics in the JSON result: ok=false when any ERROR remains. Use lenient to downgrade missing required fields to warnings (legacy editor files).\n\nUsage:\n  lceda-pro format validate --file <value> [--lenient <boolean>] [--no-schema <boolean>] [--max-problems <number>]\n\nOptions:\n  --file  Complete eprj3 source text file path (any extension; content must be a complete record stream)\n  --lenient  Downgrade missing required fields to warnings (use for legacy editor files) (default: false)\n  --no-schema  Skip per-atom JSON Schema field checks (structure/reference checks only) (default: false)\n  --max-problems  Return at most N problems (summary counts stay complete)\n\nExamples:\n  # validate a page you just generated\n  lceda-pro format validate --file path/to/page.esch2\n  # gate a script on validation errors\n  lceda-pro format validate --file path/to/page.esch2 --fail-on-problem\n  # inspect a legacy file without failing on missing newer fields\n  lceda-pro format validate --file path/to/file.esch2 --lenient\n\nGlobal flags: see \"lceda-pro --help\"\n",
+    "stderr": ""
+  },
+  "results": [
+    {
+      "path": "docs/demo/before-project/sch/Schematic1/p1.esch2",
+      "args": [
+        "format",
+        "validate",
+        "--file",
+        "C:/BoardGuard/docs/demo/before-project/sch/Schematic1/p1.esch2"
+      ],
+      "status": 0,
+      "stdout": "\r\n{\"ok\":true,\"value\":{\"ok\":true,\"input\":{\"kind\":\"file\",\"bytes\":290717,\"records\":741,\"bom\":false,\"crlf\":false,\"path\":\"C:/BoardGuard/docs/demo/before-project/sch/Schematic1/p1.esch2\"},\"docs\":[{\"index\":0,\"uuid\":\"125156653e805e4e\",\"docType\":\"SYMBOL\",\"records\":51,\"atoms\":45,\"deleted\":false,\"startLine\":1},{\"index\":1,\"uuid\":\"6d31437ed3fff66f\",\"docType\":\"SYMBOL\",\"records\":274,\"atoms\":273,\"deleted\":false,\"startLine\":52},{\"index\":2,\"uuid\":\"c983dbba31eaf4dc\",\"docType\":\"SYMBOL\",\"records\":18,\"atoms\":17,\"deleted\":false,\"startLine\":326},{\"index\":3,\"uuid\":\"3b46ab604a1c4d0a\",\"docType\":\"SYMBOL\",\"records\":17,\"atoms\":15,\"deleted\":false,\"startLine\":344},{\"index\":4,\"uuid\":\"98580add7da16334\",\"docType\":\"SYMBOL\",\"records\":21,\"atoms\":19,\"deleted\":false,\"startLine\":361},{\"index\":5,\"uuid\":\"afb47a0981afb329\",\"docType\":\"FOOTPRINT\",\"records\":166,\"atoms\":165,\"deleted\":false,\"startLine\":382},{\"index\":6,\"uuid\":\"83622639fcd215fc\",\"docType\":\"FOOTPRINT\",\"records\":45,\"atoms\":44,\"deleted\":false,\"startLine\":548},{\"index\":7,\"uuid\":\"5bca2c55e9f97b7f\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":593},{\"index\":8,\"uuid\":\"ffed28a682df2d23\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":595},{\"index\":9,\"uuid\":\"4436f1040b0802b7\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":597},{\"index\":10,\"uuid\":\"09e31e27469c6c0b\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":599},{\"index\":11,\"uuid\":\"17c94b2c94ff8a6f\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":601},{\"index\":12,\"uuid\":\"BLOB\",\"docType\":\"BLOB\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":603},{\"index\":13,\"uuid\":\"1547bb9ee6754660\",\"docType\":\"SCH_PAGE\",\"records\":137,\"atoms\":136,\"deleted\":false,\"startLine\":605}],\"summary\":{\"error\":0,\"warning\":1,\"info\":1,\"byCode\":{\"COMPANION_MISSING\":1,\"REF_UNVERIFIABLE\":1}},\"problems\":[{\"severity\":\"warning\",\"code\":\"COMPANION_MISSING\",\"message\":\"SCH_PAGE 文档段缺少 CANVAS\",\"hint\":\"生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。\",\"docIndex\":13,\"docUuid\":\"1547bb9ee6754660\",\"docType\":\"SCH_PAGE\"},{\"severity\":\"info\",\"code\":\"REF_UNVERIFIABLE\",\"message\":\"META.schematic=\\\"06e761e4013db58c\\\" 指向工程内另一份文档；本文件不含该文档，无法校验\",\"field\":\"schematic\",\"value\":\"06e761e4013db58c\",\"docIndex\":13,\"docUuid\":\"1547bb9ee6754660\",\"docType\":\"SCH_PAGE\",\"recordIndex\":605,\"fileLine\":606,\"offset\":243856,\"type\":\"META\",\"id\":\"META\"}]},\"logs\":[],\"durationMs\":248}\n",
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "input": {
+          "kind": "file",
+          "bytes": 290717,
+          "records": 741,
+          "bom": false,
+          "crlf": false,
+          "path": "C:/BoardGuard/docs/demo/before-project/sch/Schematic1/p1.esch2"
+        },
+        "docs": [
+          {
+            "index": 0,
+            "uuid": "125156653e805e4e",
+            "docType": "SYMBOL",
+            "records": 51,
+            "atoms": 45,
+            "deleted": false,
+            "startLine": 1
+          },
+          {
+            "index": 1,
+            "uuid": "6d31437ed3fff66f",
+            "docType": "SYMBOL",
+            "records": 274,
+            "atoms": 273,
+            "deleted": false,
+            "startLine": 52
+          },
+          {
+            "index": 2,
+            "uuid": "c983dbba31eaf4dc",
+            "docType": "SYMBOL",
+            "records": 18,
+            "atoms": 17,
+            "deleted": false,
+            "startLine": 326
+          },
+          {
+            "index": 3,
+            "uuid": "3b46ab604a1c4d0a",
+            "docType": "SYMBOL",
+            "records": 17,
+            "atoms": 15,
+            "deleted": false,
+            "startLine": 344
+          },
+          {
+            "index": 4,
+            "uuid": "98580add7da16334",
+            "docType": "SYMBOL",
+            "records": 21,
+            "atoms": 19,
+            "deleted": false,
+            "startLine": 361
+          },
+          {
+            "index": 5,
+            "uuid": "afb47a0981afb329",
+            "docType": "FOOTPRINT",
+            "records": 166,
+            "atoms": 165,
+            "deleted": false,
+            "startLine": 382
+          },
+          {
+            "index": 6,
+            "uuid": "83622639fcd215fc",
+            "docType": "FOOTPRINT",
+            "records": 45,
+            "atoms": 44,
+            "deleted": false,
+            "startLine": 548
+          },
+          {
+            "index": 7,
+            "uuid": "5bca2c55e9f97b7f",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 593
+          },
+          {
+            "index": 8,
+            "uuid": "ffed28a682df2d23",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 595
+          },
+          {
+            "index": 9,
+            "uuid": "4436f1040b0802b7",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 597
+          },
+          {
+            "index": 10,
+            "uuid": "09e31e27469c6c0b",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 599
+          },
+          {
+            "index": 11,
+            "uuid": "17c94b2c94ff8a6f",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 601
+          },
+          {
+            "index": 12,
+            "uuid": "BLOB",
+            "docType": "BLOB",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 603
+          },
+          {
+            "index": 13,
+            "uuid": "1547bb9ee6754660",
+            "docType": "SCH_PAGE",
+            "records": 137,
+            "atoms": 136,
+            "deleted": false,
+            "startLine": 605
+          }
+        ],
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "COMPANION_MISSING",
+            "message": "SCH_PAGE 文档段缺少 CANVAS",
+            "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+            "docIndex": 13,
+            "docUuid": "1547bb9ee6754660",
+            "docType": "SCH_PAGE"
+          },
+          {
+            "severity": "info",
+            "code": "REF_UNVERIFIABLE",
+            "message": "META.schematic=\"06e761e4013db58c\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+            "field": "schematic",
+            "value": "06e761e4013db58c",
+            "docIndex": 13,
+            "docUuid": "1547bb9ee6754660",
+            "docType": "SCH_PAGE",
+            "recordIndex": 605,
+            "fileLine": 606,
+            "offset": 243856,
+            "type": "META",
+            "id": "META"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1_1/p1.esch2",
+      "args": [
+        "format",
+        "validate",
+        "--file",
+        "C:/BoardGuard/docs/demo/before-project/sch/Schematic1_1/p1.esch2"
+      ],
+      "status": 0,
+      "stdout": "\r\n{\"ok\":true,\"value\":{\"ok\":true,\"input\":{\"kind\":\"file\",\"bytes\":77713,\"records\":90,\"bom\":false,\"crlf\":false,\"path\":\"C:/BoardGuard/docs/demo/before-project/sch/Schematic1_1/p1.esch2\"},\"docs\":[{\"index\":0,\"uuid\":\"125156653e805e4e\",\"docType\":\"SYMBOL\",\"records\":51,\"atoms\":45,\"deleted\":false,\"startLine\":1},{\"index\":1,\"uuid\":\"5bca2c55e9f97b7f\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":52},{\"index\":2,\"uuid\":\"BLOB\",\"docType\":\"BLOB\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":54},{\"index\":3,\"uuid\":\"4cd92e1ae992e7df\",\"docType\":\"SCH_PAGE\",\"records\":35,\"atoms\":34,\"deleted\":false,\"startLine\":56}],\"summary\":{\"error\":0,\"warning\":1,\"info\":1,\"byCode\":{\"COMPANION_MISSING\":1,\"REF_UNVERIFIABLE\":1}},\"problems\":[{\"severity\":\"warning\",\"code\":\"COMPANION_MISSING\",\"message\":\"SCH_PAGE 文档段缺少 CANVAS\",\"hint\":\"生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。\",\"docIndex\":3,\"docUuid\":\"4cd92e1ae992e7df\",\"docType\":\"SCH_PAGE\"},{\"severity\":\"info\",\"code\":\"REF_UNVERIFIABLE\",\"message\":\"META.schematic=\\\"e43c979ddf813ee5\\\" 指向工程内另一份文档；本文件不含该文档，无法校验\",\"field\":\"schematic\",\"value\":\"e43c979ddf813ee5\",\"docIndex\":3,\"docUuid\":\"4cd92e1ae992e7df\",\"docType\":\"SCH_PAGE\",\"recordIndex\":56,\"fileLine\":57,\"offset\":65710,\"type\":\"META\",\"id\":\"META\"}]},\"logs\":[],\"durationMs\":181}\n",
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "input": {
+          "kind": "file",
+          "bytes": 77713,
+          "records": 90,
+          "bom": false,
+          "crlf": false,
+          "path": "C:/BoardGuard/docs/demo/before-project/sch/Schematic1_1/p1.esch2"
+        },
+        "docs": [
+          {
+            "index": 0,
+            "uuid": "125156653e805e4e",
+            "docType": "SYMBOL",
+            "records": 51,
+            "atoms": 45,
+            "deleted": false,
+            "startLine": 1
+          },
+          {
+            "index": 1,
+            "uuid": "5bca2c55e9f97b7f",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 52
+          },
+          {
+            "index": 2,
+            "uuid": "BLOB",
+            "docType": "BLOB",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 54
+          },
+          {
+            "index": 3,
+            "uuid": "4cd92e1ae992e7df",
+            "docType": "SCH_PAGE",
+            "records": 35,
+            "atoms": 34,
+            "deleted": false,
+            "startLine": 56
+          }
+        ],
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "COMPANION_MISSING",
+            "message": "SCH_PAGE 文档段缺少 CANVAS",
+            "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+            "docIndex": 3,
+            "docUuid": "4cd92e1ae992e7df",
+            "docType": "SCH_PAGE"
+          },
+          {
+            "severity": "info",
+            "code": "REF_UNVERIFIABLE",
+            "message": "META.schematic=\"e43c979ddf813ee5\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+            "field": "schematic",
+            "value": "e43c979ddf813ee5",
+            "docIndex": 3,
+            "docUuid": "4cd92e1ae992e7df",
+            "docType": "SCH_PAGE",
+            "recordIndex": 56,
+            "fileLine": 57,
+            "offset": 65710,
+            "type": "META",
+            "id": "META"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1/p1.esch2",
+      "args": [
+        "format",
+        "validate",
+        "--file",
+        "C:/BoardGuard/docs/demo/after-project/sch/Schematic1/p1.esch2"
+      ],
+      "status": 0,
+      "stdout": "\r\n{\"ok\":true,\"value\":{\"ok\":true,\"input\":{\"kind\":\"file\",\"bytes\":291453,\"records\":754,\"bom\":false,\"crlf\":false,\"path\":\"C:/BoardGuard/docs/demo/after-project/sch/Schematic1/p1.esch2\"},\"docs\":[{\"index\":0,\"uuid\":\"125156653e805e4e\",\"docType\":\"SYMBOL\",\"records\":51,\"atoms\":45,\"deleted\":false,\"startLine\":1},{\"index\":1,\"uuid\":\"6d31437ed3fff66f\",\"docType\":\"SYMBOL\",\"records\":274,\"atoms\":273,\"deleted\":false,\"startLine\":52},{\"index\":2,\"uuid\":\"c983dbba31eaf4dc\",\"docType\":\"SYMBOL\",\"records\":18,\"atoms\":17,\"deleted\":false,\"startLine\":326},{\"index\":3,\"uuid\":\"3b46ab604a1c4d0a\",\"docType\":\"SYMBOL\",\"records\":17,\"atoms\":15,\"deleted\":false,\"startLine\":344},{\"index\":4,\"uuid\":\"98580add7da16334\",\"docType\":\"SYMBOL\",\"records\":21,\"atoms\":19,\"deleted\":false,\"startLine\":361},{\"index\":5,\"uuid\":\"afb47a0981afb329\",\"docType\":\"FOOTPRINT\",\"records\":166,\"atoms\":165,\"deleted\":false,\"startLine\":382},{\"index\":6,\"uuid\":\"83622639fcd215fc\",\"docType\":\"FOOTPRINT\",\"records\":45,\"atoms\":44,\"deleted\":false,\"startLine\":548},{\"index\":7,\"uuid\":\"5bca2c55e9f97b7f\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":593},{\"index\":8,\"uuid\":\"ffed28a682df2d23\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":595},{\"index\":9,\"uuid\":\"4436f1040b0802b7\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":597},{\"index\":10,\"uuid\":\"09e31e27469c6c0b\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":599},{\"index\":11,\"uuid\":\"17c94b2c94ff8a6f\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":601},{\"index\":12,\"uuid\":\"BLOB\",\"docType\":\"BLOB\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":603},{\"index\":13,\"uuid\":\"1547bb9ee6754660\",\"docType\":\"SCH_PAGE\",\"records\":150,\"atoms\":136,\"deleted\":false,\"startLine\":605}],\"summary\":{\"error\":0,\"warning\":1,\"info\":1,\"byCode\":{\"COMPANION_MISSING\":1,\"REF_UNVERIFIABLE\":1}},\"problems\":[{\"severity\":\"warning\",\"code\":\"COMPANION_MISSING\",\"message\":\"SCH_PAGE 文档段缺少 CANVAS\",\"hint\":\"生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。\",\"docIndex\":13,\"docUuid\":\"1547bb9ee6754660\",\"docType\":\"SCH_PAGE\"},{\"severity\":\"info\",\"code\":\"REF_UNVERIFIABLE\",\"message\":\"META.schematic=\\\"06e761e4013db58c\\\" 指向工程内另一份文档；本文件不含该文档，无法校验\",\"field\":\"schematic\",\"value\":\"06e761e4013db58c\",\"docIndex\":13,\"docUuid\":\"1547bb9ee6754660\",\"docType\":\"SCH_PAGE\",\"recordIndex\":605,\"fileLine\":606,\"offset\":243856,\"type\":\"META\",\"id\":\"META\"}]},\"logs\":[],\"durationMs\":199}\n",
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "input": {
+          "kind": "file",
+          "bytes": 291453,
+          "records": 754,
+          "bom": false,
+          "crlf": false,
+          "path": "C:/BoardGuard/docs/demo/after-project/sch/Schematic1/p1.esch2"
+        },
+        "docs": [
+          {
+            "index": 0,
+            "uuid": "125156653e805e4e",
+            "docType": "SYMBOL",
+            "records": 51,
+            "atoms": 45,
+            "deleted": false,
+            "startLine": 1
+          },
+          {
+            "index": 1,
+            "uuid": "6d31437ed3fff66f",
+            "docType": "SYMBOL",
+            "records": 274,
+            "atoms": 273,
+            "deleted": false,
+            "startLine": 52
+          },
+          {
+            "index": 2,
+            "uuid": "c983dbba31eaf4dc",
+            "docType": "SYMBOL",
+            "records": 18,
+            "atoms": 17,
+            "deleted": false,
+            "startLine": 326
+          },
+          {
+            "index": 3,
+            "uuid": "3b46ab604a1c4d0a",
+            "docType": "SYMBOL",
+            "records": 17,
+            "atoms": 15,
+            "deleted": false,
+            "startLine": 344
+          },
+          {
+            "index": 4,
+            "uuid": "98580add7da16334",
+            "docType": "SYMBOL",
+            "records": 21,
+            "atoms": 19,
+            "deleted": false,
+            "startLine": 361
+          },
+          {
+            "index": 5,
+            "uuid": "afb47a0981afb329",
+            "docType": "FOOTPRINT",
+            "records": 166,
+            "atoms": 165,
+            "deleted": false,
+            "startLine": 382
+          },
+          {
+            "index": 6,
+            "uuid": "83622639fcd215fc",
+            "docType": "FOOTPRINT",
+            "records": 45,
+            "atoms": 44,
+            "deleted": false,
+            "startLine": 548
+          },
+          {
+            "index": 7,
+            "uuid": "5bca2c55e9f97b7f",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 593
+          },
+          {
+            "index": 8,
+            "uuid": "ffed28a682df2d23",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 595
+          },
+          {
+            "index": 9,
+            "uuid": "4436f1040b0802b7",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 597
+          },
+          {
+            "index": 10,
+            "uuid": "09e31e27469c6c0b",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 599
+          },
+          {
+            "index": 11,
+            "uuid": "17c94b2c94ff8a6f",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 601
+          },
+          {
+            "index": 12,
+            "uuid": "BLOB",
+            "docType": "BLOB",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 603
+          },
+          {
+            "index": 13,
+            "uuid": "1547bb9ee6754660",
+            "docType": "SCH_PAGE",
+            "records": 150,
+            "atoms": 136,
+            "deleted": false,
+            "startLine": 605
+          }
+        ],
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "COMPANION_MISSING",
+            "message": "SCH_PAGE 文档段缺少 CANVAS",
+            "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+            "docIndex": 13,
+            "docUuid": "1547bb9ee6754660",
+            "docType": "SCH_PAGE"
+          },
+          {
+            "severity": "info",
+            "code": "REF_UNVERIFIABLE",
+            "message": "META.schematic=\"06e761e4013db58c\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+            "field": "schematic",
+            "value": "06e761e4013db58c",
+            "docIndex": 13,
+            "docUuid": "1547bb9ee6754660",
+            "docType": "SCH_PAGE",
+            "recordIndex": 605,
+            "fileLine": 606,
+            "offset": 243856,
+            "type": "META",
+            "id": "META"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1_1/p1.esch2",
+      "args": [
+        "format",
+        "validate",
+        "--file",
+        "C:/BoardGuard/docs/demo/after-project/sch/Schematic1_1/p1.esch2"
+      ],
+      "status": 0,
+      "stdout": "\r\n{\"ok\":true,\"value\":{\"ok\":true,\"input\":{\"kind\":\"file\",\"bytes\":77713,\"records\":90,\"bom\":false,\"crlf\":false,\"path\":\"C:/BoardGuard/docs/demo/after-project/sch/Schematic1_1/p1.esch2\"},\"docs\":[{\"index\":0,\"uuid\":\"125156653e805e4e\",\"docType\":\"SYMBOL\",\"records\":51,\"atoms\":45,\"deleted\":false,\"startLine\":1},{\"index\":1,\"uuid\":\"5bca2c55e9f97b7f\",\"docType\":\"DEVICE\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":52},{\"index\":2,\"uuid\":\"BLOB\",\"docType\":\"BLOB\",\"records\":2,\"atoms\":1,\"deleted\":false,\"startLine\":54},{\"index\":3,\"uuid\":\"4cd92e1ae992e7df\",\"docType\":\"SCH_PAGE\",\"records\":35,\"atoms\":34,\"deleted\":false,\"startLine\":56}],\"summary\":{\"error\":0,\"warning\":1,\"info\":1,\"byCode\":{\"COMPANION_MISSING\":1,\"REF_UNVERIFIABLE\":1}},\"problems\":[{\"severity\":\"warning\",\"code\":\"COMPANION_MISSING\",\"message\":\"SCH_PAGE 文档段缺少 CANVAS\",\"hint\":\"生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。\",\"docIndex\":3,\"docUuid\":\"4cd92e1ae992e7df\",\"docType\":\"SCH_PAGE\"},{\"severity\":\"info\",\"code\":\"REF_UNVERIFIABLE\",\"message\":\"META.schematic=\\\"e43c979ddf813ee5\\\" 指向工程内另一份文档；本文件不含该文档，无法校验\",\"field\":\"schematic\",\"value\":\"e43c979ddf813ee5\",\"docIndex\":3,\"docUuid\":\"4cd92e1ae992e7df\",\"docType\":\"SCH_PAGE\",\"recordIndex\":56,\"fileLine\":57,\"offset\":65710,\"type\":\"META\",\"id\":\"META\"}]},\"logs\":[],\"durationMs\":184}\n",
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "input": {
+          "kind": "file",
+          "bytes": 77713,
+          "records": 90,
+          "bom": false,
+          "crlf": false,
+          "path": "C:/BoardGuard/docs/demo/after-project/sch/Schematic1_1/p1.esch2"
+        },
+        "docs": [
+          {
+            "index": 0,
+            "uuid": "125156653e805e4e",
+            "docType": "SYMBOL",
+            "records": 51,
+            "atoms": 45,
+            "deleted": false,
+            "startLine": 1
+          },
+          {
+            "index": 1,
+            "uuid": "5bca2c55e9f97b7f",
+            "docType": "DEVICE",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 52
+          },
+          {
+            "index": 2,
+            "uuid": "BLOB",
+            "docType": "BLOB",
+            "records": 2,
+            "atoms": 1,
+            "deleted": false,
+            "startLine": 54
+          },
+          {
+            "index": 3,
+            "uuid": "4cd92e1ae992e7df",
+            "docType": "SCH_PAGE",
+            "records": 35,
+            "atoms": 34,
+            "deleted": false,
+            "startLine": 56
+          }
+        ],
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 1,
+          "byCode": {
+            "COMPANION_MISSING": 1,
+            "REF_UNVERIFIABLE": 1
+          }
+        },
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "COMPANION_MISSING",
+            "message": "SCH_PAGE 文档段缺少 CANVAS",
+            "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+            "docIndex": 3,
+            "docUuid": "4cd92e1ae992e7df",
+            "docType": "SCH_PAGE"
+          },
+          {
+            "severity": "info",
+            "code": "REF_UNVERIFIABLE",
+            "message": "META.schematic=\"e43c979ddf813ee5\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+            "field": "schematic",
+            "value": "e43c979ddf813ee5",
+            "docIndex": 3,
+            "docUuid": "4cd92e1ae992e7df",
+            "docType": "SCH_PAGE",
+            "recordIndex": 56,
+            "fileLine": 57,
+            "offset": 65710,
+            "type": "META",
+            "id": "META"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "importedAt": "2026-12-03T14:34:28.824Z",
+  "sourceCommit": "f080034",
+  "sourceDescription": "Previously completed local BoardGuard feasibility proof; imported without rerunning live engineering edits.",
+  "originalLiveEvidence": "docs/demo/verification.json",
+  "largestFileBytes": 312651,
+  "files": [
+    {
+      "path": "docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
+      "sourcePath": "artifacts/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
+      "bytes": 3017,
+      "sha256": "0ff87ae8a4de43c97ad0923284d91cbe44efc20563f4cbe7323469f95fc5c0c9"
+    },
+    {
+      "path": "docs/demo/after-project/panel/panel1.epan2",
+      "sourcePath": "artifacts/demo/after-project/panel/panel1.epan2",
+      "bytes": 269,
+      "sha256": "499c111559b1c2b7088413610bd9d0be33a0139337572901a55c430e21e4d69c"
+    },
+    {
+      "path": "docs/demo/after-project/pcb/pcb1.epcb2",
+      "sourcePath": "artifacts/demo/after-project/pcb/pcb1.epcb2",
+      "bytes": 312,
+      "sha256": "83534c23dbfbef9a485553badbb5d21c709f13fb426e17798db51c25ea68a191"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1/p1.esch2",
+      "sourcePath": "artifacts/demo/after-project/sch/Schematic1/p1.esch2",
+      "bytes": 291453,
+      "sha256": "91d3c73868cf6864defc1604969fb5b583260507512989269f4dd2a8ca106a1f"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1/schematic1.ecfg",
+      "sourcePath": "artifacts/demo/after-project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 290,
+      "sha256": "8b72ef27dfd2005e583a27e896e11b450df2f0da200ddb33a0df246954bd63b3"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1_1/p1.esch2",
+      "sourcePath": "artifacts/demo/after-project/sch/Schematic1_1/p1.esch2",
+      "bytes": 77713,
+      "sha256": "7485fac0ed1ff166bcce296e610521a18a4607aaf6de2464fe6d1a6269baf99e"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1_1/schematic1_1.ecfg",
+      "sourcePath": "artifacts/demo/after-project/sch/Schematic1_1/schematic1_1.ecfg",
+      "bytes": 308,
+      "sha256": "283245cce8a9f2afdc4b062eca2a2ae0aad763919a9acfc6bb09c8642ac3a3dc"
+    },
+    {
+      "path": "docs/demo/after.netlist.json",
+      "sourcePath": "artifacts/demo/after.netlist.json",
+      "bytes": 23631,
+      "sha256": "06e4d6443d7c1052cea6fb0bd8ce953c6faefde86afc4af9f70c54bb7e17f937"
+    },
+    {
+      "path": "docs/demo/after.png",
+      "sourcePath": "artifacts/demo/after.png",
+      "bytes": 312651,
+      "sha256": "d0aae90ed0a1d966427c2578deb823dc59855c89fea9dff4ff7caef0f0d2a4b4"
+    },
+    {
+      "path": "docs/demo/after.report.json",
+      "sourcePath": "artifacts/demo/after.report.json",
+      "bytes": 1123,
+      "sha256": "50fce058e3b3862c7669bf56b7729ea96e404c7a01a6227d0bbd996fd9b71c5a"
+    },
+    {
+      "path": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "sourcePath": "artifacts/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "bytes": 3017,
+      "sha256": "9a5511e35bf22f9a17bf5a57c86de331bb6da53b625db804331e66eee5f3802b"
+    },
+    {
+      "path": "docs/demo/before-project/panel/panel1.epan2",
+      "sourcePath": "artifacts/demo/before-project/panel/panel1.epan2",
+      "bytes": 269,
+      "sha256": "499c111559b1c2b7088413610bd9d0be33a0139337572901a55c430e21e4d69c"
+    },
+    {
+      "path": "docs/demo/before-project/pcb/pcb1.epcb2",
+      "sourcePath": "artifacts/demo/before-project/pcb/pcb1.epcb2",
+      "bytes": 312,
+      "sha256": "83534c23dbfbef9a485553badbb5d21c709f13fb426e17798db51c25ea68a191"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1/p1.esch2",
+      "sourcePath": "artifacts/demo/before-project/sch/Schematic1/p1.esch2",
+      "bytes": 290717,
+      "sha256": "bbb2e3453d73bc1526da61d9f025a82792a8f9922bbcb8179d897dde59209190"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1/schematic1.ecfg",
+      "sourcePath": "artifacts/demo/before-project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 290,
+      "sha256": "8b72ef27dfd2005e583a27e896e11b450df2f0da200ddb33a0df246954bd63b3"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1_1/p1.esch2",
+      "sourcePath": "artifacts/demo/before-project/sch/Schematic1_1/p1.esch2",
+      "bytes": 77713,
+      "sha256": "7485fac0ed1ff166bcce296e610521a18a4607aaf6de2464fe6d1a6269baf99e"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1_1/schematic1_1.ecfg",
+      "sourcePath": "artifacts/demo/before-project/sch/Schematic1_1/schematic1_1.ecfg",
+      "bytes": 308,
+      "sha256": "283245cce8a9f2afdc4b062eca2a2ae0aad763919a9acfc6bb09c8642ac3a3dc"
+    },
+    {
+      "path": "docs/demo/before.netlist.json",
+      "sourcePath": "artifacts/demo/before.netlist.json",
+      "bytes": 23780,
+      "sha256": "19e38daefad138fa3d54f1fece8e6fd238ac5419e13ffaf1379b6f5412ab1021"
+    },
+    {
+      "path": "docs/demo/before.png",
+      "sourcePath": "artifacts/demo/before.png",
+      "bytes": 312453,
+      "sha256": "771afc6fde9336e3c548438740c74527553b99916d6efe13cc92b04ef0722e1a"
+    },
+    {
+      "path": "docs/demo/before.report.json",
+      "sourcePath": "artifacts/demo/before.report.json",
+      "bytes": 3704,
+      "sha256": "9d93dddc23d0218c110dda2fefa33a89b1d03e46bcfea7fe6fc9984666d57998"
+    },
+    {
+      "path": "docs/demo/reopened.netlist.json",
+      "sourcePath": "artifacts/demo/reopened.netlist.json",
+      "bytes": 23631,
+      "sha256": "3748913f4813d3193590a284ac358db36bb2ee1ca69b54a0e5f47bf306858ddf"
+    },
+    {
+      "path": "docs/demo/replay-results.json",
+      "sourcePath": "artifacts/demo/replay-results.json",
+      "bytes": 7847,
+      "sha256": "74a2ca1a052023c42ddd4d9038c1261ebf02660d7838163cda90b44122bc201e"
+    },
+    {
+      "path": "docs/demo/report.md",
+      "sourcePath": "artifacts/demo/report.md",
+      "bytes": 3248,
+      "sha256": "a80fc10c6d713cffc276a52d0b5b4f486a37b35aeec27b90d2c2a2bf292ae24a"
+    },
+    {
+      "path": "docs/demo/source-validation.json",
+      "sourcePath": "artifacts/demo/source-validation.json",
+      "bytes": 13704,
+      "sha256": "56744d09d78a68ab3df48f88479318c41994e181106407d4063eb1531e9a6f36"
+    },
+    {
+      "path": "docs/demo/verification.json",
+      "sourcePath": "artifacts/demo/verification.json",
+      "bytes": 2360,
+      "sha256": "f83becb9167ffe1df65ee0230a95fe268600bc8b29d880ad14982881c7f49db5"
+    }
+  ]
+}

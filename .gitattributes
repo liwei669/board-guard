@@ -1,0 +1,11 @@
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.esch2 text eol=lf
+*.epcb2 text eol=lf
+*.epan2 text eol=lf
+*.ecfg text eol=lf
+*.eprj3 text eol=lf
+*.png binary
+.gitattributes text eol=lf
+.gitignore text eol=lf

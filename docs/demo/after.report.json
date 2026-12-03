@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T14:12:58.725Z",
+  "mode": "deterministic-electrical-proof",
+  "projectId": "9650a9fa9988c990621390b5c0164e4822fa2b844081c2a7d37e0e370b12c673",
+  "status": "SUPPORTED_RULE_PASSED",
+  "fingerprint": "723bb6d4eee54f571d046a6c9767dd10d4097c8059b9f268a9d802d7616b6659",
+  "findings": [],
+  "unverified": [],
+  "proposals": [],
+  "coverage": {
+    "components": 2,
+    "checkedPullups": 1,
+    "rules": [
+      "PULLUP_OVERVOLTAGE"
+    ],
+    "declaredRails": {
+      "3V3": 3.3,
+      "5V": 5,
+      "GND": 0
+    }
+  },
+  "assumptions": {
+    "rails": {
+      "3V3": 3.3,
+      "5V": 5,
+      "GND": 0
+    },
+    "conditions": "Nominal DC, 3.3 V module supply, 25 C; an undriven GPIO pulled up through a resistor.",
+    "scope": "Controlled schematic fragment, not a complete board. Rail voltages are declared inputs, not inferred from net names or measured."
+  },
+  "limitation": "Only the supported pull-up overvoltage rule is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof."
+}
