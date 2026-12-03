@@ -165,8 +165,20 @@ if (outlet.length) {
   if (audit.status === 'SUPPORTED_RULE_PASSED') audit.status = 'REVIEW_REQUIRED';
 }
 
-const drcViolations = work.pages.reduce((n, page) => n + (page.violations?.length || 0), 0);
-const drcItems = work.pages.reduce((n, page) => n + (page.violations || []).reduce((m, v) => m + (v.primitives?.length || 0), 0), 0);
+const drcViolationsUnique = [];
+{
+  const seen = new Set();
+  for (const page of work.pages) {
+    for (const violation of page.violations || []) {
+      const key = [violation.type, violation.rule, ...(violation.primitives || []).map((p) => p.primitiveId).sort()].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      drcViolationsUnique.push(violation);
+    }
+  }
+}
+const drcViolations = drcViolationsUnique.length;
+const drcItems = drcViolationsUnique.reduce((n, v) => n + (v.primitives?.length || 0), 0);
 const projectName = basename(resolve(project), '.eprj3');
 
 const report = {
@@ -177,6 +189,7 @@ const report = {
     pages: work.pages.map(({ name, page, ready, violations, error, schematic }) => ({ name, page, ready, violations, error, schematic })),
     drcViolations,
     drcItems,
+    drcUnique: drcViolationsUnique,
     schematics: sheets.map(({ schematic, pageNames, name, size, components, nets, error }) => ({ schematic, pageNames, name, size, components, nets, error })),
   },
   netlist: { name: primary.name, size: primary.size, sha256: createHash('sha256').update(netlistText).digest('hex'), schematic: primary.schematic, components: primary.components, nets: primary.nets },
@@ -199,7 +212,7 @@ const lines = [
   `- 工程：\`${resolve(project)}\``,
   `- 工程 UUID：\`${work.uuid}\``,
   `- 原理图：${sheets.length} 份 / ${work.pages.length} 个图页（失败 ${work.pages.filter(p => p.error).length}）`,
-  `- 真实 DRC：${drcViolations} 条违规 / ${drcItems} 个图元`,
+  `- 真实 DRC：${drcViolations} 条违规 / ${drcItems} 个图元（同一工程级违规只计一次）`,
   `- 审查用网表：${primary.name || '—'}，${primary.size} 字节，${primary.components} 个器件 / ${primary.nets} 个网络，SHA-256 \`${report.netlist.sha256}\``,
   `- 审查结论：**${audit.status}**，发现 ${audit.findings.length} 条，待确认 ${audit.unverified.length} 条`,
   '',
