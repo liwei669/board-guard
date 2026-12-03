@@ -16,6 +16,17 @@
         "21": "IO7", "22": "IO8", "23": "IO9", "26": "IO18",
         "27": "IO19", "30": "RXD0", "31": "TXD0"
       },
+      "notFloatingPins": { "8": "EN" },
+      "enableEvidence": {
+        "publisher": "Espressif Systems",
+        "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
+        "version": "2.2",
+        "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+        "pinTable": { "page": 11, "table": "3-1", "row": "EN" },
+        "quote": "High: on, enables the chip. Low: off, the chip powers off. Note: Do not leave the EN pin floating.",
+        "interpretation": "The datasheet explicitly forbids leaving EN floating. This rule flags only an empty net on the named pin; it does not claim a specific pull-up or driver is missing when a net exists.",
+        "extraction": "Manually verified against the manufacturer PDF (page 11, Table 3 Pin Definitions); automatic PDF extraction is not implemented."
+      },
       "evidence": {
         "publisher": "Espressif Systems",
         "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
@@ -36,6 +47,34 @@
       "evidence": {
         "source": "JLCEDA system-library exact manufacturer part and supplier part",
         "interpretation": "Part identity and 4.7 kohm value verified in the live library."
+      }
+    },
+    {
+      "manufacturerPart": "TMP102",
+      "kind": "i2c-target",
+      "supplyPin": "5",
+      "supplyPinName": "V+",
+      "supplyMin": 1.4,
+      "supplyMax": 3.6,
+      "sdaPin": "6",
+      "sdaPinName": "SDA",
+      "sclPin": "1",
+      "sclPinName": "SCL",
+      "addressPin": "4",
+      "addressPinName": "ADD0",
+      "addressOptions": { "gnd": "0x48", "vplus": "0x49", "sda": "0x4A", "scl": "0x4B" },
+      "evidence": {
+        "publisher": "Texas Instruments",
+        "document": "TMP102 Low-Power Digital Temperature Sensor With SMBus and Two-Wire Serial Interface in SOT563",
+        "revision": "SBOS397I",
+        "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf",
+        "pdfSha256": "c9da6620ef95f75ce94372f670a84d168e05922dd32cebfaa6517083f15ebfaf",
+        "pinTable": { "page": 3, "table": "4-1" },
+        "addressTable": { "page": 11, "table": "6-4" },
+        "supplyRange": { "min": 1.4, "max": 3.6, "source": "Section 3 and Table 4-1, V+ pin" },
+        "quote": "Table 6-4: 1001000 = Ground, 1001001 = V+, 1001010 = SDA, 1001011 = SCL.",
+        "interpretation": "ADD0 is an address-select input. The address is resolved only when its net is a declared 0 V rail, the declared supply net, or the device's own SDA/SCL net.",
+        "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
       }
     }
   ]

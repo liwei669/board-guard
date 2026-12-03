@@ -1,10 +1,22 @@
 {
   "caseId": "case-02",
   "expectedFindings": [
-    { "rule": "ENABLE_FLOATING", "component": "U1", "pin": "8", "pinName": "EN" }
+    {
+      "rule": "ENABLE_FLOATING",
+      "component": "U1",
+      "pin": "8",
+      "pinName": "EN"
+    }
   ],
   "reason": "真实导出片段中 EN 引脚 net 为空，无连接或外部上拉。手册说明 EN 高电平使能、低电平关闭且不得悬空。缺上拉不是唯一合法驱动方案，因此只对这个明确悬空片段提出诊断。",
   "proposedAction": "核实使能驱动与上电时序后补全 EN 上拉/复位网络；本轮不生成或验证修复。",
-  "evidence": { "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet", "version": "2.2", "page": 11, "table": "3-1", "row": "EN", "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf" },
-  "implementationStatus": "NOT_IMPLEMENTED"
+  "evidence": {
+    "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
+    "version": "2.2",
+    "page": 11,
+    "table": "3-1",
+    "row": "EN",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf"
+  },
+  "implementationStatus": "IMPLEMENTED"
 }

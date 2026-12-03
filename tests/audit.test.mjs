@@ -134,3 +134,43 @@ test('the command exits with a finding status for the bad export and zero for th
   assert.equal(bad.status, 2, bad.stderr);
   assert.equal(good.status, 0, good.stderr);
 });
+
+const case02 = JSON.parse(readFileSync(new URL('../samples/case-02/input.netlist.json', import.meta.url), 'utf8'));
+const case02Config = JSON.parse(readFileSync(new URL('../samples/case-02/config.json', import.meta.url), 'utf8'));
+const case03 = JSON.parse(readFileSync(new URL('../samples/case-03/input.netlist.json', import.meta.url), 'utf8'));
+const case03Config = JSON.parse(readFileSync(new URL('../samples/case-03/config.json', import.meta.url), 'utf8'));
+
+test('an empty EN pin is reported only under the declared rule and cites the datasheet warning', () => {
+  const report = auditNetlist(case02, case02Config);
+  const finding = report.findings.find(f => f.rule === 'ENABLE_FLOATING');
+  assert.ok(finding);
+  assert.deepEqual([finding.component, finding.pin, finding.pinName], ['U1', '8', 'EN']);
+  assert.match(finding.evidence.quote, /Do not leave the EN pin floating/);
+  const withoutRule = auditNetlist(case02, { rails: case02Config.rails });
+  assert.ok(!withoutRule.findings.some(f => f.rule === 'ENABLE_FLOATING'));
+  const driven = clone(case02); driven.components.gge1.pinInfoMap['8'].net = '3V3';
+  assert.ok(!auditNetlist(driven, case02Config).findings.some(f => f.rule === 'ENABLE_FLOATING'));
+});
+
+test('two TMP102 on one bus conflict at 0x48, and moving one ADD0 to V+ resolves it', () => {
+  const report = auditNetlist(case03, case03Config);
+  const finding = report.findings.find(f => f.rule === 'I2C_ADDRESS_CONFLICT');
+  assert.ok(finding);
+  assert.deepEqual(finding.components, ['U2', 'U3']);
+  assert.equal(finding.address7Bit, '0x48');
+  assert.equal(finding.sdaNet, 'I2C_SDA');
+  assert.equal(finding.sclNet, 'I2C_SCL');
+  const shifted = clone(case03); shifted.components.sensorB.pinInfoMap['4'].net = '3V3';
+  assert.equal(auditNetlist(shifted, case03Config).findings.length, 0);
+});
+
+test('an address pin on an undeclared net requires review instead of an invented address', () => {
+  const odd = clone(case03); odd.components.sensorB.pinInfoMap['4'].net = 'ADDR_MID';
+  const report = auditNetlist(odd, case03Config);
+  assert.equal(report.status, 'REVIEW_REQUIRED');
+  assert.ok(report.unverified.some(u => u.code === 'I2C_ADDRESS_UNRESOLVED'));
+});
+
+test('an unknown rule name is rejected rather than silently ignored', () => {
+  assert.throws(() => auditNetlist(case03, { rails: { GND: 0 }, rules: ['MAGIC'] }), /Unsupported rule/);
+});

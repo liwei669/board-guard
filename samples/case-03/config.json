@@ -1,5 +1,6 @@
 {
   "rails": { "3V3": 3.3, "5V": 5, "GND": 0 },
-  "conditions": "Nominal DC, 3.3 V module supply, 25 C; an undriven GPIO pulled up through a resistor.",
-  "scope": "Controlled schematic fragment, not a complete board. Rail voltages are declared inputs, not inferred from net names or measured."
+  "conditions": "Nominal DC, 3.3 V supply, 25 C; two populated TMP102 targets on one bus segment, no multiplexer or isolation.",
+  "scope": "Controlled schematic fragment, not a complete board. Rail voltages are declared inputs, not inferred from net names or measured.",
+  "rules": ["I2C_ADDRESS_CONFLICT"]
 }

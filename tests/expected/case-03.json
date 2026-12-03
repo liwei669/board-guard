@@ -1,10 +1,32 @@
 {
   "caseId": "case-03",
   "expectedFindings": [
-    { "rule": "I2C_ADDRESS_CONFLICT", "components": ["U2", "U3"], "address7Bit": "0x48", "sdaNet": "I2C_SDA", "sclNet": "I2C_SCL" }
+    {
+      "rule": "I2C_ADDRESS_CONFLICT",
+      "components": [
+        "U2",
+        "U3"
+      ],
+      "address7Bit": "0x48",
+      "sdaNet": "I2C_SDA",
+      "sclNet": "I2C_SCL"
+    }
   ],
   "reason": "两个 TMP102 的 ADD0（引脚 4）均接 GND，手册地址表规定该连接对应 7 位地址 1001000，即 0x48；样例明确声明同一总线段、同时供电且没有总线复用或隔离。",
   "proposedAction": "验证完整电路约束后，将其中一个器件的 ADD0 改接 V+ 可选 0x49；本轮未生成或验证工程修改。",
-  "evidence": { "document": "TMP102 datasheet", "revision": "SBOS397I", "revisionDate": "2024-06", "pinTable": { "page": 3, "table": "4-1" }, "addressTable": { "page": 11, "table": "6-4" }, "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf" },
-  "implementationStatus": "NOT_IMPLEMENTED"
+  "evidence": {
+    "document": "TMP102 datasheet",
+    "revision": "SBOS397I",
+    "revisionDate": "2024-06",
+    "pinTable": {
+      "page": 3,
+      "table": "4-1"
+    },
+    "addressTable": {
+      "page": 11,
+      "table": "6-4"
+    },
+    "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf"
+  },
+  "implementationStatus": "IMPLEMENTED"
 }

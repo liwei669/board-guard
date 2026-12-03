@@ -6,6 +6,11 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const canonical = value => Array.isArray(value) ? value.map(canonical) : object(value)
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
 
+// Each rule is opt-in through config.rules. The default keeps the v0.1 behavior
+// (pull-up overvoltage only) so archived evidence and older configs stay valid.
+export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'I2C_ADDRESS_CONFLICT'];
+const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
+
 export function normalizeNetlist(input) {
   const raw = typeof input === 'string' ? JSON.parse(input.replace(/^\uFEFF/, '')) : input;
   if (!object(raw) || raw.version !== '2.0.0' || !object(raw.components) || !Object.keys(raw.components).length) {
@@ -46,6 +51,16 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       throw new Error(`Invalid declared voltage: ${net}`);
     }
   }
+  const requestedRules = config.rules === undefined ? DEFAULT_RULES : config.rules;
+  if (!Array.isArray(requestedRules) || !requestedRules.length) {
+    throw new Error('config.rules must be a nonempty array when provided.');
+  }
+  for (const rule of requestedRules) {
+    if (!SUPPORTED_RULES.includes(rule)) throw new Error(`Unsupported rule: ${rule}`);
+  }
+  const rules = [...new Set(requestedRules)];
+  const enabled = new Set(rules);
+
   const rails = config.rails;
   const profileFor = component => profiles.find(p => p.manufacturerPart === component.manufacturerPart
     && (!p.supplierPart || p.supplierPart === component.supplierPart));
@@ -59,72 +74,164 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       connections.get(pin.net).push({ component, pin });
     }
   }
+
   let checkedPullups = 0;
-  for (const module of netlist.components) {
-    const profile = profileFor(module);
-    if (profile?.kind !== 'digital-module') continue;
-    const supply = module.pins.find(pin => pin.number === profile.supplyPin);
-    const vdd = supply && rails[supply.net];
-    if (supply?.name !== profile.supplyPinName || !Number.isFinite(vdd)
-      || vdd < profile.supplyMin || vdd > profile.supplyMax) {
-      unverified.push({ code: 'UNVERIFIED_SUPPLY', component: module.designator,
-        message: 'Supply pin identity or declared operating voltage cannot be verified.' });
-      continue;
-    }
-    for (const io of module.pins.filter(pin => profile.inputPins[pin.number] && pin.net)) {
-      if (io.name !== profile.inputPins[io.number]) {
-        unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: module.designator, pin: io.number });
+  if (enabled.has('PULLUP_OVERVOLTAGE')) {
+    for (const module of netlist.components) {
+      const profile = profileFor(module);
+      if (profile?.kind !== 'digital-module') continue;
+      const supply = module.pins.find(pin => pin.number === profile.supplyPin);
+      const vdd = supply && rails[supply.net];
+      if (supply?.name !== profile.supplyPinName || !Number.isFinite(vdd)
+        || vdd < profile.supplyMin || vdd > profile.supplyMax) {
+        unverified.push({ code: 'UNVERIFIED_SUPPLY', component: module.designator,
+          message: 'Supply pin identity or declared operating voltage cannot be verified.' });
         continue;
       }
-      const peers = connections.get(io.net) || [];
-      for (const { component: resistor, pin: signalPin } of peers) {
-        if (profileFor(resistor)?.kind !== 'resistor' || resistor.pins.length !== 2) continue;
-        const railPin = resistor.pins.find(pin => pin.number !== signalPin.number);
-        if (railPin.net === io.net) continue;
-        const pullupVoltage = rails[railPin.net];
-        if (!railPin.net || !Number.isFinite(pullupVoltage)) {
-          unverified.push({ code: 'UNVERIFIED_RESISTOR_BRANCH', component: resistor.designator,
-            net: railPin.net, message: 'The other resistor terminal has no declared voltage; no pull-up assumption made.' });
+      for (const io of module.pins.filter(pin => profile.inputPins[pin.number] && pin.net)) {
+        if (io.name !== profile.inputPins[io.number]) {
+          unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: module.designator, pin: io.number });
           continue;
         }
-        if (pullupVoltage === 0) continue; // This rule does not assess pull-downs.
-        checkedPullups++;
-        const limit = Number((vdd + profile.inputHighMaxAboveSupply).toFixed(9));
-        if (pullupVoltage <= limit + 1e-9) continue;
-        const finding = {
-          rule: 'PULLUP_RAIL_TOO_HIGH', severity: 'error',
-          component: module.designator, pin: io.number, pinName: io.name, signalNet: io.net,
-          resistor: resistor.designator, resistorPin: railPin.number, railNet: railPin.net,
-          pullupVoltage, supplyVoltage: vdd, highInputLimit: limit,
-          message: `${resistor.designator} pulls ${io.net} toward ${pullupVoltage} V; ${module.designator}.${io.name} specifies at most ${limit} V at a ${vdd} V supply.`,
-          qualification: 'A voltage-compatibility risk under the declared undriven-input assumptions; pin voltage and damage are not simulated.',
-          evidence: profile.evidence,
-        };
-        findings.push(finding);
-        // A first-proof repair is offered only for one modeled GPIO and one resistor.
-        if (peers.length === 2 && rails[supply.net] >= profile.inputHighMinSupplyRatio * vdd) {
-          proposals.push({ kind: 'reconnect-pullup', componentId: resistor.id,
-            component: resistor.designator, pin: railPin.number, fromNet: railPin.net,
-            toNet: supply.net, expectedFingerprint: netlistFingerprint(input),
-            reason: finding.message, evidence: profile.evidence });
-        } else {
-          unverified.push({ code: 'REPAIR_REQUIRES_REVIEW', net: io.net,
-            message: 'Other bus participants prevent an automatic repair proposal.' });
+        const peers = connections.get(io.net) || [];
+        for (const { component: resistor, pin: signalPin } of peers) {
+          if (profileFor(resistor)?.kind !== 'resistor' || resistor.pins.length !== 2) continue;
+          const railPin = resistor.pins.find(pin => pin.number !== signalPin.number);
+          if (railPin.net === io.net) continue;
+          const pullupVoltage = rails[railPin.net];
+          if (!railPin.net || !Number.isFinite(pullupVoltage)) {
+            unverified.push({ code: 'UNVERIFIED_RESISTOR_BRANCH', component: resistor.designator,
+              net: railPin.net, message: 'The other resistor terminal has no declared voltage; no pull-up assumption made.' });
+            continue;
+          }
+          if (pullupVoltage === 0) continue; // This rule does not assess pull-downs.
+          checkedPullups++;
+          const limit = Number((vdd + profile.inputHighMaxAboveSupply).toFixed(9));
+          if (pullupVoltage <= limit + 1e-9) continue;
+          const finding = {
+            rule: 'PULLUP_RAIL_TOO_HIGH', severity: 'error',
+            component: module.designator, pin: io.number, pinName: io.name, signalNet: io.net,
+            resistor: resistor.designator, resistorPin: railPin.number, railNet: railPin.net,
+            pullupVoltage, supplyVoltage: vdd, highInputLimit: limit,
+            message: `${resistor.designator} pulls ${io.net} toward ${pullupVoltage} V; ${module.designator}.${io.name} specifies at most ${limit} V at a ${vdd} V supply.`,
+            qualification: 'A voltage-compatibility risk under the declared undriven-input assumptions; pin voltage and damage are not simulated.',
+            evidence: profile.evidence,
+          };
+          findings.push(finding);
+          // A first-proof repair is offered only for one modeled GPIO and one resistor.
+          if (peers.length === 2 && rails[supply.net] >= profile.inputHighMinSupplyRatio * vdd) {
+            proposals.push({ kind: 'reconnect-pullup', componentId: resistor.id,
+              component: resistor.designator, pin: railPin.number, fromNet: railPin.net,
+              toNet: supply.net, expectedFingerprint: netlistFingerprint(input),
+              reason: finding.message, evidence: profile.evidence });
+          } else {
+            unverified.push({ code: 'REPAIR_REQUIRES_REVIEW', net: io.net,
+              message: 'Other bus participants prevent an automatic repair proposal.' });
+          }
         }
+      }
+    }
+    if (!checkedPullups) unverified.push({ code: 'NO_SUPPORTED_PULLUPS',
+      message: 'No supported pull-up path was evaluated; this is not a passing electrical review.' });
+  }
+
+  let checkedEnablePins = 0;
+  if (enabled.has('ENABLE_FLOATING')) {
+    for (const component of netlist.components) {
+      const profile = profileFor(component);
+      if (!profile?.notFloatingPins) continue;
+      for (const [number, name] of Object.entries(profile.notFloatingPins)) {
+        const pin = component.pins.find(candidate => candidate.number === number);
+        if (!pin || pin.name !== name) {
+          unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: number,
+            message: `Profile expects pin ${number} to be ${name}.` });
+          continue;
+        }
+        checkedEnablePins++;
+        if (pin.net) continue;
+        findings.push({
+          rule: 'ENABLE_FLOATING', severity: 'error',
+          component: component.designator, pin: number, pinName: name,
+          message: `${component.designator}.${name} has an empty net; the ${profile.manufacturerPart} datasheet states this pin must not be left floating.`,
+          qualification: 'Flags only an explicitly empty pin net in the exported netlist; when a net exists this rule does not judge whether its driver is adequate.',
+          evidence: profile.enableEvidence || profile.evidence,
+        });
       }
     }
   }
-  if (!checkedPullups) unverified.push({ code: 'NO_SUPPORTED_PULLUPS',
-    message: 'No supported pull-up path was evaluated; this is not a passing electrical review.' });
+
+  let checkedI2cTargets = 0;
+  if (enabled.has('I2C_ADDRESS_CONFLICT')) {
+    const targets = [];
+    for (const component of netlist.components) {
+      const profile = profileFor(component);
+      if (profile?.kind !== 'i2c-target') continue;
+      const pinOf = (number, name) => {
+        const pin = component.pins.find(candidate => candidate.number === number);
+        if (!pin || pin.name !== name) {
+          unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: number,
+            message: `Profile expects pin ${number} to be ${name}.` });
+          return null;
+        }
+        return pin;
+      };
+      const sda = pinOf(profile.sdaPin, profile.sdaPinName);
+      const scl = pinOf(profile.sclPin, profile.sclPinName);
+      const supply = pinOf(profile.supplyPin, profile.supplyPinName);
+      const address = pinOf(profile.addressPin, profile.addressPinName);
+      if (!sda || !scl || !supply || !address) continue;
+      const vdd = rails[supply.net];
+      if (!Number.isFinite(vdd) || vdd < profile.supplyMin || vdd > profile.supplyMax) {
+        unverified.push({ code: 'UNVERIFIED_SUPPLY', component: component.designator,
+          message: 'Declared supply for this I2C target is missing or outside the datasheet range.' });
+        continue;
+      }
+      if (!sda.net || !scl.net || !address.net) {
+        unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
+          message: 'SDA, SCL or the address pin is unconnected; the target address cannot be resolved.' });
+        continue;
+      }
+      const role = rails[address.net] === 0 ? 'gnd'
+        : address.net === supply.net ? 'vplus'
+          : address.net === sda.net ? 'sda'
+            : address.net === scl.net ? 'scl' : null;
+      const resolved = role && profile.addressOptions?.[role];
+      if (!resolved) {
+        unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
+          message: 'The address pin net is not a declared 0 V rail, the supply net, or this device\'s own SDA/SCL net.' });
+        continue;
+      }
+      checkedI2cTargets++;
+      targets.push({ component, sda: sda.net, scl: scl.net, address: resolved, evidence: profile.evidence });
+    }
+    const groups = new Map();
+    for (const target of targets) {
+      const key = `${target.sda}\u0000${target.scl}\u0000${target.address}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(target);
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      const components = group.map(target => target.component.designator).sort();
+      findings.push({
+        rule: 'I2C_ADDRESS_CONFLICT', severity: 'error',
+        components, address7Bit: group[0].address, sdaNet: group[0].sda, sclNet: group[0].scl,
+        message: `${components.join(', ')} share ${group[0].sda}/${group[0].scl} and all respond to ${group[0].address}.`,
+        qualification: 'Conflict holds only for populated targets on one declared bus segment with no multiplexer or isolation modeled; bus signalling is not simulated.',
+        evidence: group[0].evidence,
+      });
+    }
+  }
+
   return {
-    schemaVersion: 1, generatedAt: new Date().toISOString(),
+    schemaVersion: 2, generatedAt: new Date().toISOString(),
     mode: 'deterministic-electrical-proof', projectId: netlist.projectId,
     status: findings.length ? 'ISSUES_FOUND' : unverified.length ? 'REVIEW_REQUIRED' : 'SUPPORTED_RULE_PASSED',
     fingerprint: netlistFingerprint(input), findings, unverified, proposals,
-    coverage: { components: netlist.components.length, checkedPullups,
-      rules: ['PULLUP_OVERVOLTAGE'], declaredRails: rails },
+    coverage: { components: netlist.components.length, checkedPullups, checkedEnablePins, checkedI2cTargets,
+      rules, declaredRails: rails },
     assumptions: config,
-    limitation: 'Only the supported pull-up overvoltage rule is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.',
+    limitation: 'Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.',
   };
 }
 
