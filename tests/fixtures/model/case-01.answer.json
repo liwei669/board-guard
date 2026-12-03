@@ -1,0 +1,25 @@
+{
+  "summary": "I2C 上拉接到了 5 V，超过 3.3 V 器件的输入上限；这是确定性的过压风险。",
+  "items": [
+    {
+      "findingId": "F1",
+      "explanation": "R1 把 I2C_SDA 拉向 5 V。U1 是 3.3 V 供电的 ESP32-C3 模块，手册给出的高电平输入上限是 VDD+0.3 V，即 3.6 V；5 V 上拉在总线空闲时会把该引脚推到 5 V。",
+      "rootCause": "上拉电源沿用了板上的 5 V 网络，没有跟 I2C 器件的工作电平对齐。",
+      "fix": {
+        "action": "reconnect",
+        "component": "R1",
+        "pin": "1",
+        "fromNet": "5V",
+        "toNet": "3V3",
+        "value": null,
+        "note": "把 R1 的电源端从 5 V 改接到 3.3 V，阻值保持 4.7 kΩ。"
+      },
+      "confidence": "high",
+      "evidenceRefs": ["F1"]
+    }
+  ],
+  "limitations": [
+    "只解释了这一条上拉支路，没有评估总线电容、上升沿和其它总线参与者。",
+    "这是测试夹具（fixture），用于验证校验器，不是模型实测记录。"
+  ]
+}
