@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+/**
+ * review-project.mjs —— 一条命令跑完真实工程接入：打开 → 导网表 → 真实 DRC → 审查
+ *
+ * 用法：
+ *   node scripts/review-project.mjs <工程.eprj3> <config.json> [输出目录]
+ *
+ * 依赖：本机已安装嘉立创EDA专业版（CLI 内置），默认路径
+ *   C:/Program Files/lceda-pro/lceda-pro.exe，可用环境变量 LCEDA_CLI 覆盖。
+ *
+ * 输出：
+ *   <输出目录>/<工程名>.review.json   完整机器可读结果
+ *   <输出目录>/<工程名>.review.md     人读报告
+ *
+ * 退出码：0 通过；2 发现问题；3 待确认；1 执行失败。
+ */
+
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { basename, dirname, resolve } from 'node:path';
+import { auditNetlist } from '../src/audit.mjs';
+import { summarizeNetlist, pickPrimarySheet } from '../src/netlist-set.mjs';
+
+const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
+const project = process.argv[2];
+const configPath = process.argv[3];
+const outDir = resolve(process.argv[4] || 'out/review');
+if (!project || !configPath) {
+  console.error('usage: node scripts/review-project.mjs <project.eprj3> <config.json> [outDir]');
+  process.exit(1);
+}
+
+const WORK_CODE = String.raw`
+await eda.dmt_Project.waitForReady().catch(() => false);
+let pages = [];
+for (let i = 0; i < 60; i += 1) {
+  pages = await eda.dmt_Schematic.getAllSchematicPagesInfo().catch(() => []);
+  if (Array.isArray(pages) && pages.length) break;
+  await new Promise((r) => setTimeout(r, 500));
+}
+if (!pages.length) throw new Error('工程内没有原理图图页（等待 30 秒）');
+
+// 网表按原理图文档导出，不是按工程导出：先把图页按所属原理图分组。
+const groups = [];
+const index = new Map();
+for (const page of pages) {
+  const key = page.parentSchematicUuid || page.uuid;
+  if (!index.has(key)) { index.set(key, { schematic: key, pages: [] }); groups.push(index.get(key)); }
+  index.get(key).pages.push(page);
+}
+
+const drc = [];
+for (const page of pages) {
+  const item = { name: page.name, page: page.uuid, schematic: page.parentSchematicUuid || page.uuid };
+  try {
+    const tabId = await eda.dmt_EditorControl.openDocument(page.uuid);
+    if (!tabId) throw new Error('openDocument 返回 undefined');
+    await eda.dmt_EditorControl.activateDocument(tabId);
+    item.ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
+    if (!item.ready) throw new Error('文档在 60 秒内未就绪');
+    await eda.sch_Document.waitForAllDocsConsistent().catch(() => {});
+    item.violations = await eda.sch_Drc.check(true, false, true);
+  } catch (error) {
+    item.error = String(error);
+  }
+  drc.push(item);
+}
+
+const sheets = [];
+for (const group of groups) {
+  const item = { schematic: group.schematic, pages: group.pages.map((p) => p.uuid), pageNames: group.pages.map((p) => p.name) };
+  try {
+    const tabId = await eda.dmt_EditorControl.openDocument(group.pages[0].uuid);
+    if (!tabId) throw new Error('openDocument 返回 undefined');
+    await eda.dmt_EditorControl.activateDocument(tabId);
+    const ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
+    if (!ready) throw new Error('文档在 60 秒内未就绪');
+    await eda.sch_Document.waitForAllDocsConsistent().catch(() => {});
+    const file = await eda.sch_ManufactureData.getNetlistFile('sheet-' + group.schematic, 'JLCEDA');
+    if (!file) throw new Error('getNetlistFile 未返回文件');
+    const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+    item.netlist = { name: file.name, size: file.size, bytes };
+  } catch (error) {
+    item.error = String(error);
+  }
+  sheets.push(item);
+}
+
+const info = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
+return { project: info && info.friendlyName, uuid: info && info.uuid, pages: drc, sheets };
+`;
+
+function callCli(args) {
+  let stdout = '';
+  try {
+    stdout = execFileSync(CLI, args, { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (error) {
+    stdout = `${error.stdout || ''}`;
+    if (!stdout.includes('{"ok"')) throw new Error(`CLI 调用失败：${error.message}`);
+  }
+  const line = stdout.split(/\r?\n/).map(item => item.trim()).filter(item => item.startsWith('{"ok"')).pop();
+  if (!line) throw new Error(`CLI 未返回 JSON 信封：${stdout.slice(0, 400)}`);
+  const envelope = JSON.parse(line);
+  if (!envelope.ok) throw new Error(`CLI 返回失败：${JSON.stringify(envelope.error)}`);
+  return envelope.value;
+}
+
+const esc = value => String(value ?? '').replace(/\|/g, '\\|');
+const table = (headers, rows) => [
+  `| ${headers.join(' | ')} |`,
+  `| ${headers.map(() => '---').join(' | ')} |`,
+  ...rows.map(row => `| ${row.map(esc).join(' | ')} |`),
+].join('\n');
+
+let sessionId = null;
+let work;
+try {
+  const target = resolve(project).replace(/\\/g, '/').toLowerCase();
+  for (const item of callCli(['session', 'list']) || []) {
+    if (item.status !== 'alive' || item.origin !== 'cli' || !item.path) continue;
+    if (item.path.replace(/\\/g, '/').toLowerCase() !== target) continue;
+    try { callCli(['session', 'close', '--session', item.sessionId, '--destroy']); } catch { /* 后续激活会给出明确报错 */ }
+  }
+  sessionId = callCli(['open', '--path', resolve(project), '--headless', 'true']).sessionId;
+  if (!sessionId) throw new Error('open 未返回 sessionId');
+  work = callCli(['invoke', '--session', sessionId, '--ext-uuid', 'eda', '--code', WORK_CODE, '--timeout', '300000']);
+} finally {
+  if (sessionId) { try { callCli(['session', 'close', '--session', sessionId, '--destroy']); } catch { /* 关闭失败不影响结果 */ } }
+}
+
+const sheets = (work.sheets || []).map(item => {
+  const text = item.netlist ? Buffer.from(item.netlist.bytes).toString('utf8') : '';
+  const summary = item.error
+    ? { components: 0, nets: 0, error: item.error }
+    : summarizeNetlist(text);
+  return {
+    schematic: item.schematic,
+    pages: item.pages,
+    pageNames: item.pageNames,
+    name: item.netlist?.name || null,
+    size: item.netlist?.size || 0,
+    components: summary.components,
+    nets: summary.nets,
+    error: summary.error,
+    text,
+  };
+});
+
+if (!sheets.length) throw new Error('工程内没有可导出的原理图');
+const primary = pickPrimarySheet(sheets);
+if (!primary) {
+  const detail = sheets.map(sheet => `${sheet.schematic}: ${sheet.error || `${sheet.components} 个器件`}`).join('；');
+  throw new Error(`所有原理图导出的网表都没有器件，无法审查（${detail}）`);
+}
+const others = sheets.filter(sheet => sheet !== primary);
+const outlet = others.filter(sheet => !sheet.error && sheet.components > 0);
+
+const netlistText = primary.text;
+const config = JSON.parse(readFileSync(resolve(configPath), 'utf8'));
+const audit = auditNetlist(netlistText, config);
+if (outlet.length) {
+  const list = outlet.map(sheet => `${sheet.schematic}（${sheet.components} 个器件）`).join('、');
+  audit.limitation = `工程含 ${sheets.length} 份原理图，本次只审查 ${primary.schematic}（${primary.components} 个器件）；另有 ${list} 未纳入审查。${audit.limitation}`;
+  if (audit.status === 'SUPPORTED_RULE_PASSED') audit.status = 'REVIEW_REQUIRED';
+}
+
+const drcViolations = work.pages.reduce((n, page) => n + (page.violations?.length || 0), 0);
+const drcItems = work.pages.reduce((n, page) => n + (page.violations || []).reduce((m, v) => m + (v.primitives?.length || 0), 0), 0);
+const projectName = basename(resolve(project), '.eprj3');
+
+const report = {
+  generatedAt: new Date().toISOString(),
+  source: { cli: CLI, projectPath: resolve(project), configPath: resolve(configPath) },
+  project: { name: work.project, uuid: work.uuid, file: projectName },
+  eda: {
+    pages: work.pages.map(({ name, page, ready, violations, error, schematic }) => ({ name, page, ready, violations, error, schematic })),
+    drcViolations,
+    drcItems,
+    schematics: sheets.map(({ schematic, pageNames, name, size, components, nets, error }) => ({ schematic, pageNames, name, size, components, nets, error })),
+  },
+  netlist: { name: primary.name, size: primary.size, sha256: createHash('sha256').update(netlistText).digest('hex'), schematic: primary.schematic, components: primary.components, nets: primary.nets },
+  audit,
+};
+mkdirSync(dirname(resolve(outDir, `${projectName}.review.json`)), { recursive: true });
+writeFileSync(resolve(outDir, `${projectName}.review.json`), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+
+const familyRows = Object.entries(audit.coverage.families.byFamily).sort((a, b) => b[1] - a[1]);
+const findingRows = audit.findings.map(f => [
+  f.rule, `${f.component}.${f.pinName || f.pin}`, f.net || '', f.voltage ?? '', f.limit ?? '', f.margin ?? '', f.message,
+]);
+const checkRows = audit.coverage.interfaceChecks.map(c => [
+  `${c.component}.${c.pinName}`, c.net, c.method, c.voltage ?? '-', c.limit, c.margin ?? '-', c.verdict || 'not-evaluated',
+]);
+const lines = [
+  `# 接入审查报告：${work.project || projectName}`,
+  '',
+  `- 生成时间：${report.generatedAt}`,
+  `- 工程：\`${resolve(project)}\``,
+  `- 工程 UUID：\`${work.uuid}\``,
+  `- 原理图：${sheets.length} 份 / ${work.pages.length} 个图页（失败 ${work.pages.filter(p => p.error).length}）`,
+  `- 真实 DRC：${drcViolations} 条违规 / ${drcItems} 个图元`,
+  `- 审查用网表：${primary.name || '—'}，${primary.size} 字节，${primary.components} 个器件 / ${primary.nets} 个网络，SHA-256 \`${report.netlist.sha256}\``,
+  `- 审查结论：**${audit.status}**，发现 ${audit.findings.length} 条，待确认 ${audit.unverified.length} 条`,
+  '',
+  '## 覆盖',
+  '',
+  table(['项目', '数值'], [
+    ['器件总数', audit.coverage.components],
+    ['本次审查', audit.coverage.reviewedComponents],
+    ['跳过', audit.coverage.skippedComponents],
+    ['有电气 profile', audit.coverage.modelledComponents.join(', ') || '无'],
+    ['仅识别到族', audit.coverage.familyOnlyComponents.length],
+    ['接口引脚检查', audit.coverage.checkedInterfacePins],
+    ['上拉路径', audit.coverage.checkedPullups],
+    ['使能引脚', audit.coverage.checkedEnablePins],
+    ['I²C 目标', audit.coverage.checkedI2cTargets],
+  ]),
+  '',
+  `器件族分布：${familyRows.map(([family, count]) => `${family} ${count}`).join('，')}`,
+  '',
+  ...(sheets.length > 1 ? [
+    '## 原理图与网表',
+    '',
+    table(['原理图', '图页', '网表字节', '器件', '网络', '是否审查'], sheets.map(sheet => [
+      sheet.schematic, sheet.pageNames.join(' / '), sheet.size, sheet.components, sheet.nets,
+      sheet === primary ? '是' : sheet.error ? `失败：${sheet.error}` : '否',
+    ])),
+    '',
+  ] : []),
+  '## 发现',
+  '',
+  findingRows.length ? table(['规则', '位置', '网络', '电压', '限值', '裕量', '说明'], findingRows) : '无。',
+  '',
+  '## 接口引脚计算',
+  '',
+  checkRows.length ? table(['引脚', '网络', '方法', '电压', '限值', '裕量', '结论'], checkRows) : '无。',
+  '',
+  '## 边界',
+  '',
+  audit.limitation,
+  '',
+  '## 复跑',
+  '',
+  '```bash',
+  `node scripts/review-project.mjs "${resolve(project)}" "${resolve(configPath)}" ${outDir}`,
+  '```',
+  '',
+];
+writeFileSync(resolve(outDir, `${projectName}.review.md`), `${lines.join('\n')}\n`, 'utf8');
+
+console.log(JSON.stringify({
+  status: audit.status,
+  findings: audit.findings.length,
+  unverified: audit.unverified.length,
+  reviewed: audit.coverage.reviewedComponents,
+  modelled: audit.coverage.modelledComponents.length,
+  interfaceChecks: audit.coverage.checkedInterfacePins,
+  drc: { violations: drcViolations, pages: work.pages.length },
+  json: resolve(outDir, `${projectName}.review.json`),
+  markdown: resolve(outDir, `${projectName}.review.md`),
+}, null, 2));
+process.exitCode = audit.status === 'ISSUES_FOUND' ? 2 : audit.status === 'REVIEW_REQUIRED' ? 3 : 0;

@@ -76,6 +76,49 @@
         "interpretation": "ADD0 is an address-select input. The address is resolved only when its net is a declared 0 V rail, the declared supply net, or the device's own SDA/SCL net.",
         "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
       }
+    },
+    {
+      "deviceName": "Arduino Nano V3 5V / ATmega328P",
+      "kind": "digital-module",
+      "supplyPin": "27",
+      "supplyPinName": "5V",
+      "supplyMin": 4.5,
+      "supplyMax": 5.5,
+      "outputPins": {
+        "5": "D2/PTT", "6": "D3/TX_CTL", "7": "D4/MUTE", "8": "D5/PD_CTL", "14": "D11/TX"
+      },
+      "evidence": {
+        "publisher": "Arduino",
+        "document": "Arduino Nano pinout (store.arduino.cc/nano), last update 2021-06-30",
+        "localCopy": "Project reference folder: Arduino_Nano_官方引脚.pdf",
+        "interpretation": "Pin functions come from the vendor pinout; the symbol pin numbering is the one used by the project library symbol. Output high level is assumed equal to the 5 V supply rail - a declared assumption, not a measured or datasheet-specified VOH.",
+        "extraction": "Manually cross-checked against the vendor pinout page; automatic PDF extraction is not implemented."
+      }
+    },
+    {
+      "deviceName": "RF SIGNAL / DRA818U",
+      "kind": "module-interface",
+      "supplyNet": "+RF3V8",
+      "supplyMin": 3.3,
+      "supplyMax": 4.5,
+      "inputAbsMaxAboveSupply": 0.3,
+      "inputPins": {
+        "3": "PTT (5)", "4": "PD (6)", "5": "H/L (7)", "6": "RXD (16)"
+      },
+      "outputPins": {
+        "7": "TXD (17)", "8": "SQ (1)"
+      },
+      "evidence": {
+        "publisher": "DORJI Applied Technologies",
+        "document": "DRA818U UHF Band Voice Transceiver Module",
+        "version": "V1.14 (Revision 1.13, May 2017)",
+        "pdfSha256": "e946cdbc21a7d87c672aeac58c1107a7e6f8204dfb13e5ceb0d904c632068db0",
+        "pinTable": { "page": 2, "table": "1" },
+        "supplyTable": { "page": 2, "table": "2", "row": "VCC", "conditions": "Min 3.3 V, Typ 4.0 V, Max 4.5 V" },
+        "absMaxTable": { "page": 4, "table": "4", "row": "Vin", "quote": "Input voltage -0.3 to VCC+0.3 V" },
+        "interpretation": "Every logic input (PTT, PD, H/L, RXD) shares the same absolute-maximum input voltage, VCC+0.3 V. The rule computes the node high level and compares it with that limit at the declared module supply.",
+        "extraction": "Manually verified against the manufacturer PDF pages 2 and 4; automatic PDF extraction is not implemented."
+      }
     }
   ]
 }

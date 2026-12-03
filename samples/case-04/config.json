@@ -1,0 +1,6 @@
+{
+  "rails": { "GND": 0, "+5V": 5, "+RF3V8": 3.8 },
+  "conditions": "Nominal DC, 25 C. U1 is a 5 V push-pull driver; J5 is the DRA818U interface header powered from the separate 3.8 V rail. The PD node is a two-resistor divider.",
+  "scope": "Interface excerpt copied from a real 46-component walkie-talkie project; only the PD interface is kept. Rail voltages are declared inputs, not measured.",
+  "rules": ["DRIVER_ABS_MAX"]
+}

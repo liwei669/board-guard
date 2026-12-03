@@ -1,0 +1,8 @@
+{
+  "id": "case-04",
+  "title": "5 V 驱动经分压后仍超出 3.8 V 模块输入绝对最大值",
+  "input": "samples/case-04/input.netlist.json",
+  "config": "samples/case-04/config.json",
+  "expected": "tests/expected/case-04.json",
+  "provenance": "samples/case-04/provenance.json"
+}

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { auditNetlist, assertExpectedPinChange, normalizeNetlist, netlistFingerprint } from '../src/audit.mjs';
+import { classifyComponent, parsePassiveValue } from '../src/families.mjs';
+import { summarizeNetlist, pickPrimarySheet } from '../src/netlist-set.mjs';
 
 const before = JSON.parse(readFileSync(new URL('../docs/demo/before.netlist.json', import.meta.url), 'utf8'));
 const after = JSON.parse(readFileSync(new URL('../docs/demo/after.netlist.json', import.meta.url), 'utf8'));
@@ -210,4 +212,96 @@ test('a malformed or unverifiable reviewScope is rejected instead of silently au
   assert.throws(() => auditNetlist(before, { ...config, reviewScope: { components: [] } }), /nonempty array/);
   assert.throws(() => auditNetlist(before, { ...config, reviewScope: { components: ['U1', 'U1'] } }), /Duplicate/);
   assert.throws(() => auditNetlist(before, { ...config, reviewScope: { components: ['U404'] } }), /not present/);
+});
+
+const case04 = JSON.parse(readFileSync(new URL('../samples/case-04/input.netlist.json', import.meta.url), 'utf8'));
+const case04Config = JSON.parse(readFileSync(new URL('../samples/case-04/config.json', import.meta.url), 'utf8'));
+const part = (designator, value, pins, name) => ({ designator,
+  props: { Designator: designator, Value: value, Name: name || value },
+  pins: pins.map((pinName, index) => ({ number: String(index + 1), name: pinName, net: '' })) });
+
+test('library value strings are parsed into electrical quantities', () => {
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= Math.abs(expected) * 1e-12 + 1e-18,
+    `${actual} != ${expected}`);
+  assert.equal(parsePassiveValue('4.7k').ohms, 4700);
+  assert.equal(parsePassiveValue('10R').ohms, 10);
+  assert.equal(parsePassiveValue('2.2k').ohms, 2200);
+  close(parsePassiveValue('100nF').farads, 1e-7);
+  close(parsePassiveValue('470uF / 10V').farads, 470e-6);
+  close(parsePassiveValue('1uF film').farads, 1e-6);
+  assert.equal(parsePassiveValue('PTC 1.5A hold'), null);
+  assert.equal(parsePassiveValue('2N3904 / E B C'), null);
+});
+
+test('families are recognised from value, name, pin names and designator', () => {
+  assert.equal(classifyComponent(part('R7', '10k', ['1', '2'])).family, 'resistor');
+  assert.equal(classifyComponent(part('C9', '10uF / 16V', ['1', '2'])).family, 'capacitor');
+  assert.equal(classifyComponent(part('D1', 'RED LED / A K', ['A', 'K'])).family, 'led');
+  assert.equal(classifyComponent(part('Q1', '2N3904 / E B C', ['E', 'B', 'C'])).family, 'transistor');
+  assert.equal(classifyComponent(part('J5', 'RF SIGNAL / DRA818U', ['1', '2', '3', '4', '5', '6', '7', '8'])).family, 'connector');
+  assert.equal(classifyComponent(part('U2', 'LM386N-1 / DIP8', ['1', '2', '3', '4', '5', '6', '7', '8'])).family, 'ic');
+  assert.equal(classifyComponent(part('X1', '???', ['1', '2'])).family, 'unknown');
+});
+
+test('the real-board divider passes when the shunt is the original 20k', () => {
+  const clean = clone(case04);
+  clean.components.ic_R8.props.Value = '20k';
+  const report = auditNetlist(clean, case04Config);
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedInterfacePins, 1);
+  assert.equal(report.coverage.interfaceChecks[0].voltage, 3.333333333);
+  assert.equal(report.coverage.interfaceChecks[0].margin, 0.766666667);
+  assert.equal(report.coverage.interfaceChecks[0].verdict, 'WITHIN');
+});
+
+test('a direct 5 V connection to a 3.8 V module input is caught with the datasheet limit', () => {
+  const direct = clone(case04);
+  delete direct.components.ic_R7;
+  delete direct.components.ic_R8;
+  direct.components.ic_U1.pinInfoMap['8'].net = 'PD_RF';
+  const report = auditNetlist(direct, case04Config);
+  const finding = report.findings.find(item => item.rule === 'DRIVER_ABS_MAX');
+  assert.ok(finding);
+  assert.equal(finding.voltage, 5);
+  assert.equal(finding.limit, 4.1);
+  assert.equal(finding.method, 'direct');
+  assert.equal(finding.evidence.absMaxTable.table, '4');
+  assert.match(finding.evidence.absMaxTable.quote, /VCC\+0\.3/);
+});
+
+test('a board without any curated profile cannot pass on family names alone', () => {
+  const bare = clone(case04);
+  bare.components.ic_U1.props.DeviceName = 'SOME-BOARD';
+  bare.components.ic_J5.props.DeviceName = 'SOME-HEADER';
+  const report = auditNetlist(bare, case04Config);
+  assert.equal(report.status, 'REVIEW_REQUIRED');
+  assert.ok(report.unverified.some(item => item.code === 'NO_MODELLED_COMPONENTS'));
+  assert.ok(report.coverage.familyOnlyComponents.length >= 2);
+});
+
+test('a netlist sheet summary counts components and distinct pin nets', () => {
+  const sheet = {
+    components: {
+      a: { pinInfoMap: { 1: { net: 'VCC' }, 2: { net: 'GND' }, 3: { net: '' } } },
+      b: { pinInfoMap: { 1: { net: 'VCC' }, 2: { net: 'SIG' } } },
+    },
+  };
+  const summary = summarizeNetlist(JSON.stringify(sheet));
+  assert.equal(summary.components, 2);
+  assert.equal(summary.nets, 3);
+  assert.equal(summary.error, null);
+  assert.equal(summarizeNetlist('').error, '网表为空');
+  assert.match(summarizeNetlist('{').error, /网表无法解析/);
+});
+
+test('the schematic with the most components is audited, empty ones never win', () => {
+  const sheets = [
+    { schematic: 'empty', components: 0, error: null },
+    { schematic: 'small', components: 2, error: null },
+    { schematic: 'large', components: 46, error: null },
+    { schematic: 'broken', components: 0, error: '网表为空' },
+  ];
+  assert.equal(pickPrimarySheet(sheets).schematic, 'large');
+  assert.equal(pickPrimarySheet(sheets.filter(item => item.components === 0)), null);
+  assert.equal(pickPrimarySheet([]), null);
 });

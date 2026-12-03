@@ -1,0 +1,30 @@
+{
+  "caseId": "case-04",
+  "expectedFindings": [
+    {
+      "rule": "DRIVER_ABS_MAX",
+      "component": "J5",
+      "pin": "4",
+      "pinName": "PD (6)",
+      "net": "PD_RF",
+      "voltage": 4.545454545,
+      "limit": 4.1,
+      "method": "resistive-divider",
+      "divider": { "series": "R7", "shunt": "R8" }
+    }
+  ],
+  "coverage": {
+    "reviewedComponents": 4,
+    "checkedInterfacePins": 1
+  },
+  "reason": "U1.D5 以 5 V 推挽驱动，R7=10k 串到 PD_RF、R8=100k 下拉到 GND，节点空载电压 5×100/(10+100)=4.545 V；DRA818U 手册表 4 规定输入电压上限为 VCC+0.3 V，3.8 V 供电时为 4.1 V。",
+  "proposedAction": "把 R8 改回 20k（节点 3.333 V）或串入电平转换；本轮未生成或验证工程修改。",
+  "evidence": {
+    "document": "DRA818U UHF Band Voice Transceiver Module",
+    "version": "V1.14",
+    "pinTable": { "page": 2, "table": "1" },
+    "absMaxTable": { "page": 4, "table": "4", "row": "Vin" },
+    "quote": "Input voltage -0.3 to VCC+0.3 V"
+  },
+  "implementationStatus": "IMPLEMENTED"
+}

@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "projectId": "case-04-intercom-interface-excerpt",
+  "components": {
+    "ic_U1": {
+      "props": {
+        "Designator": "U1",
+        "DeviceName": "Arduino Nano V3 5V / ATmega328P",
+        "Name": "Arduino Nano V3 5V / ATmega328P",
+        "Value": "Arduino Nano V3 5V / ATmega328P",
+        "FootprintName": "Nano_V3_2x15_600mil"
+      },
+      "pinInfoMap": {
+        "8": { "number": "8", "name": "D5/PD_CTL", "net": "PD_CTL" },
+        "27": { "number": "27", "name": "5V", "net": "+5V" },
+        "29": { "number": "29", "name": "GND", "net": "GND" }
+      }
+    },
+    "ic_J5": {
+      "props": {
+        "Designator": "J5",
+        "DeviceName": "RF SIGNAL / DRA818U",
+        "Name": "RF SIGNAL / DRA818U",
+        "Value": "RF SIGNAL / DRA818U",
+        "FootprintName": "HDR_8"
+      },
+      "pinInfoMap": {
+        "3": { "number": "3", "name": "PTT (5)", "net": "" },
+        "4": { "number": "4", "name": "PD (6)", "net": "PD_RF" },
+        "5": { "number": "5", "name": "H/L (7)", "net": "" },
+        "6": { "number": "6", "name": "RXD (16)", "net": "" }
+      }
+    },
+    "ic_R7": {
+      "props": { "Designator": "R7", "Name": "10k", "Value": "10k", "FootprintName": "AXIAL_400" },
+      "pinInfoMap": {
+        "1": { "number": "1", "name": "1", "net": "PD_CTL" },
+        "2": { "number": "2", "name": "2", "net": "PD_RF" }
+      }
+    },
+    "ic_R8": {
+      "props": { "Designator": "R8", "Name": "100k", "Value": "100k", "FootprintName": "AXIAL_400" },
+      "pinInfoMap": {
+        "1": { "number": "1", "name": "1", "net": "PD_RF" },
+        "2": { "number": "2", "name": "2", "net": "GND" }
+      }
+    }
+  }
+}

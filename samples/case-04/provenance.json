@@ -1,0 +1,25 @@
+{
+  "kind": "excerpt-from-real-project",
+  "actualEdaExport": false,
+  "physicalTest": false,
+  "createdAt": "2026-12-04T00:45:00.000Z",
+  "purpose": "Interface excerpt of a real 46-component walkie-talkie project (Arduino Nano + DRA818U). Only U1 pin 8/27/29, J5 input pins and the PD divider R7/R8 are kept; the full netlist is not published.",
+  "sourceProject": {
+    "description": "Local project: 对讲机 (walkie-talkie), two schematic pages, 46 components, board file 560 KB",
+    "eda": "嘉立创EDA专业版 4.1.123",
+    "exportCommand": "lceda-pro open + sch_ManufactureData.getNetlistFile('JLCEDA')",
+    "exportedAt": "2026-12-04",
+    "designatorsKept": ["U1", "J5", "R7", "R8"],
+    "netsKept": ["+5V", "+RF3V8", "GND", "PD_CTL", "PD_RF"]
+  },
+  "sourceDocument": "DRA818U UHF Band Voice Transceiver Module, V1.14 (Revision 1.13, May 2017)",
+  "pdfSha256": "e946cdbc21a7d87c672aeac58c1107a7e6f8204dfb13e5ceb0d904c632068db0",
+  "pinTable": { "page": 2, "table": "1" },
+  "absMaxTable": { "page": 4, "table": "4", "row": "Vin" },
+  "assumptions": [
+    "The Nano drives D5 push-pull with a high level equal to its 5 V rail - declared, not measured.",
+    "The DRA818U module is powered from the 3.8 V rail through a separate header; the interface header J5 carries no supply pin.",
+    "R7 and R8 form an unloaded two-resistor divider with no other DC path on PD_RF.",
+    "The 100k shunt is a deliberately seeded deviation from the real board, which uses 20k."
+  ]
+}
