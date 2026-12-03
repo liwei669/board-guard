@@ -1,0 +1,26 @@
+{
+  "rails": {
+    "GND": 0,
+    "P3V3": 3.3,
+    "P5V_SYS": 5,
+    "P5V_BUCK": 5,
+    "USB5": 5,
+    "USB5_F": 5,
+    "P12V_IN": 12,
+    "VIN12": 12,
+    "VIN12_F": 12,
+    "VIN12_P": 12
+  },
+  "conditions": "Nominal DC, 25 C; 12 V input, 5 V buck, 3.3 V LDO; USB-C 5 V is an alternative source.",
+  "rules": [
+    "PULLUP_OVERVOLTAGE",
+    "ENABLE_FLOATING",
+    "ENABLE_HELD_LOW",
+    "TRANSCEIVER_ENABLE_STRAPPED",
+    "GATE_DEFAULT_ON",
+    "I2C_ADDRESS_CONFLICT",
+    "I2C_PULLUP_MISSING",
+    "DRIVER_ABS_MAX",
+    "DRIVER_VIH_MIN"
+  ]
+}

@@ -155,6 +155,10 @@
       "outputPins": {
         "1": "RO"
       },
+      "enablePins": {
+        "2": { "name": "RE#", "activeLevel": "low", "inactiveEffect": "receiver stays disabled and the bus cannot be read" },
+        "3": { "name": "DE", "activeLevel": "high", "inactiveEffect": "driver stays disabled and the bus cannot be driven" }
+      },
       "evidence": {
         "publisher": "MaxLinear",
         "document": "SP3485 +3.3V Low Power Half-Duplex RS-485 Transceiver",
@@ -177,7 +181,7 @@
       "outputSupplyPin": "6",
       "supplyMin": 1.65,
       "supplyMax": 5.5,
-      "inputHighMin": 2.0,
+      "inputHighMinSupplyRatio": 0.7,
       "inputPins": {
         "3": "A"
       },
@@ -224,6 +228,28 @@
         "pinoutNote": "The 2020 package pinout (1 DO, 2 GND, 3 DI, 4 VDD) comes from the JLCEDA system-library symbol used by the project; this PDF documents the 5050 package pinout, so only its electrical limits are applied.",
         "interpretation": "A 5 V WS2812B data input needs at least 3.5 V for a valid high. Driving it directly from a 3.3 V GPIO is below the minimum, which is why a level translator is required.",
         "extraction": "Manually verified against the manufacturer PDF pages 2 and 3; automatic PDF extraction is not implemented."
+      }
+    },
+    {
+      "deviceName": "AO3400A",
+      "kind": "mosfet",
+      "gatePin": "1",
+      "gatePinName": "G",
+      "sourcePin": "2",
+      "sourcePinName": "S",
+      "drainPin": "3",
+      "drainPinName": "D",
+      "gateThresholdMax": 1.45,
+      "evidence": {
+        "publisher": "Alpha & Omega Semiconductor",
+        "document": "AO3400A 30V N-Channel MOSFET",
+        "revision": "Rev 3.1, July 2023",
+        "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
+        "localCopy": "docs/datasheets/AO3400A.pdf",
+        "pdfSha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+        "voltageTable": { "page": 2, "row": "VGS(th) Gate Threshold Voltage", "min": "0.65 V", "max": "1.45 V", "conditions": "VDS = VGS, ID = 250 uA" },
+        "interpretation": "A gate bias above 1.45 V can turn the MOSFET on. A pull-up on the gate with no pull-down therefore makes the load default-on whenever the control net is undriven.",
+        "extraction": "Manually verified against the manufacturer PDF page 2; automatic PDF extraction is not implemented."
       }
     }
   ]

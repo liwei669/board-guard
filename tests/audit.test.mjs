@@ -421,3 +421,57 @@ test('an I2C bus with two pull-ups to 3.3 V passes the missing-pull-up rule', ()
   assert.equal(report.findings.length, 0);
   assert.equal(report.coverage.checkedI2cBusLines, 2);
 });
+
+test('a MOSFET gate pulled to 3.3 V with no pull-down is default-on', () => {
+  const mcu = enetComponent('U1', 'ESP32-C3-MINI-1', [
+    ['3', '3V3', 'P3V3'], ['6', 'IO3', 'RELAY_CTRL'], ['8', 'EN', 'MCU_EN']]);
+  const series = enetComponent('R22', '0603WAF330JT5E', [['1', '1', 'RELAY_CTRL'], ['2', '2', 'RELAY_G']], { Value: '33Ω' });
+  const bias = enetComponent('R23', '0603WAF1003T5E', [['1', '1', 'RELAY_G'], ['2', '2', 'P3V3']], { Value: '100kΩ' });
+  const mosfet = enetComponent('Q2', 'AO3400A', [['1', 'G', 'RELAY_G'], ['2', 'S', 'GND'], ['3', 'D', 'RELAY_LOW']]);
+  const report = auditNetlist(enetBoard([mcu, series, bias, mosfet]), {
+    rails: { GND: 0, P3V3: 3.3 }, rules: ['GATE_DEFAULT_ON'] });
+  const finding = report.findings.find(item => item.rule === 'GATE_DEFAULT_ON');
+  assert.ok(finding);
+  assert.equal(finding.component, 'Q2');
+  assert.equal(finding.resistor, 'R23');
+  assert.equal(finding.biasVoltage, 3.3);
+});
+
+test('the same gate with a pull-down to ground is not flagged', () => {
+  const mcu = enetComponent('U1', 'ESP32-C3-MINI-1', [
+    ['3', '3V3', 'P3V3'], ['6', 'IO3', 'RELAY_CTRL'], ['8', 'EN', 'MCU_EN']]);
+  const series = enetComponent('R22', '0603WAF330JT5E', [['1', '1', 'RELAY_CTRL'], ['2', '2', 'RELAY_G']], { Value: '33Ω' });
+  const bias = enetComponent('R23', '0603WAF1003T5E', [['1', '1', 'RELAY_G'], ['2', '2', 'GND']], { Value: '100kΩ' });
+  const mosfet = enetComponent('Q2', 'AO3400A', [['1', 'G', 'RELAY_G'], ['2', 'S', 'GND'], ['3', 'D', 'RELAY_LOW']]);
+  const report = auditNetlist(enetBoard([mcu, series, bias, mosfet]), {
+    rails: { GND: 0, P3V3: 3.3 }, rules: ['GATE_DEFAULT_ON'] });
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedGatePins, 1);
+});
+
+test('a receiver enable pin tied high is reported as permanently disabled', () => {
+  const mcu = enetComponent('U1', 'ESP32-C3-MINI-1', [
+    ['3', '3V3', 'P3V3'], ['8', 'EN', 'MCU_EN'], ['21', 'IO7', '485_DIR']]);
+  const transceiver = enetComponent('U4', 'SP3485EN-L/TR', [
+    ['1', 'RO', '485_RX'], ['2', 'RE#', 'P3V3'], ['3', 'DE', '485_DIR'],
+    ['4', 'DI', '485_TX'], ['5', 'GND', 'GND'], ['8', 'VCC', 'P3V3']]);
+  const report = auditNetlist(enetBoard([mcu, transceiver]), {
+    rails: { GND: 0, P3V3: 3.3 }, rules: ['TRANSCEIVER_ENABLE_STRAPPED'] });
+  const finding = report.findings.find(item => item.rule === 'TRANSCEIVER_ENABLE_STRAPPED');
+  assert.ok(finding);
+  assert.equal(finding.component, 'U4');
+  assert.equal(finding.pinName, 'RE#');
+  assert.match(finding.message, /receiver/);
+});
+
+test('a receiver enable pin driven by the controller is not flagged', () => {
+  const mcu = enetComponent('U1', 'ESP32-C3-MINI-1', [
+    ['3', '3V3', 'P3V3'], ['8', 'EN', 'MCU_EN'], ['21', 'IO7', '485_DIR']]);
+  const transceiver = enetComponent('U4', 'SP3485EN-L/TR', [
+    ['1', 'RO', '485_RX'], ['2', 'RE#', '485_DIR'], ['3', 'DE', '485_DIR'],
+    ['4', 'DI', '485_TX'], ['5', 'GND', 'GND'], ['8', 'VCC', 'P3V3']]);
+  const report = auditNetlist(enetBoard([mcu, transceiver]), {
+    rails: { GND: 0, P3V3: 3.3 }, rules: ['TRANSCEIVER_ENABLE_STRAPPED'] });
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedEnableStraps, 2);
+});

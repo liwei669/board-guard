@@ -10,6 +10,7 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : object(
 // Each rule is opt-in through config.rules. The default keeps the v0.1 behavior
 // (pull-up overvoltage only) so archived evidence and older configs stay valid.
 export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'ENABLE_HELD_LOW',
+  'TRANSCEIVER_ENABLE_STRAPPED', 'GATE_DEFAULT_ON',
   'I2C_ADDRESS_CONFLICT', 'I2C_PULLUP_MISSING', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN'];
 const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
 
@@ -269,6 +270,92 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     if (!checkedEnablePins) {
       unverified.push({ code: 'NO_SUPPORTED_ENABLE_PINS',
         message: 'No profiled pin with a not-floating requirement was evaluated; this is not a passing review.' });
+    }
+  }
+
+  let checkedEnableStraps = 0;
+  if (enabled.has('TRANSCEIVER_ENABLE_STRAPPED')) {
+    for (const component of reviewed) {
+      const profile = profileFor(component);
+      if (!profile?.enablePins) continue;
+      for (const [number, spec] of Object.entries(profile.enablePins)) {
+        const pin = component.pins.find(candidate => candidate.number === number);
+        if (!pin || pin.name !== spec.name) {
+          unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: number,
+            message: `Profile expects pin ${number} to be ${spec.name}.` });
+          continue;
+        }
+        if (!pin.net) continue;
+        checkedEnableStraps++;
+        const voltage = rails[pin.net];
+        if (!Number.isFinite(voltage)) continue;
+        const inactive = spec.activeLevel === 'low' ? voltage > 0 : voltage === 0;
+        if (!inactive) continue;
+        findings.push({
+          rule: 'TRANSCEIVER_ENABLE_STRAPPED', severity: 'error',
+          component: component.designator, pin: number, pinName: pin.name, net: pin.net, voltage,
+          message: `${component.designator}.${pin.name} is tied to ${pin.net} (${voltage} V); the ${spec.inactiveEffect}.`,
+          qualification: 'Judges only a direct tie to a declared rail. A net driven by a modelled controller passes, even if its reset state is not modeled.',
+          evidence: profile.evidence,
+        });
+      }
+    }
+    if (!checkedEnableStraps) {
+      unverified.push({ code: 'NO_SUPPORTED_ENABLE_STRAPS',
+        message: 'No profiled transceiver enable pin was tied to a declared rail; this is not a passing review.' });
+    }
+  }
+
+  let checkedGatePins = 0;
+  if (enabled.has('GATE_DEFAULT_ON')) {
+    for (const component of reviewed) {
+      const profile = profileFor(component);
+      if (profile?.kind !== 'mosfet' || !Number.isFinite(profile.gateThresholdMax)) continue;
+      const gate = component.pins.find(candidate => candidate.number === profile.gatePin);
+      if (!gate || gate.name !== profile.gatePinName) {
+        unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: profile.gatePin,
+          message: `Profile expects pin ${profile.gatePin} to be ${profile.gatePinName}.` });
+        continue;
+      }
+      if (!gate.net) continue;
+      checkedGatePins++;
+      const peers = (connections.get(gate.net) || []).filter(peer => peer.pin !== gate);
+      let pullHigh = null;
+      let pullLow = false;
+      let unknown = false;
+      for (const peer of peers) {
+        const family = classifyComponent(peer.component).family;
+        if (family === 'resistor') {
+          const other = peer.component.pins.find(candidate => candidate.number !== peer.pin.number);
+          const otherNet = other?.net || '';
+          if (rails[otherNet] === 0) pullLow = true;
+          else if (Number.isFinite(rails[otherNet]) && rails[otherNet] > 0) {
+            pullHigh = { resistor: peer.component.designator, net: otherNet, voltage: rails[otherNet] };
+          } else {
+            const driven = (connections.get(otherNet) || []).some(candidate =>
+              profileFor(candidate.component)?.outputPins?.[candidate.pin.number]);
+            if (!driven) unknown = true;
+          }
+          continue;
+        }
+        if (profileFor(peer.component)?.outputPins?.[peer.pin.number]) continue;
+        if (family === 'ic' || family === 'transistor') unknown = true;
+      }
+      if (pullHigh && !pullLow && !unknown && pullHigh.voltage > profile.gateThresholdMax) {
+        findings.push({
+          rule: 'GATE_DEFAULT_ON', severity: 'error',
+          component: component.designator, pin: profile.gatePin, pinName: profile.gatePinName, net: gate.net,
+          resistor: pullHigh.resistor, biasNet: pullHigh.net, biasVoltage: pullHigh.voltage,
+          threshold: profile.gateThresholdMax,
+          message: `${component.designator}.${profile.gatePinName} is pulled to ${pullHigh.net} (${pullHigh.voltage} V) through ${pullHigh.resistor} with no pull-down; the MOSFET conducts whenever the control net is undriven.`,
+          qualification: 'Judges only the exported gate bias network. A series resistor to a modelled driver is treated as the control path, not as a bias.',
+          evidence: profile.evidence,
+        });
+      }
+    }
+    if (!checkedGatePins) {
+      unverified.push({ code: 'NO_SUPPORTED_GATE_PINS',
+        message: 'No profiled MOSFET gate net was evaluated; this is not a passing review.' });
     }
   }
 
@@ -552,7 +639,8 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       families: summarizeFamilies(reviewed),
       familyOnlyComponents: familyOnly,
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
-      checkedPullups, checkedEnablePins, checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins,
+      checkedPullups, checkedEnablePins, checkedEnableStraps, checkedGatePins,
+      checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins,
       interfaceChecks,
       rules, declaredRails: rails },
     assumptions: config,
