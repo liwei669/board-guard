@@ -16,6 +16,12 @@
         "21": "IO7", "22": "IO8", "23": "IO9", "26": "IO18",
         "27": "IO19", "30": "RXD0", "31": "TXD0"
       },
+      "outputPins": {
+        "5": "IO2", "6": "IO3", "12": "IO0", "13": "IO1",
+        "16": "IO10", "18": "IO4", "19": "IO5", "20": "IO6",
+        "21": "IO7", "22": "IO8", "23": "IO9", "26": "IO18",
+        "27": "IO19", "30": "TXD0", "31": "RXD0"
+      },
       "notFloatingPins": { "8": "EN" },
       "enableEvidence": {
         "publisher": "Espressif Systems",
@@ -119,6 +125,92 @@
         "absMaxTable": { "page": 4, "table": "4", "row": "Vin", "quote": "Input voltage -0.3 to VCC+0.3 V" },
         "interpretation": "Every logic input (PTT, PD, H/L, RXD) shares the same absolute-maximum input voltage, VCC+0.3 V. The rule computes the node high level and compares it with that limit at the declared module supply.",
         "extraction": "Manually verified against the manufacturer PDF pages 2 and 4; automatic PDF extraction is not implemented."
+      }
+    },
+    {
+      "manufacturerPart": "SP3485EN-L/TR",
+      "manufacturerPartAliases": ["SP3485EN", "SP3485"],
+      "kind": "module-interface",
+      "supplyPin": "8",
+      "supplyPinName": "VCC",
+      "supplyMin": 3.135,
+      "supplyMax": 3.465,
+      "inputHighMin": 2.0,
+      "inputPins": {
+        "2": "RE#", "3": "DE", "4": "DI"
+      },
+      "outputPins": {
+        "1": "RO"
+      },
+      "evidence": {
+        "publisher": "MaxLinear",
+        "document": "SP3485 +3.3V Low Power Half-Duplex RS-485 Transceiver",
+        "revision": "Rev. 2.0.2",
+        "url": "https://www.maxlinear.com/ds/SP3485.pdf",
+        "localCopy": "docs/datasheets/SP3485.pdf",
+        "pdfSha256": "e3f71227b89ae4ba0a925dec9138f2ea2746c5651ec593b52bce275cb67dbc70",
+        "pinTable": { "page": 4, "table": "Pin Functions" },
+        "voltageTable": { "page": 2, "row": "Input high voltage", "min": "2.0 V", "conditions": "VCC = 3.3 V +/-5%, applies to DE, DI, RE" },
+        "interpretation": "A logic high on DE, DI or RE needs at least 2.0 V. The rule compares a computed node high level with that minimum; output loading and receiver thresholds are not simulated.",
+        "extraction": "Manually verified against the manufacturer PDF page 2; automatic PDF extraction is not implemented."
+      }
+    },
+    {
+      "deviceName": "SN74LVC1T45DBVR",
+      "manufacturerPartAliases": ["SN74LVC1T45"],
+      "kind": "digital-module",
+      "supplyPin": "1",
+      "supplyPinName": "VCCA",
+      "outputSupplyPin": "6",
+      "supplyMin": 1.65,
+      "supplyMax": 5.5,
+      "inputHighMin": 2.0,
+      "inputPins": {
+        "3": "A"
+      },
+      "outputPins": {
+        "4": "B"
+      },
+      "evidence": {
+        "publisher": "Texas Instruments",
+        "document": "SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver with Configurable Voltage Translation",
+        "revision": "SCES515N, December 2003, revised June 2024",
+        "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf",
+        "localCopy": "docs/datasheets/SN74LVC1T45.pdf",
+        "pdfSha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "voltageTable": { "page": 4, "table": "5.3", "row": "VIH, VCCI 3 to 3.6 V", "min": "2 V" },
+        "outputTable": { "page": 6, "table": "5.5", "row": "VOH, VCCB 4.5 to 5.5 V, IOH -24 mA", "min": "4.4 V" },
+        "interpretation": "The A port is powered by VCCA and the B port by VCCB. The rule uses VCCB as the output high rail when this part drives a net, and VCCA + 2.0 V as the minimum input high level.",
+        "extraction": "Manually verified against the manufacturer PDF pages 4 and 6; automatic PDF extraction is not implemented."
+      }
+    },
+    {
+      "manufacturerPart": "WS2812B-2020",
+      "manufacturerPartAliases": ["WS2812B"],
+      "kind": "digital-input",
+      "supplyPin": "4",
+      "supplyPinName": "VDD",
+      "supplyMin": 3.5,
+      "supplyMax": 5.3,
+      "inputHighMinSupplyRatio": 0.7,
+      "inputAbsMaxAboveSupply": 0.5,
+      "inputPins": {
+        "3": "DI"
+      },
+      "outputPins": {
+        "1": "DO"
+      },
+      "evidence": {
+        "publisher": "Worldsemi",
+        "document": "WS2812B Intelligent control LED integrated light source",
+        "url": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
+        "localCopy": "docs/datasheets/WS2812B.pdf",
+        "pdfSha256": "670517e400d01f76e91187e173c9bb105e5470741604f81243364c5f13d37448",
+        "voltageTable": { "page": 3, "row": "VIH / VIL", "quote": "VIH min 0.7 VDD; VIL max 0.3 VDD" },
+        "absMaxTable": { "page": 2, "row": "Input voltage", "quote": "-0.5 to VDD+0.5 V" },
+        "pinoutNote": "The 2020 package pinout (1 DO, 2 GND, 3 DI, 4 VDD) comes from the JLCEDA system-library symbol used by the project; this PDF documents the 5050 package pinout, so only its electrical limits are applied.",
+        "interpretation": "A 5 V WS2812B data input needs at least 3.5 V for a valid high. Driving it directly from a 3.3 V GPIO is below the minimum, which is why a level translator is required.",
+        "extraction": "Manually verified against the manufacturer PDF pages 2 and 3; automatic PDF extraction is not implemented."
       }
     }
   ]

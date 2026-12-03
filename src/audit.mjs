@@ -9,7 +9,8 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : object(
 
 // Each rule is opt-in through config.rules. The default keeps the v0.1 behavior
 // (pull-up overvoltage only) so archived evidence and older configs stay valid.
-export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'I2C_ADDRESS_CONFLICT', 'DRIVER_ABS_MAX'];
+export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'ENABLE_HELD_LOW',
+  'I2C_ADDRESS_CONFLICT', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN'];
 const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
 
 // A complex board rarely has a curated profile for every part. config.reviewScope
@@ -190,7 +191,9 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   }
 
   let checkedEnablePins = 0;
-  if (enabled.has('ENABLE_FLOATING')) {
+  const checkEnableFloating = enabled.has('ENABLE_FLOATING');
+  const checkEnableHeldLow = enabled.has('ENABLE_HELD_LOW');
+  if (checkEnableFloating || checkEnableHeldLow) {
     for (const component of reviewed) {
       const profile = profileFor(component);
       if (!profile?.notFloatingPins) continue;
@@ -202,14 +205,65 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           continue;
         }
         checkedEnablePins++;
-        if (pin.net) continue;
-        findings.push({
-          rule: 'ENABLE_FLOATING', severity: 'error',
-          component: component.designator, pin: number, pinName: name,
-          message: `${component.designator}.${name} has an empty net; the ${profile.manufacturerPart} datasheet states this pin must not be left floating.`,
-          qualification: 'Flags only an explicitly empty pin net in the exported netlist; when a net exists this rule does not judge whether its driver is adequate.',
-          evidence: profile.enableEvidence || profile.evidence,
-        });
+        if (!pin.net) {
+          if (checkEnableFloating) {
+            findings.push({
+              rule: 'ENABLE_FLOATING', severity: 'error',
+              component: component.designator, pin: number, pinName: name,
+              message: `${component.designator}.${name} has an empty net; the ${profile.manufacturerPart} datasheet states this pin must not be left floating.`,
+              qualification: 'Flags only an explicitly empty pin net in the exported netlist; when a net exists this rule does not judge whether its driver is adequate.',
+              evidence: profile.enableEvidence || profile.evidence,
+            });
+          }
+          continue;
+        }
+        if (!checkEnableHeldLow) continue;
+        if (rails[pin.net] === 0) {
+          findings.push({
+            rule: 'ENABLE_HELD_LOW', severity: 'error',
+            component: component.designator, pin: number, pinName: name, net: pin.net,
+            method: 'net-is-ground',
+            message: `${component.designator}.${name} is tied to ${pin.net}, a declared 0 V rail; the chip cannot leave reset.`,
+            qualification: 'A net connected to a declared 0 V rail is held low in every operating state; this rule does not model internal pull-ups or external programming.',
+            evidence: profile.enableEvidence || profile.evidence,
+          });
+          continue;
+        }
+        const peers = (connections.get(pin.net) || []).filter(peer => peer.pin !== pin);
+        let hasPullHigh = false;
+        let hasPullLow = false;
+        let unknown = false;
+        for (const peer of peers) {
+          const other = peer.component.pins.find(candidate => candidate.number !== peer.pin.number);
+          const family = classifyComponent(peer.component).family;
+          if (family === 'switch' || family === 'testpoint') continue;
+          if (family === 'capacitor') {
+            if (other?.net && rails[other.net] !== 0) unknown = true;
+            continue;
+          }
+          if (family === 'resistor') {
+            const otherNet = other?.net || '';
+            if (rails[otherNet] === 0) hasPullLow = true;
+            else if (Number.isFinite(rails[otherNet]) && rails[otherNet] > 0) hasPullHigh = true;
+            else unknown = true;
+            continue;
+          }
+          const peerProfile = profileFor(peer.component);
+          if (peerProfile?.outputPins?.[peer.pin.number]) hasPullHigh = true;
+          else unknown = true;
+        }
+        if (hasPullLow && !hasPullHigh && !unknown) {
+          const resistor = peers.find(peer => classifyComponent(peer.component).family === 'resistor'
+            && rails[peer.component.pins.find(candidate => candidate.number !== peer.pin.number)?.net] === 0);
+          findings.push({
+            rule: 'ENABLE_HELD_LOW', severity: 'error',
+            component: component.designator, pin: number, pinName: name, net: pin.net,
+            method: 'pull-down-only', resistor: resistor?.component.designator || null,
+            message: `${component.designator}.${name} is pulled to ground${resistor ? ` through ${resistor.component.designator}` : ''} with no path to a supply rail; the chip stays disabled.`,
+            qualification: 'Judges only the exported netlist topology: a pull-down with no resistor or modelled driver to a declared positive rail. Buttons, test points and capacitors are ignored.',
+            evidence: profile.enableEvidence || profile.evidence,
+          });
+        }
       }
     }
     if (!checkedEnablePins) {
@@ -286,30 +340,52 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   }
 
   let checkedInterfacePins = 0;
+  let checkedInputHighPins = 0;
   const interfaceChecks = [];
-  if (enabled.has('DRIVER_ABS_MAX')) {
-    const driverOnNet = net => {
+  const checkAbsMax = enabled.has('DRIVER_ABS_MAX');
+  const checkVihMin = enabled.has('DRIVER_VIH_MIN');
+  if (checkAbsMax || checkVihMin) {
+    const driverOnNet = (net, exclude) => {
+      let self = null;
       for (const { component, pin } of connections.get(net) || []) {
         const candidate = profileFor(component);
         if (!candidate?.outputPins?.[pin.number]) continue;
-        const supply = component.pins.find(item => item.number === candidate.supplyPin);
+        const supplyPin = candidate.outputSupplyPin || candidate.supplyPin;
+        const supply = component.pins.find(item => item.number === supplyPin);
         const voltage = supply && rails[supply.net];
-        if (Number.isFinite(voltage)) return { component, pin, voltage, rail: supply.net };
+        if (!Number.isFinite(voltage)) continue;
+        const entry = { component, pin, voltage, rail: supply.net };
+        if (exclude && component === exclude.component && pin === exclude.pin) { self = entry; continue; }
+        return entry;
       }
-      return null;
+      return self;
     };
+    const highZ = peer => ['capacitor', 'testpoint', 'switch'].includes(classifyComponent(peer.component).family);
 
     for (const module of reviewed) {
       const profile = profileFor(module);
-      if (profile?.kind !== 'module-interface' || !Number.isFinite(profile.inputAbsMaxAboveSupply)) continue;
-      const vcc = rails[profile.supplyNet];
+      const targetKinds = ['module-interface', 'digital-input', 'digital-module'];
+      if (!profile || !targetKinds.includes(profile.kind) || !profile.inputPins) continue;
+      let vcc;
+      if (profile.supplyNet) vcc = rails[profile.supplyNet];
+      else {
+        const supplyPin = module.pins.find(candidate => candidate.number === profile.supplyPin);
+        vcc = supplyPin && rails[supplyPin.net];
+      }
       if (!Number.isFinite(vcc) || vcc < profile.supplyMin || vcc > profile.supplyMax) {
         unverified.push({ code: 'UNVERIFIED_SUPPLY', component: module.designator,
-          message: 'Declared module supply for this interface is missing or outside the datasheet range.' });
+          message: 'Declared supply for this interface is missing or outside the datasheet range.' });
         continue;
       }
-      const limit = Number((vcc + profile.inputAbsMaxAboveSupply).toFixed(9));
-      for (const [number, name] of Object.entries(profile.inputPins || {})) {
+      const absLimit = checkAbsMax && Number.isFinite(profile.inputAbsMaxAboveSupply)
+        ? Number((vcc + profile.inputAbsMaxAboveSupply).toFixed(9)) : null;
+      const vihLimit = checkVihMin
+        ? (Number.isFinite(profile.inputHighMin) ? profile.inputHighMin
+          : Number.isFinite(profile.inputHighMinSupplyRatio)
+            ? Number((vcc * profile.inputHighMinSupplyRatio).toFixed(9)) : null)
+        : null;
+      if (absLimit === null && vihLimit === null) continue;
+      for (const [number, name] of Object.entries(profile.inputPins)) {
         const pin = module.pins.find(candidate => candidate.number === number);
         if (!pin || pin.name !== name) {
           unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: module.designator, pin: number,
@@ -317,13 +393,17 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           continue;
         }
         if (!pin.net) continue;
-        checkedInterfacePins++;
+        if (absLimit !== null) checkedInterfacePins++;
+        if (vihLimit !== null) checkedInputHighPins++;
         const peers = (connections.get(pin.net) || []).filter(peer => peer.pin !== pin);
-        const record = { component: module.designator, pin: number, pinName: name, net: pin.net, limit, vcc };
-        const direct = driverOnNet(pin.net);
+        const record = { component: module.designator, pin: number, pinName: name, net: pin.net, vcc };
+        if (absLimit !== null) { record.limit = absLimit; record.absLimit = absLimit; }
+        if (vihLimit !== null) record.inputHighMin = vihLimit;
+        const direct = driverOnNet(pin.net, { component: module, pin });
         const resistors = peers.filter(peer => parseResistorOhms(peer.component.props.Value) !== null);
         let voltage = null;
-        if (direct && peers.length === 1) {
+        if (direct && peers.every(peer => (peer.component === direct.component && peer.pin.number === direct.pin.number)
+          || !profileFor(peer.component)?.outputPins?.[peer.pin.number])) {
           voltage = direct.voltage;
           Object.assign(record, { method: 'direct', voltage,
             driver: { component: direct.component.designator, pin: direct.pin.number, rail: direct.rail } });
@@ -342,31 +422,69 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
               divider: { series: series.peer.component.designator, seriesOhms: series.ohms,
                 shunt: shunt.peer.component.designator, shuntOhms: shunt.ohms } });
           }
+        } else if (!direct && resistors.length === 1
+          && peers.every(peer => peer === resistors[0] || highZ(peer))) {
+          const series = resistors[0];
+          const other = series.component.pins.find(candidate => candidate.number !== series.pin.number);
+          const source = other?.net ? driverOnNet(other.net) : null;
+          if (source) {
+            voltage = source.voltage;
+            Object.assign(record, { method: 'series-resistor', voltage,
+              driver: { component: source.component.designator, pin: source.pin.number, rail: source.rail },
+              seriesResistor: { component: series.component.designator, ohms: parseResistorOhms(series.component.props.Value) } });
+          }
         }
         if (voltage === null) {
           record.method = 'not-evaluated';
           interfaceChecks.push(record);
           continue;
         }
-        record.margin = Number((limit - voltage).toFixed(9));
-        record.verdict = voltage > limit ? 'EXCEEDS' : 'WITHIN';
-        interfaceChecks.push(record);
-        if (voltage > limit) {
-          findings.push({
-            rule: 'DRIVER_ABS_MAX', severity: 'error',
-            component: module.designator, pin: number, pinName: name, net: pin.net,
-            voltage, limit, margin: record.margin, method: record.method,
-            driver: record.driver, divider: record.divider,
-            message: `${pin.net} reaches ${voltage} V at ${module.designator}.${name}; ${profile.manufacturerPart || profile.deviceName} limits any input to VCC+${profile.inputAbsMaxAboveSupply} V, i.e. ${limit} V at a ${vcc} V supply.`,
-            qualification: 'The high level is computed from the declared driver rail and, when present, a two-resistor divider; transients, loading and the module input structure are not simulated.',
-            evidence: profile.evidence,
-          });
+        let verdict = 'WITHIN';
+        if (absLimit !== null) {
+          record.margin = Number((absLimit - voltage).toFixed(9));
+          if (voltage > absLimit) {
+            verdict = 'EXCEEDS';
+            findings.push({
+              rule: 'DRIVER_ABS_MAX', severity: 'error',
+              component: module.designator, pin: number, pinName: name, net: pin.net,
+              voltage, limit: absLimit, margin: record.margin, method: record.method,
+              driver: record.driver, divider: record.divider, seriesResistor: record.seriesResistor,
+              message: `${pin.net} reaches ${voltage} V at ${module.designator}.${name}; ${profile.manufacturerPart || profile.deviceName} limits any input to VCC+${profile.inputAbsMaxAboveSupply} V, i.e. ${absLimit} V at a ${vcc} V supply.`,
+              qualification: 'The high level is computed from the declared driver rail and, when present, a two-resistor divider or one series resistor; transients, loading and the module input structure are not simulated.',
+              evidence: profile.evidence,
+            });
+          }
         }
+        if (vihLimit !== null) {
+          record.inputHighMargin = Number((voltage - vihLimit).toFixed(9));
+          if (voltage < vihLimit) {
+            verdict = 'BELOW_MIN';
+            const ruleText = Number.isFinite(profile.inputHighMin)
+              ? `${profile.inputHighMin} V` : `${profile.inputHighMinSupplyRatio} x ${vcc} V`;
+            const limitText = Number.isFinite(profile.inputHighMin)
+              ? ruleText : `${vihLimit} V (${ruleText})`;
+            findings.push({
+              rule: 'DRIVER_VIH_MIN', severity: 'error',
+              component: module.designator, pin: number, pinName: name, net: pin.net,
+              voltage, limit: vihLimit, margin: record.inputHighMargin, method: record.method,
+              driver: record.driver, divider: record.divider, seriesResistor: record.seriesResistor,
+              message: `${pin.net} reaches only ${voltage} V at ${module.designator}.${name}; ${profile.manufacturerPart || profile.deviceName} needs at least ${limitText} for a logic high.`,
+              qualification: 'The high level is computed from the declared driver rail and, when present, a series resistor or two-resistor divider; output drop, bus loading and rise time are not simulated.',
+              evidence: profile.evidence,
+            });
+          }
+        }
+        record.verdict = verdict;
+        interfaceChecks.push(record);
       }
     }
-    if (!checkedInterfacePins) {
+    if (checkAbsMax && !checkedInterfacePins) {
       unverified.push({ code: 'NO_SUPPORTED_INTERFACES',
-        message: 'No modelled module-interface input pin was evaluated; this is not a passing review.' });
+        message: 'No modelled interface input pin with an absolute-maximum limit was evaluated; this is not a passing review.' });
+    }
+    if (checkVihMin && !checkedInputHighPins) {
+      unverified.push({ code: 'NO_SUPPORTED_INPUT_HIGH',
+        message: 'No modelled interface input pin with a minimum high level was evaluated; this is not a passing review.' });
     }
   }
 
@@ -386,7 +504,8 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       families: summarizeFamilies(reviewed),
       familyOnlyComponents: familyOnly,
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
-      checkedPullups, checkedEnablePins, checkedI2cTargets, checkedInterfacePins, interfaceChecks,
+      checkedPullups, checkedEnablePins, checkedI2cTargets, checkedInterfacePins, checkedInputHighPins,
+      interfaceChecks,
       rules, declaredRails: rails },
     assumptions: config,
     limitation: 'Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.' + familyLimitation + scopeLimitation,

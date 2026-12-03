@@ -337,3 +337,60 @@ test('a full orderable TMP102 part number resolves through the alias list', () =
   const report = auditNetlist(alias, case03Config);
   assert.ok(report.findings.some(item => item.rule === 'I2C_ADDRESS_CONFLICT'));
 });
+
+const enetComponent = (designator, mpn, pins, extra = {}) => ({
+  props: { Designator: designator, 'Manufacturer Part': mpn, DeviceName: mpn, Value: extra.Value || mpn, ...extra },
+  pinInfoMap: Object.fromEntries(pins.map(([number, name, net]) => [number, { number, name, net }])),
+});
+const enetBoard = list => ({ version: '2.0.0', projectId: 'test-board',
+  components: Object.fromEntries(list.map((component, index) => [`g${index}`, component])) });
+const esp32Part = () => enetComponent('U1', 'ESP32-C3-MINI-1', [
+  ['1', 'GND', 'GND'], ['3', '3V3', 'P3V3'], ['8', 'EN', 'MCU_EN'], ['18', 'IO4', 'LED_DATA'],
+]);
+
+test('a 3.3 V GPIO driving a 5 V WS2812B data input is below VIH', () => {
+  const led = enetComponent('D10', 'WS2812B-2020', [['3', 'DI', 'LED_DATA'], ['4', 'VDD', 'P5V']]);
+  const report = auditNetlist(enetBoard([esp32Part(), led]), {
+    rails: { GND: 0, P3V3: 3.3, P5V: 5 }, rules: ['DRIVER_VIH_MIN'] });
+  const finding = report.findings.find(item => item.rule === 'DRIVER_VIH_MIN');
+  assert.ok(finding);
+  assert.equal(finding.component, 'D10');
+  assert.equal(finding.voltage, 3.3);
+  assert.equal(finding.limit, 3.5);
+  assert.equal(finding.method, 'direct');
+  assert.match(finding.message, /3\.5 V/);
+});
+
+test('the same LED passes when a 5 V level translator drives it through a series resistor', () => {
+  const translator = enetComponent('U7', 'SN74LVC1T45DBVR', [
+    ['1', 'VCCA', 'P3V3'], ['3', 'A', 'LED_DATA'], ['4', 'B', 'LED_5V'], ['6', 'VCCB', 'P5V']]);
+  const series = enetComponent('R20', '0603WAF330JT5E', [['1', '1', 'LED_5V'], ['2', '2', 'LED_DI']], { Value: '33Ω' });
+  const led = enetComponent('D10', 'WS2812B-2020', [['3', 'DI', 'LED_DI'], ['4', 'VDD', 'P5V']]);
+  const report = auditNetlist(enetBoard([esp32Part(), translator, series, led]), {
+    rails: { GND: 0, P3V3: 3.3, P5V: 5 }, rules: ['DRIVER_VIH_MIN'] });
+  assert.equal(report.findings.length, 0);
+  const check = report.coverage.interfaceChecks.find(item => item.component === 'D10');
+  assert.equal(check.method, 'series-resistor');
+  assert.equal(check.voltage, 5);
+  assert.equal(check.verdict, 'WITHIN');
+});
+
+test('an enable pin pulled to ground with no release path is reported', () => {
+  const pullDown = enetComponent('R1', '0603WAF1002T5E', [['1', '1', 'MCU_EN'], ['2', '2', 'GND']], { Value: '10kΩ' });
+  const report = auditNetlist(enetBoard([esp32Part(), pullDown]), {
+    rails: { GND: 0, P3V3: 3.3, P5V: 5 }, rules: ['ENABLE_HELD_LOW'] });
+  const finding = report.findings.find(item => item.rule === 'ENABLE_HELD_LOW');
+  assert.ok(finding);
+  assert.equal(finding.component, 'U1');
+  assert.equal(finding.pinName, 'EN');
+  assert.equal(finding.method, 'pull-down-only');
+  assert.equal(finding.resistor, 'R1');
+});
+
+test('an enable pin with a pull-up is not flagged as held low', () => {
+  const pullUp = enetComponent('R1', '0603WAF1002T5E', [['1', '1', 'P3V3'], ['2', '2', 'MCU_EN']], { Value: '10kΩ' });
+  const report = auditNetlist(enetBoard([esp32Part(), pullUp]), {
+    rails: { GND: 0, P3V3: 3.3, P5V: 5 }, rules: ['ENABLE_HELD_LOW'] });
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedEnablePins, 1);
+});
