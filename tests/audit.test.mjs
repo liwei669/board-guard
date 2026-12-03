@@ -394,3 +394,30 @@ test('an enable pin with a pull-up is not flagged as held low', () => {
   assert.equal(report.findings.length, 0);
   assert.equal(report.coverage.checkedEnablePins, 1);
 });
+
+test('an I2C bus without any pull-up resistor is reported on both lines', () => {
+  const sensor = enetComponent('U5', 'TMP102AIDRLR', [
+    ['1', 'SCL', 'I2C_SCL'], ['2', 'GND', 'GND'], ['3', 'ALERT', 'TEMP_ALERT'],
+    ['4', 'ADD0', 'GND'], ['5', 'V+', 'P3V3'], ['6', 'SDA', 'I2C_SDA']]);
+  const mcu = enetComponent('U1', 'ESP32-C3-MINI-1', [
+    ['3', '3V3', 'P3V3'], ['8', 'EN', 'MCU_EN'], ['12', 'IO0', 'I2C_SDA'], ['13', 'IO1', 'I2C_SCL']]);
+  const report = auditNetlist(enetBoard([mcu, sensor]), {
+    rails: { GND: 0, P3V3: 3.3 }, rules: ['I2C_PULLUP_MISSING'] });
+  assert.deepEqual(report.findings.map(item => item.net).sort(), ['I2C_SCL', 'I2C_SDA']);
+  assert.ok(report.findings.every(item => item.rule === 'I2C_PULLUP_MISSING'));
+  assert.equal(report.coverage.checkedI2cBusLines, 2);
+});
+
+test('an I2C bus with two pull-ups to 3.3 V passes the missing-pull-up rule', () => {
+  const sensor = enetComponent('U5', 'TMP102AIDRLR', [
+    ['1', 'SCL', 'I2C_SCL'], ['2', 'GND', 'GND'], ['3', 'ALERT', 'TEMP_ALERT'],
+    ['4', 'ADD0', 'GND'], ['5', 'V+', 'P3V3'], ['6', 'SDA', 'I2C_SDA']]);
+  const mcu = enetComponent('U1', 'ESP32-C3-MINI-1', [
+    ['3', '3V3', 'P3V3'], ['8', 'EN', 'MCU_EN'], ['12', 'IO0', 'I2C_SDA'], ['13', 'IO1', 'I2C_SCL']]);
+  const sda = enetComponent('R16', '0603WAF4701T5E', [['1', '1', 'P3V3'], ['2', '2', 'I2C_SDA']], { Value: '4.7kΩ' });
+  const scl = enetComponent('R17', '0603WAF4701T5E', [['1', '1', 'P3V3'], ['2', '2', 'I2C_SCL']], { Value: '4.7kΩ' });
+  const report = auditNetlist(enetBoard([mcu, sensor, sda, scl]), {
+    rails: { GND: 0, P3V3: 3.3 }, rules: ['I2C_PULLUP_MISSING'] });
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedI2cBusLines, 2);
+});

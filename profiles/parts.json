@@ -70,6 +70,19 @@
       "addressPin": "4",
       "addressPinName": "ADD0",
       "addressOptions": { "gnd": "0x48", "vplus": "0x49", "sda": "0x4A", "scl": "0x4B" },
+      "pullupEvidence": {
+        "publisher": "Texas Instruments",
+        "document": "TMP102 Low-Power Digital Temperature Sensor With SMBus and Two-Wire Serial Interface in SOT563",
+        "revision": "SBOS397I, August 2007, revised June 2024",
+        "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf",
+        "localCopy": "docs/datasheets/TMP102.pdf",
+        "pdfSha256": "c9da6620ef95f75ce94372f670a84d168e05922dd32cebfaa6517083f15ebfaf",
+        "section": "7.2.1 Design Requirements",
+        "page": 20,
+        "quote": "The TMP102 device requires pullup resistors on the SCL, SDA, and ALERT pins. The recommended value for the pullup resistors is 5-kΩ.",
+        "interpretation": "SDA and SCL need a pull-up to a supply at or above V+. This rule checks only that a resistor to a declared positive rail exists; it does not judge the value or the ALERT pin.",
+        "extraction": "Manually verified against the manufacturer PDF page 20; automatic PDF extraction is not implemented."
+      },
       "evidence": {
         "publisher": "Texas Instruments",
         "document": "TMP102 Low-Power Digital Temperature Sensor With SMBus and Two-Wire Serial Interface in SOT563",

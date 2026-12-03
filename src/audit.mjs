@@ -10,7 +10,7 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : object(
 // Each rule is opt-in through config.rules. The default keeps the v0.1 behavior
 // (pull-up overvoltage only) so archived evidence and older configs stay valid.
 export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'ENABLE_HELD_LOW',
-  'I2C_ADDRESS_CONFLICT', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN'];
+  'I2C_ADDRESS_CONFLICT', 'I2C_PULLUP_MISSING', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN'];
 const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
 
 // A complex board rarely has a curated profile for every part. config.reviewScope
@@ -339,6 +339,54 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     }
   }
 
+  let checkedI2cBusLines = 0;
+  if (enabled.has('I2C_PULLUP_MISSING')) {
+    const buses = new Map();
+    for (const component of reviewed) {
+      const profile = profileFor(component);
+      if (profile?.kind !== 'i2c-target') continue;
+      const pinOf = (number, name) => {
+        const pin = component.pins.find(candidate => candidate.number === number);
+        return pin && pin.name === name ? pin : null;
+      };
+      const sda = pinOf(profile.sdaPin, profile.sdaPinName);
+      const scl = pinOf(profile.sclPin, profile.sclPinName);
+      if (!sda?.net || !scl?.net) continue;
+      const key = `${sda.net}\u0000${scl.net}`;
+      if (!buses.has(key)) buses.set(key, { sda: sda.net, scl: scl.net, targets: [], profile });
+      buses.get(key).targets.push(component.designator);
+    }
+    for (const bus of buses.values()) {
+      for (const line of ['sda', 'scl']) {
+        checkedI2cBusLines++;
+        const peers = connections.get(bus[line]) || [];
+        const hasPullup = peers.some(peer => {
+          if (classifyComponent(peer.component).family !== 'resistor') return false;
+          const other = peer.component.pins.find(candidate => candidate.number !== peer.pin.number);
+          return other?.net && Number.isFinite(rails[other.net]) && rails[other.net] > 0;
+        });
+        if (hasPullup) continue;
+        const hasConnector = peers.some(peer => classifyComponent(peer.component).family === 'connector');
+        if (hasConnector && config.allowOffBoardPullups === true) {
+          unverified.push({ code: 'I2C_PULLUP_UNVERIFIED', net: bus[line], components: bus.targets,
+            message: `${bus[line]} has no on-board pull-up and reaches a connector; allowOffBoardPullups is set, so an off-board pull-up is assumed rather than proven.` });
+          continue;
+        }
+        findings.push({
+          rule: 'I2C_PULLUP_MISSING', severity: 'error',
+          components: bus.targets, net: bus[line],
+          message: `${bus[line]} has no resistor to a declared positive rail; ${bus.targets.join(', ')} require a pull-up on this line.`,
+          qualification: 'Tests only for one resistor from the line to a declared positive rail. Internal pull-ups, off-board pull-ups and resistor value limits are not modelled.',
+          evidence: bus.profile.pullupEvidence || bus.profile.evidence,
+        });
+      }
+    }
+    if (!checkedI2cBusLines) {
+      unverified.push({ code: 'NO_SUPPORTED_I2C_BUSES',
+        message: 'No I2C bus with two named lines was resolved; this is not a passing review.' });
+    }
+  }
+
   let checkedInterfacePins = 0;
   let checkedInputHighPins = 0;
   const interfaceChecks = [];
@@ -504,7 +552,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       families: summarizeFamilies(reviewed),
       familyOnlyComponents: familyOnly,
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
-      checkedPullups, checkedEnablePins, checkedI2cTargets, checkedInterfacePins, checkedInputHighPins,
+      checkedPullups, checkedEnablePins, checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins,
       interfaceChecks,
       rules, declaredRails: rails },
     assumptions: config,
