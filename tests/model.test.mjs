@@ -59,3 +59,24 @@ test('the prompt carries audit facts and no local filesystem paths', () => {
   assert.ok(!JSON.stringify(messages).includes('C:\\'));
   assert.ok(!JSON.stringify(messages).includes('D:\\'));
 });
+
+import { callDoubao } from '../src/model/doubao.mjs';
+
+test('the Doubao client posts to the Ark chat-completions endpoint', async () => {
+  let seen;
+  const fakeFetch = async (url, options) => {
+    seen = { url, options };
+    return new Response(JSON.stringify({ model: 'doubao-test', choices: [{ message: { content: '{"ok":true}' } }], usage: { total_tokens: 3 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const result = await callDoubao({ messages: [{ role: 'user', content: 'hi' }], model: 'doubao-test', apiKey: 'secret', baseUrl: 'https://ark.example/api/v3/', fetchImpl: fakeFetch });
+  assert.equal(seen.url, 'https://ark.example/api/v3/chat/completions');
+  assert.equal(seen.options.headers.Authorization, 'Bearer secret');
+  assert.equal(JSON.parse(seen.options.body).model, 'doubao-test');
+  assert.equal(result.content, '{"ok":true}');
+  assert.equal(result.usage.total_tokens, 3);
+});
+
+test('the Doubao client refuses to run without a key or model', async () => {
+  await assert.rejects(() => callDoubao({ messages: [], model: 'm', apiKey: '' }), /ARK_API_KEY/);
+  await assert.rejects(() => callDoubao({ messages: [], model: '', apiKey: 'k' }), /DOUBAO_MODEL/);
+});
