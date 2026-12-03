@@ -139,8 +139,10 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           message: 'Supply pin identity or declared operating voltage cannot be verified.' });
         continue;
       }
-      for (const io of module.pins.filter(pin => profile.inputPins[pin.number] && pin.net)) {
-        if (io.name !== profile.inputPins[io.number]) {
+      const inputPins = profile.inputPins || {};
+      if (!Object.keys(inputPins).length || !Number.isFinite(profile.inputHighMaxAboveSupply)) continue;
+      for (const io of module.pins.filter(pin => inputPins[pin.number] && pin.net)) {
+        if (io.name !== inputPins[io.number]) {
           unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: module.designator, pin: io.number });
           continue;
         }
@@ -187,7 +189,8 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   }
 
   let checkedEnablePins = 0;
-  if (enabled.has('ENABLE_FLOATING')) {    for (const component of reviewed) {
+  if (enabled.has('ENABLE_FLOATING')) {
+    for (const component of reviewed) {
       const profile = profileFor(component);
       if (!profile?.notFloatingPins) continue;
       for (const [number, name] of Object.entries(profile.notFloatingPins)) {

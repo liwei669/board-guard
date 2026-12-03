@@ -305,3 +305,10 @@ test('the schematic with the most components is audited, empty ones never win', 
   assert.equal(pickPrimarySheet(sheets.filter(item => item.components === 0)), null);
   assert.equal(pickPrimarySheet([]), null);
 });
+
+test('enabling the pull-up rule on a profile without input pins reports unsupported instead of crashing', () => {
+  const report = auditNetlist(case04, { ...case04Config, rules: ['PULLUP_OVERVOLTAGE'] });
+  assert.equal(report.status, 'REVIEW_REQUIRED');
+  assert.ok(report.unverified.some(item => item.code === 'NO_SUPPORTED_PULLUPS'));
+  assert.equal(report.coverage.checkedPullups, 0);
+});
