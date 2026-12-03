@@ -9,6 +9,7 @@
   "scripts": {
     "demo": "node scripts/replay-demo.mjs",
     "test": "node --test",
-    "verify": "node scripts/verify-demo.mjs"
+    "verify": "node scripts/verify-demo.mjs",
+    "erc:demo": "node scripts/erc-check.mjs docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3 out/erc-before.json && node scripts/erc-check.mjs docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3 out/erc-after.json && node scripts/erc-diff.mjs out/erc-before.json out/erc-after.json"
   }
 }

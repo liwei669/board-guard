@@ -1,0 +1,34 @@
+{
+  "before": {
+    "violations": 5,
+    "items": 53,
+    "errors": 0
+  },
+  "after": {
+    "violations": 3,
+    "items": 51,
+    "errors": 0
+  },
+  "added": 0,
+  "removed": 2,
+  "addedItems": 0,
+  "removedItems": 2,
+  "addedDetail": [],
+  "removedDetail": [
+    {
+      "page": "1547bb9ee6754660",
+      "type": "warn",
+      "rule": "SHOWDANDLING",
+      "net": "",
+      "primitives": 1
+    },
+    {
+      "page": "1547bb9ee6754660",
+      "type": "warn",
+      "rule": "SHOWDANDLING",
+      "net": "",
+      "primitives": 1
+    }
+  ],
+  "verdict": "NO_NEW_DRC_ISSUE"
+}
