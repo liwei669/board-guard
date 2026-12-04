@@ -16,12 +16,13 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { basename, dirname, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { auditNetlist } from '../src/audit.mjs';
 import { summarizeNetlist, pickPrimarySheet } from '../src/netlist-set.mjs';
 import { diffNetlists } from '../src/pcb-diff.mjs';
+import { auditLayout } from '../src/layout-audit.mjs';
 
 const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
 const project = process.argv[2];
@@ -30,6 +31,19 @@ const outDir = resolve(process.argv[4] || 'out/review');
 if (!project || !configPath) {
   console.error('usage: node scripts/review-project.mjs <project.eprj3> <config.json> [outDir]');
   process.exit(1);
+}
+
+function findPcbFiles(projectPath) {
+  const root = dirname(resolve(projectPath));
+  const pcbDir = join(root, 'pcb');
+  try {
+    return readdirSync(pcbDir, { recursive: true })
+      .filter(name => String(name).toLowerCase().endsWith('.epcb2'))
+      .map(name => join(pcbDir, String(name)))
+      .sort();
+  } catch {
+    return [];
+  }
 }
 
 const WORK_CODE = String.raw`
@@ -225,6 +239,27 @@ const pcbReports = (work.pcbs || []).map(item => {
   };
 });
 
+const layoutReports = [];
+for (const file of findPcbFiles(project)) {
+  try {
+    const audit = auditLayout(readFileSync(file, 'utf8'));
+    layoutReports.push({
+      file: relative(dirname(resolve(project)), file).replace(/\\/g, '/'),
+      ...audit,
+    });
+  } catch (error) {
+    layoutReports.push({
+      file: relative(dirname(resolve(project)), file).replace(/\\/g, '/'),
+      error: String(error),
+      components: 0,
+      pads: 0,
+      nets: 0,
+      suggestions: [],
+      topNets: [],
+    });
+  }
+}
+
 if (!sheets.length) throw new Error('工程内没有可导出的原理图');
 const primary = pickPrimarySheet(sheets);
 if (!primary) {
@@ -305,6 +340,10 @@ const report = {
     diffs: pcbDiffs,
     findings: pcbFindings,
   },
+  layout: {
+    method: 'offline-epcb2-geometry',
+    pcbs: layoutReports,
+  },
   netlist: { name: primary.name, size: primary.size, sha256: createHash('sha256').update(netlistText).digest('hex'), schematic: primary.schematic, components: primary.components, nets: primary.nets },
   audit,
 };
@@ -312,8 +351,20 @@ mkdirSync(dirname(resolve(outDir, `${projectName}.review.json`)), { recursive: t
 writeFileSync(resolve(outDir, `${projectName}.review.json`), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 
 const familyRows = Object.entries(audit.coverage.families.byFamily).sort((a, b) => b[1] - a[1]);
+const pick = (object, keys) => {
+  for (const key of keys) {
+    if (object[key] !== undefined && object[key] !== null && object[key] !== '') return object[key];
+  }
+  return '';
+};
 const findingRows = audit.findings.map(f => [
-  f.rule, `${f.component}.${f.pinName || f.pin}`, f.net || '', f.voltage ?? '', f.limit ?? '', f.margin ?? '', f.message,
+  f.rule,
+  `${f.component}.${f.pinName || f.pin}`,
+  pick(f, ['signalNet', 'net', 'biasNet']),
+  pick(f, ['voltage', 'pullupVoltage', 'biasVoltage']),
+  pick(f, ['limit', 'highInputLimit', 'threshold']),
+  pick(f, ['margin']),
+  f.message,
 ]);
 const checkRows = audit.coverage.interfaceChecks.map(c => [
   `${c.component}.${c.pinName}`, c.net, c.method, c.voltage ?? '-', c.limit, c.margin ?? '-', c.verdict || 'not-evaluated',
@@ -352,6 +403,32 @@ const pcbFindingRows = pcbFindings.map(finding => [
   finding.pcbNet || '',
   finding.message,
 ]);
+const layoutRows = layoutReports.map(item => [
+  item.file,
+  item.components ?? 0,
+  item.pads ?? 0,
+  item.nets ?? 0,
+  item.totalSignalLength === undefined ? '-' : Math.round(item.totalSignalLength),
+  item.estimatedAfterSignalLength === undefined ? '-' : Math.round(item.estimatedAfterSignalLength),
+  item.estimatedReduction === undefined ? '-' : Math.round(item.estimatedReduction),
+  item.error || '',
+]);
+const layoutNetRows = layoutReports.flatMap(item => (item.topNets || []).map(net => [
+  item.file,
+  net.net,
+  net.pads,
+  Math.round(net.length),
+  net.power ? '电源/地' : '信号',
+]));
+const layoutSuggestionRows = layoutReports.flatMap(item => (item.suggestions || []).map(suggestion => [
+  item.file,
+  suggestion.designator,
+  suggestion.name || '',
+  `${suggestion.x},${suggestion.y}`,
+  `${suggestion.dx >= 0 ? '+' : ''}${suggestion.dx},${suggestion.dy >= 0 ? '+' : ''}${suggestion.dy}`,
+  suggestion.pads,
+  suggestion.nets.join(', '),
+]));
 const lines = [
   `# 接入审查报告：${work.project || projectName}`,
   '',
@@ -363,6 +440,7 @@ const lines = [
   `- PCB：${pcbReports.length} 块，PCB DRC ${pcbReports.reduce((n, pcb) => n + (pcb.drc?.totalCount || 0), 0)} 条${pcbReports.some(pcb => pcb.drc?.state === 'incomplete') ? '（结果不完整）' : ''}`,
   `- 审查用网表：${primary.name || '—'}，${primary.size} 字节，${primary.components} 个器件 / ${primary.nets} 个网络，SHA-256 \`${report.netlist.sha256}\``,
   `- PCB 网表一致性：${pcbDiffs.map(diff => `${diff.name} ${diff.status}${diff.findings.length ? `（${diff.findings.length} 条差异）` : ''}`).join('；') || '无 PCB'}`,
+  `- 布局审查：${layoutReports.length ? layoutReports.map(item => `${item.file} ${item.components ?? 0} 器件 / 信号网络估算 ${item.totalSignalLength === undefined ? '-' : Math.round(item.totalSignalLength)} mil`).join('；') : '未找到 .epcb2'}`,
   `- 审查结论：**${overallStatus}**，发现 ${audit.findings.length} 条，待确认 ${audit.unverified.length} 条，PCB 差异 ${pcbFindings.length} 条`,
   '',
   '## 覆盖',
@@ -412,6 +490,26 @@ const lines = [
       ] : []),
     ] : []),
   ] : []),
+  ...(layoutReports.length ? [
+    '## 布局审查（离线几何）',
+    '',
+    table(['PCB 文件', '器件', '焊盘', '网络', '信号网络估算 (mil)', '建议后估算 (mil)', '估算减少 (mil)', '错误'], layoutRows),
+    '',
+    ...(layoutNetRows.length ? [
+      '### 最长连接网络',
+      '',
+      table(['PCB 文件', '网络', '焊盘', 'MST 长度 (mil)', '类型'], layoutNetRows),
+      '',
+    ] : []),
+    ...(layoutSuggestionRows.length ? [
+      '### 器件位移建议',
+      '',
+      table(['PCB 文件', '器件', '名称', '当前中心 (mil)', '建议位移 (mil)', '焊盘', '相关网络'], layoutSuggestionRows),
+      '',
+    ] : []),
+    '说明：这是直接读 `.epcb2` 的离线几何分析，按焊盘位置估算最小连接长度；不是自动布局，也没有写回工程。位移建议未检查碰撞、keepout、连接器方向、安装孔和布线，应用前必须在 EDA 里逐项确认。',
+    '',
+  ] : []),
   '## 发现',
   '',
   findingRows.length ? table(['规则', '位置', '网络', '电压', '限值', '裕量', '说明'], findingRows) : '无。',
@@ -446,6 +544,13 @@ console.log(JSON.stringify({
     drcViolations: pcbReports.reduce((n, pcb) => n + (pcb.drc?.totalCount || 0), 0),
     incomplete: pcbReports.some(pcb => pcb.drc?.state === 'incomplete' || (pcb.drc?.failedItems || 0) > 0),
     netlistFindings: pcbFindings.length,
+  },
+  layout: {
+    pcbs: layoutReports.length,
+    components: layoutReports.reduce((n, item) => n + (item.components || 0), 0),
+    signalLength: Math.round(layoutReports.reduce((n, item) => n + (item.totalSignalLength || 0), 0)),
+    estimatedReduction: Math.round(layoutReports.reduce((n, item) => n + (item.estimatedReduction || 0), 0)),
+    suggestions: layoutReports.reduce((n, item) => n + (item.suggestions?.length || 0), 0),
   },
   json: resolve(outDir, `${projectName}.review.json`),
   markdown: resolve(outDir, `${projectName}.review.md`),
