@@ -1,0 +1,15 @@
+# 把 BoardGuard 以 MCP stdio 方式挂进 DSH（DeepSeek Harness）。
+# 用法：dsh --profile headless --patch hosts/dsh/dsh-mcp-patch.yml --dump-config
+# 或把这一块并进 profile 的 cordis.patch.yml（GUI 需重启 DSH 生效）。
+- insert:
+    - id: mcp-boardguard
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: boardguard
+        transport: stdio
+        command: node
+        args:
+          - 'C:/BoardGuard/scripts/mcp-server.mjs'
+        cwd: 'C:/BoardGuard'
+        toolCallTimeoutMs: 180000
+        failOnStartupError: false
