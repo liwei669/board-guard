@@ -114,6 +114,14 @@ function buildModel(records) {
   return { components: [...components.values()], pads: placements, nets: byNet, missing };
 }
 
+/**
+ * 供写回计划复用的模型构建：器件 + 绝对坐标焊盘 + 网络分组。
+ * @param {string} text `.epcb2` 文本
+ */
+export function buildLayoutModel(text) {
+  return buildModel(parseEpcb2(text));
+}
+
 function mstEdges(pads) {
   if (pads.length < 2) return [];
   const visited = new Set([0]);
