@@ -1,0 +1,23 @@
+{
+  "rails": {
+    "GND": 0,
+    "+5V": 5,
+    "+RF3V8": 3.8
+  },
+  "conditions": "Nominal DC, 25 C; Nano drives the module interface at 5 V, DRA818U module powered from the 3.8 V rail (+RF3V8 由 DRA818U 手册的供电范围声明；+5V 为 USB/稳压后的 5 V 主轨).",
+  "scope": "Local walkie-talkie project, 46 components. Only interface limits are judged; passives are recognised by family and carry no electrical limits.",
+  "rules": [
+    "PULLUP_OVERVOLTAGE",
+    "ENABLE_FLOATING",
+    "ENABLE_HELD_LOW",
+    "TRANSCEIVER_ENABLE_STRAPPED",
+    "GATE_DEFAULT_ON",
+    "I2C_ADDRESS_CONFLICT",
+    "I2C_PULLUP_MISSING",
+    "DRIVER_ABS_MAX",
+    "DRIVER_VIH_MIN",
+    "TRANSLATOR_DIRECTION_STRAPPED",
+    "POWER_RAIL_UNREACHABLE",
+    "ENABLE_DELAY_CAP_MISWIRED"
+  ]
+}

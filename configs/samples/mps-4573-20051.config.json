@@ -1,0 +1,29 @@
+{
+  "rails": {
+    "GND": 0,
+    "VIN": 50,
+    "VOUT": 5,
+    "VOUT1": 3.3
+  },
+  "conditions": "CAD 数据来自工程图纸（作者发布页 https://lceda.cn/mps-core-source-square/mp4573-mp20051，GPL-3.0，仅在本地审查）。电压依据：作者工程名为「【电赛模块3】50V转5V&3.3V MP4573MP20051」，据此声明输入 VIN 50 V；输出侧由接插件位号与连接关系确认——位号「5V」的 XH254 插座 1 脚接 VOUT，位号「3.3V」的插座 1 脚接 VOUT1，故 VOUT=5 V、VOUT1=3.3 V（VOUT 经 MPQ4576 降压，VOUT1 经 MP20051 LDO 从 VOUT 得到）。输入范围只有作者标题这一条依据，没有拿到手册；若实际输入低于 50 V，VIN 侧结论只会更宽松，不会因此漏报。",
+  "scope": "只对已声明轨做确定性判定；VIN 以作者标题的 50 V 上限声明，未使用手册额定值。",
+  "rules": [
+    "PULLUP_OVERVOLTAGE",
+    "ENABLE_FLOATING",
+    "ENABLE_HELD_LOW",
+    "TRANSCEIVER_ENABLE_STRAPPED",
+    "GATE_DEFAULT_ON",
+    "I2C_ADDRESS_CONFLICT",
+    "I2C_PULLUP_MISSING",
+    "DRIVER_ABS_MAX",
+    "DRIVER_VIH_MIN",
+    "TRANSLATOR_DIRECTION_STRAPPED",
+    "POWER_RAIL_UNREACHABLE",
+    "ENABLE_DELAY_CAP_MISWIRED"
+  ],
+  "powerModes": {
+    "single-50V-input": {
+      "activeRails": ["VIN", "VOUT", "VOUT1"]
+    }
+  }
+}

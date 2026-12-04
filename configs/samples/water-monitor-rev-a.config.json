@@ -1,0 +1,37 @@
+{
+  "rails": {
+    "GND": 0,
+    "P3V3": 3.3,
+    "P5V_SYS": 5,
+    "P5V_BUCK": 5,
+    "USB5": 5,
+    "USB5_F": 5,
+    "P12V_IN": 12,
+    "VIN12": 12,
+    "VIN12_F": 12,
+    "VIN12_P": 12
+  },
+  "conditions": "Nominal DC, 25 C; 12 V input, 5 V buck, 3.3 V LDO. 与 configs/water-monitor.config.json 同一套 rails / powerModes / 依据，唯一差别是把规则集补满 README 声明的 12 条（shipped 配置只列了 11 条，缺 TRANSLATOR_DIRECTION_STRAPPED），用于 P2 误报统计的可比口径。",
+  "rules": [
+    "PULLUP_OVERVOLTAGE",
+    "ENABLE_FLOATING",
+    "ENABLE_HELD_LOW",
+    "TRANSCEIVER_ENABLE_STRAPPED",
+    "GATE_DEFAULT_ON",
+    "I2C_ADDRESS_CONFLICT",
+    "I2C_PULLUP_MISSING",
+    "DRIVER_ABS_MAX",
+    "DRIVER_VIH_MIN",
+    "TRANSLATOR_DIRECTION_STRAPPED",
+    "POWER_RAIL_UNREACHABLE",
+    "ENABLE_DELAY_CAP_MISWIRED"
+  ],
+  "powerModes": {
+    "nominal-12V": {
+      "activeRails": ["P12V_IN", "VIN12", "VIN12_F", "VIN12_P", "P5V_BUCK", "P5V_SYS", "P3V3"]
+    },
+    "usb-backup": {
+      "activeRails": ["USB5", "USB5_F", "P5V_SYS", "P3V3"]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "rails": {
+    "GND": 0,
+    "3.3V": 3.3,
+    "5V": 5
+  },
+  "conditions": "CAD 数据来自工程图纸（作者发布页 https://u.lceda.cn/hanzizuiniu/smart-home-system，GPL-3.0，仅在本地审查）。电压依据只看网表里可指的器件：3.3V 网是 U2 SPX3819M5-L-3-3 的 OUT（固定 3.3 V LDO），5V 网对应 U1 LM2596S-5.0（固定 5 V 降压）所在的电源链，且网名即 5V。VIN（DC-005 座输入）、VCC_IN1、BAT+ 的实际电压没有图纸标注或作者说明，全部不声明。",
+  "scope": "只对 3.3V / 5V / GND 做确定性判定；VIN、VCC_IN1、BAT+ 侧结论一律待确认。",
+  "rules": [
+    "PULLUP_OVERVOLTAGE",
+    "ENABLE_FLOATING",
+    "ENABLE_HELD_LOW",
+    "TRANSCEIVER_ENABLE_STRAPPED",
+    "GATE_DEFAULT_ON",
+    "I2C_ADDRESS_CONFLICT",
+    "I2C_PULLUP_MISSING",
+    "DRIVER_ABS_MAX",
+    "DRIVER_VIH_MIN",
+    "TRANSLATOR_DIRECTION_STRAPPED",
+    "POWER_RAIL_UNREACHABLE",
+    "ENABLE_DELAY_CAP_MISWIRED"
+  ]
+}

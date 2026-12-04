@@ -1,0 +1,21 @@
+{
+  "rails": {
+    "GND": 0
+  },
+  "conditions": "CAD 数据来自工程图纸（作者发布页 https://u.lceda.cn/catkindreamer/ch224k，GPL-3.0，仅在本地审查）。本配置只声明 0 V 地轨：U3 是 USB-C 插座，VBUS 是 PD 协商后的总线电压（5/9/12/15/20 V 随诱骗档位变化），VDD 由 VBUS 经 R1(1K) + C1(1uF) 得到，二者都是随 VBUS 变化的网络，不能用一个固定值冒充；CH224K 手册本仓库未归档，因此不声明其供电范围。",
+  "scope": "只对 0 V 地轨做确定性判定；VBUS/VDD 相关的电气结论一律为待确认，不构成通过结论。",
+  "rules": [
+    "PULLUP_OVERVOLTAGE",
+    "ENABLE_FLOATING",
+    "ENABLE_HELD_LOW",
+    "TRANSCEIVER_ENABLE_STRAPPED",
+    "GATE_DEFAULT_ON",
+    "I2C_ADDRESS_CONFLICT",
+    "I2C_PULLUP_MISSING",
+    "DRIVER_ABS_MAX",
+    "DRIVER_VIH_MIN",
+    "TRANSLATOR_DIRECTION_STRAPPED",
+    "POWER_RAIL_UNREACHABLE",
+    "ENABLE_DELAY_CAP_MISWIRED"
+  ]
+}
