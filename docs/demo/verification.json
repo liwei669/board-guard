@@ -47,6 +47,7 @@
     "sameComponentPropertiesAndConnections": true,
     "projectPath": "C:\\Users\\PUBLIC_USER\\Documents\\LCEDA-Pro\\projects\\BoardGuard-Pullup-Demo-20261203\\boardguard-pullup-demo-20261203.eprj3",
     "method": "Explicit DMT_Project.openProject(projectUuid) followed by page activation",
-    "clientCompatibilityNote": "CLI --path did not bind a current project in the tested headless sessions; copied-snapshot opening was not verified."
+    "clientCompatibilityNote": "CLI --path did not bind a current project in the tested headless sessions; copied-snapshot opening was not verified. This note describes the 2026-12-03 run and is superseded by the 2026-12-04 ERC rerun, which opened copied snapshots (including a Chinese path with spaces) with the headless CLI; see docs/erc/README.md.",
+    "supersededBy": "docs/erc/README.md"
   }
 }
