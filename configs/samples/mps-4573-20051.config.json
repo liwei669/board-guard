@@ -28,8 +28,5 @@
     "single-50V-input": {
       "activeRails": ["VIN", "VOUT", "VOUT1"]
     }
-  },
-  "pcbDiff": {
-    "mechanicalDuplicates": ["U22"]
   }
 }

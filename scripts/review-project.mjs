@@ -25,11 +25,17 @@ import { diffNetlists } from '../src/pcb-diff.mjs';
 import { auditLayout, designatorsFromNetlist } from '../src/layout-audit.mjs';
 
 const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
-const project = process.argv[2];
-const configPath = process.argv[3];
-const outDir = resolve(process.argv[4] || 'out/review');
+const rawArgs = process.argv.slice(2);
+const flags = new Set(rawArgs.filter(arg => arg.startsWith('--')));
+const positional = rawArgs.filter(arg => !arg.startsWith('--'));
+const project = positional[0];
+const configPath = positional[1];
+const outDir = resolve(positional[2] || 'out/review');
+// --dump-netlists 把这次审查用到的原理图/PCB 网表原文落到 outDir，便于离线复核
+// （scripts/netlist-diff-classify.mjs 直接吃这两个文件）。
+const dumpNetlists = flags.has('--dump-netlists');
 if (!project || !configPath) {
-  console.error('usage: node scripts/review-project.mjs <project.eprj3> <config.json> [outDir]');
+  console.error('usage: node scripts/review-project.mjs <project.eprj3> <config.json> [outDir] [--dump-netlists]');
   process.exit(1);
 }
 
@@ -384,6 +390,14 @@ const report = {
 };
 mkdirSync(dirname(resolve(outDir, `${projectName}.review.json`)), { recursive: true });
 writeFileSync(resolve(outDir, `${projectName}.review.json`), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+if (dumpNetlists) {
+  writeFileSync(resolve(outDir, `${projectName}-sch-0.enet`), netlistText, 'utf8');
+  pcbReports.forEach((pcb, index) => {
+    const text = pcbTexts.get(pcb.uuid);
+    if (text) writeFileSync(resolve(outDir, `${projectName}-pcb-${index}.enet`), text, 'utf8');
+  });
+  console.log(`[review-project] 网表已落盘: ${resolve(outDir, `${projectName}-sch-0.enet`)}`);
+}
 
 const familyRows = Object.entries(audit.coverage.families.byFamily).sort((a, b) => b[1] - a[1]);
 const pick = (object, keys) => {

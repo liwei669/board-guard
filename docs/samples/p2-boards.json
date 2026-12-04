@@ -21,7 +21,7 @@
       "projectSha256": "d15158356d4bd99efee720efadddbb4e66ebd6ac278d48c054bb7d3cdfa0af3e",
       "config": "configs/samples/mps-4573-20051.config.json",
       "report": "out/p2-normal-boards/reports/mps/【电赛模块3】50V转5V&3.3V MP4573MP20051.review.json",
-      "note": "2 个器件命中 profile（U1 MPQ4576、U2 MP20051），5 次确定性检查、0 命中；95 条网表差异是原理图↔PCB 结构差异，定性无法判定，不是电气发现。U22 是 4 个同号 M3 安装孔，用 configs 里显式声明的 pcbDiff.mechanicalDuplicates 跳过并单列。"
+      "note": "2 个器件命中 profile（U1 MPQ4576、U2 MP20051），5 次确定性检查、0 命中；95 条网表差异是原理图↔PCB 结构差异，定性无法判定，不是电气发现。这 95 条已逐条拆解为「网名映射 19 对（16 对改名）/ 19 个两极元件 1/2 脚对调 / 2 处接插件改号 / U1 两个只存在于封装的 GND 焊盘」，残余差异 0，并列出 3 条原理图侧待作者确认项，见 docs/integration/2026-12-04-mps-netlist-diff.md。U22 是 4 个同号 M3 安装孔，用 configs 里显式声明的 pcbDiff.mechanicalDuplicates 跳过并单列。"
     },
     {
       "id": "smart-home",
