@@ -459,6 +459,7 @@ const lines = [
     ['跳过', audit.coverage.skippedComponents],
     ['有电气 profile', audit.coverage.modelledComponents.join(', ') || '无'],
     ['仅识别到族', audit.coverage.familyOnlyComponents.length],
+    ['无引脚器件（不参与电气判定）', audit.coverage.componentsWithoutPins.join(', ') || '无'],
     ['接口引脚检查', audit.coverage.checkedInterfacePins],
     ['上拉路径', audit.coverage.checkedPullups],
     ['使能引脚', audit.coverage.checkedEnablePins],

@@ -93,6 +93,22 @@ test('no supported pull-up paths means review required', () => {
   assert.equal(auditNetlist(unsupported, config).status, 'REVIEW_REQUIRED');
 });
 
+test('a pinless logo component is carried but never given electrical data', () => {
+  const pinless = clone(before);
+  pinless.components.logo = {
+    props: { Designator: 'LOGO1', DeviceName: '嘉立创二维码5x5' },
+    altLibs: { devices: [], footprints: [] },
+    pinInfoMap: {},
+  };
+  const logo = normalizeNetlist(pinless).components.find(component => component.designator === 'LOGO1');
+  assert.deepEqual(logo.pins, []);
+  const result = auditNetlist(pinless, config);
+  assert.deepEqual(result.coverage.componentsWithoutPins, ['LOGO1']);
+  assert.ok(result.unverified.some(entry => entry.code === 'UNKNOWN_PART'));
+  assert.equal(result.findings.length, auditNetlist(before, config).findings.length,
+    'a pinless graphic component must not add or remove electrical findings');
+});
+
 test('malformed and ambiguous inputs are rejected rather than silently producing an empty result', () => {
   assert.throws(() => normalizeNetlist({ version: '2.0.0', components: {} }), /nonempty/);
   const malformed = clone(before); delete malformed.components.gge2.pinInfoMap;

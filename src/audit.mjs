@@ -48,7 +48,7 @@ export function normalizeNetlist(input) {
   }
   const designators = new Set();
   const components = Object.entries(raw.components).map(([id, part]) => {
-    if (!object(part) || !object(part.props) || !object(part.pinInfoMap) || !Object.keys(part.pinInfoMap).length) {
+    if (!object(part) || !object(part.props) || !object(part.pinInfoMap)) {
       throw new Error(`Missing component properties or pinInfoMap: ${id}`);
     }
     const designator = part.props.Designator;
@@ -975,6 +975,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       skippedComponents, reviewScope: reviewedDesignators ? [...reviewedDesignators].sort() : null,
       families: summarizeFamilies(reviewed),
       familyOnlyComponents: familyOnly,
+      componentsWithoutPins: reviewed.filter(component => !component.pins.length).map(component => component.designator),
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
       checkedPullups, checkedEnablePins, checkedEnableStraps, checkedGatePins, checkedPmosGates,
       checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins, checkedDirectionStraps,
