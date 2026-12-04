@@ -1,0 +1,4 @@
+{"type":"DOCHEAD"}||{"docType":"SCH","client":"01832560ae9428f7","uuid":"6604afd98a39f581","updateTime":1794400192723,"version":"1794400192723","editVersion":"4.1.99","user":{"uuid":"00000000000000000000000000000000","nickname":"","username":""}}|
+{"type":"META","ticket":491,"id":"META"}||{"title": "双机共用电路", "board": "859169b38185780d", "source": "", "zIndex": 1}|
+{"type":"RULE","ticket":495,"id":"[\"RULE\",\"TRACK\",\"copperThickness1oz\"]"}||{"ruleState":"DEFAULT","ruleContext":{"unit":"mm","track":{"isOpen":true,"content":[{"layerId":1,"stroDef":0.254,"stroMax":2.54,"stroMin":0.127}]}}}|
+{"type":"RULE","ticket":496,"id":"[\"RULE\",\"TRACK\",\"copperThickness2oz\"]"}||{"ruleState":"NORMAL","ruleContext":{"unit":"mm","track":{"isOpen":true,"content":[{"layerId":1,"stroDef":0.254,"stroMax":2.54,"stroMin":0.203}]}}}
