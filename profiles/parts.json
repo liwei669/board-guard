@@ -606,6 +606,355 @@
         "interpretation": "音频功放输入的绝对最大值是 ±0.4 V（不是相对 VCC 的偏移）。一旦某个输入脚被声明轨或已建模驱动器直接顶到 3.3 V / 5 V，就超出绝对最大值，属于必烧的接法；这类引脚在网表里若只是信号网（经耦合电容），本规则给待确认而不是发现。",
         "extraction": "对照本机 PDF 第 3 页引脚功能表与第 3 页 6.1 绝对最大值表人工核对。"
       }
+    },
+    {
+      "manufacturerPart": "CH224K",
+      "kind": "digital-module",
+      "supplyPin": "1",
+      "supplyPinName": "VDD",
+      "supplyMin": 3.24,
+      "supplyMax": 3.36,
+      "inputHighMaxAboveSupply": 0.5,
+      "inputPins": {
+        "2": "CFG2",
+        "3": "CFG3"
+      },
+      "evidence": {
+        "publisher": "WCH（南京沁恒微电子）",
+        "document": "CH224 手册",
+        "version": "V2.1",
+        "url": "https://datasheet.lcsc.com/datasheet/pdf/4f12eebccb4eda2c0038806df0155265.pdf?productCode=C970725",
+        "localCopy": "docs/datasheets/CH224K-datasheet-wch-lcsc.pdf",
+        "pdfSha256": "df4f8a9f305df715b1c3617e89505faaa2223a0e4053b44373c5deb565b63c0d",
+        "pinTable": {
+          "page": 3,
+          "table": "4-2",
+          "row": "VDD（脚 1）、CFG2（脚 2）、CFG3（脚 3）"
+        },
+        "voltageTable": {
+          "page": 13,
+          "table": "8.1.3",
+          "row": "VDD 3.0–3.6 V；VIOUX（DP/DM/CFG2/CFG3）上限 VDD+0.5 V"
+        },
+        "interpretation": "VDD 是片内并联稳压节点而不是外部 3.3 V 轨（8.2.3 VLDOK 3.24/3.3/3.36 V），所以 supplyMin/Max 取该稳压窗口；CFG2/CFG3 的绝对最大值按 VDD+0.5 V 建模。CFG1 的绝对最大值是 8 V（8.1.3 VIOCC），比 VDD+0.5 V 宽，放进 inputPins 会把合规的 3.3 V 上拉误判，故不声明。VBUS 脚绝对最大值 13.5 V，但手册要求经串联电阻接外部 VBUS，脚电压不等于母线电压，不做接口判定。PG 是开漏输出，不声明 outputPins。",
+        "extraction": "手工核对厂家 PDF：第 3 页表 4-2 引脚定义、第 13 页 8.1.3 绝对最大值、第 14 页 8.2.3 电气参数；未做自动 PDF 解析。"
+      },
+      "unverified": [
+        {
+          "field": "vdd-rail",
+          "reason": "该模块的 VDD 由 VBUS 经电阻供电、片内并联稳压，板上没有把它声明成电源轨；审查配置的 scope 已写明 VBUS/VDD 相关结论为待确认，profile 不越过这条边界。"
+        },
+        {
+          "field": "cfg1-limit",
+          "reason": "CFG1 绝对最大值 8 V（VIOCC），与其他配置脚的 VDD+0.5 V 不同，单值化会误判，故未纳入 inputPins。"
+        },
+        {
+          "field": "vbus-pin",
+          "reason": "VBUS 是电压检测输入，手册明确要求串联电阻；脚电压取决于外部分压/限流网络，未建模。"
+        }
+      ]
+    },
+    {
+      "deviceName": "MPQ4576",
+      "kind": "power-converter",
+      "supplyPins": {
+        "8": {
+          "name": "IN"
+        }
+      },
+      "supplyMin": 4.5,
+      "supplyMax": 60,
+      "modeScopedSupply": true,
+      "inputPins": {
+        "12": "EN/SYNC"
+      },
+      "inputAbsMaxVolts": 6,
+      "evidence": {
+        "publisher": "Monolithic Power Systems (MPS)",
+        "document": "MPQ4576 – 60V, 600mA, Synchronous Step-Down Converter, AEC-Q100",
+        "version": "Rev. 1.0（2021-06-03）",
+        "url": "https://www.mouser.cn/datasheet/2/277/MPQ4576GQBE_AEC1-2946650.pdf",
+        "localCopy": "docs/datasheets/MPQ4576-datasheet-mps.pdf",
+        "pdfSha256": "e57d42b7263080171be4cbbb72c4cbe6bbdedbd44ed6bb70c23f69e96ee4e024",
+        "pinTable": {
+          "page": 4,
+          "table": "PIN FUNCTIONS",
+          "row": "IN（脚 8）、EN/SYNC（脚 12）"
+        },
+        "voltageTable": {
+          "page": 5,
+          "table": "ABSOLUTE MAXIMUM RATINGS / Recommended Operating Conditions",
+          "row": "VIN 绝对最大 65 V、推荐 4.5–60 V；其余引脚 -0.3–+6 V"
+        },
+        "interpretation": "板上该器件没有厂家型号（MPN 为空），所以 profile 用 deviceName「MPQ4576」匹配；VIN 推荐范围 4.5–60 V 作为 supplyMin/Max；EN/SYNC 属「其余引脚」，绝对最大值 +6 V，按 inputAbsMaxVolts 建模。降压变换器是轨的来源，标 modeScopedSupply，只在声明的模式都不给它供电时才报。",
+        "extraction": "手工核对厂家 PDF：第 4 页引脚功能表、第 5 页绝对最大值与推荐工作条件；未做自动 PDF 解析。"
+      },
+      "unverified": [
+        {
+          "field": "en-topology",
+          "reason": "板上 EN/SYNC 经 100 kΩ 接 VIN 并有 20 V 齐纳钳位，属「串联电阻 + 钳位」拓扑，规则只建模直连/两电阻分压/单串联电阻，故只记录不判电压。"
+        },
+        {
+          "field": "switching-node",
+          "reason": "SW/BST 是开关节点，不在电平兼容规则的适用范围内。"
+        }
+      ]
+    },
+    {
+      "manufacturerPart": "MP20051DQ-LF-Z",
+      "manufacturerPartAliases": [
+        "MP20051"
+      ],
+      "kind": "ldo-regulator",
+      "supplyPins": {
+        "7": {
+          "name": "IN"
+        },
+        "8": {
+          "name": "IN"
+        }
+      },
+      "supplyMin": 2.5,
+      "supplyMax": 5.5,
+      "modeScopedSupply": true,
+      "enablePins": {
+        "5": {
+          "name": "EN",
+          "activeLevel": "high",
+          "inactiveEffect": "1 A 线性稳压器被永久关断，输出无电"
+        }
+      },
+      "evidence": {
+        "publisher": "Monolithic Power Systems (MPS)",
+        "document": "MP20051 – Low Noise, High PSRR, 1A Linear Regulator",
+        "version": "Rev. 1.2（2017-03-17）",
+        "url": "https://www.ickey.cn/static-pf/datasheet/17/79/9cb6/17/a1356bfbe6c829b9a1d5eede4ba19b26.pdf",
+        "localCopy": "docs/datasheets/MP20051DQ-LF-Z-datasheet-ickey.pdf",
+        "pdfSha256": "e6ab045226d7900ebd26a352a386d11a10a7acb8b45427c1293c844188f12932",
+        "pinTable": {
+          "page": 5,
+          "table": "PIN FUNCTIONS",
+          "row": "IN（脚 7、脚 8）、EN（脚 5）"
+        },
+        "voltageTable": {
+          "page": 3,
+          "table": "ABSOLUTE MAXIMUM RATINGS / Recommended Operating Conditions",
+          "row": "VIN 绝对最大 6 V、推荐 2.5–5.5 V；EN 绝对最大 6 V"
+        },
+        "interpretation": "IN 两脚并联供电，按推荐 2.5–5.5 V 建模；EN 为高有效使能，直接接到 0 V 声明轨才算「永久关断」。LDO 是轨的来源，标 modeScopedSupply。输出脚不声明 outputPins：输出是稳压后的低压轨，不是供电轨本身，声明成驱动会把输出电平算高。",
+        "extraction": "手工核对厂家 PDF：第 3 页绝对最大值/推荐工作条件、第 5 页引脚功能表；未做自动 PDF 解析。"
+      },
+      "unverified": [
+        {
+          "field": "output-rail",
+          "reason": "板上 OUT 两脚合成 VOUT1（3.3 V）轨，但输出电平由反馈网络决定，不由 supplyPins 推断。"
+        },
+        {
+          "field": "en-drive",
+          "reason": "EN 经 100 kΩ 上拉到 VOUT 且并联电容未贴装（C17 = NS），属上拉使能而非直接接轨；规则只判「直接接到声明轨」。"
+        }
+      ]
+    },
+    {
+      "manufacturerPart": "SPX3819M5-L-3-3/TR",
+      "manufacturerPartAliases": [
+        "SPX3819M5-L-3-3",
+        "SPX3819"
+      ],
+      "kind": "ldo-regulator",
+      "supplyPins": {
+        "1": {
+          "name": "IN"
+        }
+      },
+      "supplyMin": 2.5,
+      "supplyMax": 16,
+      "modeScopedSupply": true,
+      "enablePins": {
+        "3": {
+          "name": "EN",
+          "activeLevel": "high",
+          "inactiveEffect": "500 mA LDO 被永久关断，输出无电"
+        }
+      },
+      "evidence": {
+        "publisher": "MaxLinear",
+        "document": "SPX3819 500mA Low-Noise LDO Voltage Regulator",
+        "version": "Rev. 2.0.5（2019-12）",
+        "url": "https://www.ickey.cn/static-pf/datasheet/2a/80/793f/2a80793f934ea89532387685d3a6b25b.pdf",
+        "localCopy": "docs/datasheets/SPX3819M5-L-3-3-datasheet-ickey.pdf",
+        "pdfSha256": "43b63129331150a20339623920ea9f7be758d93e700a3459beb190d483ad35a2",
+        "pinTable": {
+          "page": 3,
+          "table": "PIN DESCRIPTION（SOT-23 列）",
+          "row": "VIN 脚 1、GND 脚 2、EN 脚 3、VOUT 脚 5"
+        },
+        "voltageTable": {
+          "page": 2,
+          "table": "ABSOLUTE MAXIMUM RATINGS / Recommended Operating Conditions",
+          "row": "VIN、EN 绝对最大 –20–+20 V；推荐 VIN 2.5–16 V"
+        },
+        "interpretation": "按 SOT-23-5 封装取引脚号（板上就是 SOT-23-5 的 M5 封装）；EN 为 CMOS 高有效使能，手册写「logic low or open = shutdown」，所以直接接 0 V 轨才算永久关断。输入 2.5–16 V 建模为 supplyMin/Max。输出脚不声明 outputPins（理由同 MP20051）。",
+        "extraction": "手工核对厂家 PDF：第 2 页绝对最大值、第 3 页引脚描述与电气参数；未做自动 PDF 解析。"
+      },
+      "unverified": [
+        {
+          "field": "output-rail",
+          "reason": "OUT 是稳压后的 3.3 V 输出，电平由内部基准与固定版本决定，不由 supplyPins 推断。"
+        }
+      ]
+    },
+    {
+      "manufacturerPart": "LM2596S-5.0",
+      "manufacturerPartAliases": [
+        "LM2596S-5.0_C347421"
+      ],
+      "kind": "power-converter",
+      "supplyPins": {
+        "1": {
+          "name": "VIN"
+        }
+      },
+      "supplyMin": 4.5,
+      "supplyMax": 40,
+      "modeScopedSupply": true,
+      "enablePins": {
+        "5": {
+          "name": "ON#/OFF",
+          "activeLevel": "low",
+          "inactiveEffect": "开关稳压器被永久关断（ON/OFF 低电平有效，接高才关断）"
+        }
+      },
+      "evidence": {
+        "publisher": "Texas Instruments",
+        "document": "LM2596 SIMPLE SWITCHER Power Converter 150-kHz 3-A Step-Down Voltage Regulator",
+        "version": "SNVS124G（2023-03 修订）",
+        "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+        "localCopy": "docs/datasheets/LM2596-datasheet-ti-snvs124.pdf",
+        "pdfSha256": "2eec90879908cf711b84d4f0c5d534c3cd12c576d25254b7019247435af4ab0f",
+        "pinTable": {
+          "page": 4,
+          "table": "6-1",
+          "row": "VIN 脚 1、ON/OFF 脚 5"
+        },
+        "voltageTable": {
+          "page": 5,
+          "table": "7.1 / 7.3",
+          "row": "VIN 绝对最大 45 V、推荐 4.5–40 V；ON/OFF 最高 25 V"
+        },
+        "interpretation": "推荐输入 4.5–40 V 作为 supplyMin/Max；ON/OFF 是高电平关断、低电平导通的使能脚（手册 8.3.1 与图 8-1 用其做延时启动），按 activeLevel: low 建模，直接接 0 V 是正常导通而不是缺陷。ON/OFF 上限 25 V 不建模为 inputAbsMaxVolts，因为它不是逻辑接口而是使能/延时脚。输出脚不声明 outputPins。",
+        "extraction": "手工核对 TI 官方 PDF：第 4 页表 6-1 引脚功能、第 5 页 7.1 绝对最大值与 7.3 工作条件、第 11–12 页 ON/OFF 用法；未做自动 PDF 解析。"
+      },
+      "unverified": [
+        {
+          "field": "onoff-topology",
+          "reason": "ON/OFF 直接接地表示常开，规则按 activeLevel=low 判「接轨是否等于关断」，不做延时/上电时序建模。"
+        },
+        {
+          "field": "feedback-and-output",
+          "reason": "FB 接 BAT+ 反馈分压、OUT 经电感输出，均超出电平兼容规则范围。"
+        }
+      ]
+    },
+    {
+      "deviceName": "esp32-wrover-IE-N8R8",
+      "kind": "digital-module",
+      "supplyPin": "1",
+      "supplyPinName": "3V3",
+      "supplyMin": 3,
+      "supplyMax": 3.6,
+      "inputHighMinSupplyRatio": 0.75,
+      "inputHighMaxAboveSupply": 0.3,
+      "inputPins": {
+        "3": "VP GPIO36 ADC_IN",
+        "4": "VN GPIO39 ADC_IN",
+        "5": "GPIO34 ADC_IN",
+        "6": "GPIO35 ADC_IN",
+        "7": "GPIO32 ADC_IN",
+        "8": "GPIO33 ADC_IN",
+        "9": "GPIO25 DAC1",
+        "10": "GPIO26 DAC2",
+        "11": "GPIO27",
+        "12": "GPIO14",
+        "13": "GPIO12",
+        "15": "GPIO13",
+        "23": "SPI_CS GPIO15",
+        "24": "POWER GPIO2",
+        "25": "BOOT GPIO0",
+        "26": "SPI_DC GPIO4",
+        "27": "GPIO16",
+        "28": "GPIO17",
+        "29": "T_CS GPIO5",
+        "30": "SPI_SCK GPIO18",
+        "31": "SPI_MISO GPIO19",
+        "33": "IIC_SDA GPIO21",
+        "34": "GPIO3 RX",
+        "35": "GPIO1 TX",
+        "36": "IIC_SCL GPIO22",
+        "37": "SPI_MOSI GPIO23"
+      },
+      "outputPins": {
+        "3": "VP GPIO36 ADC_IN",
+        "4": "VN GPIO39 ADC_IN",
+        "5": "GPIO34 ADC_IN",
+        "6": "GPIO35 ADC_IN",
+        "7": "GPIO32 ADC_IN",
+        "8": "GPIO33 ADC_IN",
+        "9": "GPIO25 DAC1",
+        "10": "GPIO26 DAC2",
+        "11": "GPIO27",
+        "12": "GPIO14",
+        "13": "GPIO12",
+        "15": "GPIO13",
+        "23": "SPI_CS GPIO15",
+        "24": "POWER GPIO2",
+        "25": "BOOT GPIO0",
+        "26": "SPI_DC GPIO4",
+        "27": "GPIO16",
+        "28": "GPIO17",
+        "29": "T_CS GPIO5",
+        "30": "SPI_SCK GPIO18",
+        "31": "SPI_MISO GPIO19",
+        "33": "IIC_SDA GPIO21",
+        "34": "GPIO3 RX",
+        "35": "GPIO1 TX",
+        "36": "IIC_SCL GPIO22",
+        "37": "SPI_MOSI GPIO23"
+      },
+      "evidence": {
+        "publisher": "Espressif Systems",
+        "document": "ESP32-WROVER-E & ESP32-WROVER-IE 技术规格书",
+        "version": "v2.4（2023）",
+        "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wrover-e_esp32-wrover-ie_datasheet_cn.pdf",
+        "localCopy": "docs/datasheets/ESP32-WROVER-E-IE-datasheet-v2.4-cn-espressif.pdf",
+        "pdfSha256": "2542f05cea05da2b81320b130728799b955ffe1bd4216b4c3e4c3939cf87313c",
+        "pinTable": {
+          "page": 11,
+          "table": "3 管脚定义",
+          "row": "3V3、EN、IO0/IO2/IO4/IO5/IO12–IO15/IO16–IO27/IO32–IO39"
+        },
+        "voltageTable": {
+          "page": 29,
+          "table": "表13/表14/表15",
+          "row": "VDD33 绝对最大 –0.3–3.6 V、推荐 3.0–3.6 V；VIH 0.75×VDD–VDD+0.3、VIL ≤ 0.25×VDD"
+        },
+        "interpretation": "供电窗口取表 14 建议工作条件 3.0–3.6 V；VIH/VIL 取表 15 直流电气特性，所以 inputHighMinSupplyRatio = 0.75、inputHighMaxAboveSupply = 0.3。引脚号与引脚名按这块板用的嘉立创 EDA ESP32-WROVER 符号记录（符号自带 5V 脚与 SPI flash 脚，与乐鑫数据手册的焊盘编号不是一一对应），规则同时校验引脚名，名字不符会报 PIN_PROFILE_MISMATCH 而不是静默放过。",
+        "extraction": "手工核对乐鑫官方 PDF：第 11–12 页管脚定义表、第 29 页表 13–15；英文 v1.5 副本（docs/datasheets/ESP32-WROVER-E-IE-datasheet-ickey.pdf，SHA-256 774ae40d…be3dbe）用于交叉核对引脚功能，版本参数以上面 v2.4 为准。未做自动 PDF 解析。"
+      },
+      "unverified": [
+        {
+          "field": "symbol-vs-pad-numbering",
+          "reason": "板上 U4 的符号是 38 脚 ESP32-WROVER 符号（含 5V 与 SPI flash 脚），与乐鑫模组焊盘编号不一致；profile 记录符号编号并靠引脚名校验，不声称脚号与数据手册焊盘号相同。"
+        },
+        {
+          "field": "strapping-pins",
+          "reason": "IO0/IO2/IO5/IO12/IO15 是 strapping 脚，启动电平取决于上电瞬间的上下拉；规则不建模上电时序，只判接口电压。"
+        },
+        {
+          "field": "five-volt-pin",
+          "reason": "符号脚 19「5V」不属于乐鑫 WROVER-E 模组焊盘定义，未建模；该脚在本板的实际用途需硬件作者确认。"
+        }
+      ]
     }
   ]
 }

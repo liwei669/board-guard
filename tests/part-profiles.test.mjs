@@ -150,6 +150,116 @@ test('a mode-scoped converter input powered by no declared mode is still a findi
   assert.match(report.findings[0].message, /no declared power mode/);
 });
 
+// 2026-12-04 新增的六个主控/电源 profile：CH224K、MPQ4576、MP20051DQ-LF-Z、
+// ESP32-WROVER-IE、SPX3819M5-L-3-3/TR、LM2596S-5.0。下面每个用例只用合成网表
+// 验证「规则照着 profile 字段判定」，器件参数本身由手册副本 + SHA-256 用例盯住。
+// 板上 MPQ4576 没有厂家型号，profile 按 deviceName 匹配，合成网表也一样不填 MPN。
+const mps4576 = inNet => part('U101', 'MPQ4576', {
+  8: ['IN', inNet], 12: ['EN/SYNC', 'EN_TIMING'], 7: ['GND', 'VSS'],
+});
+
+test('MPQ4576 input is reachable in the declared 50 V mode and counted as evaluated', () => {
+  const report = audit(netlist({ u1: mps4576('P50V') }), ['POWER_RAIL_UNREACHABLE'], {
+    rails: { VSS: 0, P50V: 50 },
+    powerModes: { 'single-50V-input': { activeRails: ['P50V'] } },
+  });
+  assert.equal(report.status, 'SUPPORTED_RULE_PASSED');
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedSupplyPins, 1);
+});
+
+test('MPQ4576 input powered by no declared mode is a mode-scoped finding', () => {
+  const report = audit(netlist({ u1: mps4576('P50V') }), ['POWER_RAIL_UNREACHABLE'], {
+    rails: { VSS: 0, P50V: 50, P5V: 5 },
+    powerModes: { 'usb-backup': { activeRails: ['P5V'] } },
+  });
+  assert.equal(report.status, 'ISSUES_FOUND');
+  assert.equal(report.findings[0].rule, 'POWER_RAIL_UNREACHABLE');
+  assert.equal(report.findings[0].component, 'U101');
+  assert.equal(report.findings[0].pinName, 'IN');
+  assert.equal(report.findings[0].modeScoped, true);
+});
+
+// PULLUP_OVERVOLTAGE 只认 profile 里 kind: resistor 的上拉电阻，所以合成网表要带上
+// 那颗 4.7 kΩ 电阻的厂家型号与供应商编号，否则规则按设计跳过（不猜未知电阻值）。
+const profiledPullup = (designator, from, to) => part(designator, '', { 1: ['1', from], 2: ['2', to] }, {
+  props: { Value: '4.7k', 'Manufacturer Part': '0603WAF4701T5E', 'Supplier Part': 'C23162' },
+});
+
+const es32wrover = gpioNet => part('U4', 'esp32-wrover-IE-N8R8', {
+  1: ['3V3', 'P3V3'], 12: ['GPIO14', gpioNet],
+});
+
+test('an ESP32-WROVER GPIO pulled to 5 V exceeds the VDD+0.3 V input limit', () => {
+  const report = audit(netlist({
+    u4: es32wrover('GPIO14_N'),
+    r1: profiledPullup('R401', 'GPIO14_N', 'P5V'),
+  }), ['PULLUP_OVERVOLTAGE']);
+  const finding = report.findings.find(entry => entry.rule === 'PULLUP_RAIL_TOO_HIGH');
+  assert.ok(finding, 'expected the 5 V pull-up to be judged against the module input limit');
+  assert.equal(finding.component, 'U4');
+  assert.equal(finding.pin, '12');
+  assert.equal(finding.highInputLimit, 3.6);
+  assert.equal(finding.pullupVoltage, 5);
+});
+
+const spx = inNet => part('U301', 'SPX3819M5-L-3-3/TR', {
+  1: ['IN', inNet], 2: ['GND', 'VSS'], 3: ['EN', 'EN_NET'], 5: ['OUT', 'P3V3'],
+}, { mpn: 'SPX3819M5-L-3-3/TR' });
+
+test('SPX3819 input on a rail no declared mode powers is reported dead', () => {
+  const report = audit(netlist({ u1: spx('P12V') }), ['POWER_RAIL_UNREACHABLE'], {
+    powerModes: { 'usb-backup': { activeRails: ['P5V', 'P3V3'] } },
+  });
+  assert.equal(report.status, 'ISSUES_FOUND');
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.findings[0].component, 'U301');
+  assert.equal(report.findings[0].modeScoped, true);
+});
+
+test('MP20051 EN tied straight to the 0 V rail is a permanently-disabled LDO', () => {
+  const report = audit(netlist({
+    u1: part('U201', 'MP20051DQ-LF-Z', {
+      5: ['EN', 'VSS'], 7: ['IN', 'P5V'], 8: ['IN', 'P5V'], 4: ['GND', 'VSS'],
+    }, { mpn: 'MP20051DQ-LF-Z' }),
+  }), ['TRANSCEIVER_ENABLE_STRAPPED']);
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.findings[0].rule, 'TRANSCEIVER_ENABLE_STRAPPED');
+  assert.equal(report.findings[0].pinName, 'EN');
+  assert.equal(report.coverage.checkedEnableStraps, 1);
+});
+
+const lm2596 = onOffNet => part('U1', 'LM2596S-5.0', {
+  1: ['VIN', 'P12V'], 2: ['OUT', 'SW_OUT'], 3: ['GND', 'VSS'], 4: ['FB', 'FB_NET'], 5: ['ON#/OFF', onOffNet],
+}, { mpn: 'LM2596S-5.0' });
+
+test('LM2596 ON/OFF tied to the 0 V rail is normal: the pin is active-low enable', () => {
+  const report = audit(netlist({ u1: lm2596('VSS') }), ['TRANSCEIVER_ENABLE_STRAPPED']);
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.coverage.checkedEnableStraps, 1);
+});
+
+test('LM2596 ON/OFF tied to a positive rail is a permanently-shut-down regulator', () => {
+  const report = audit(netlist({ u1: lm2596('P5V') }), ['TRANSCEIVER_ENABLE_STRAPPED']);
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.findings[0].pinName, 'ON#/OFF');
+  assert.equal(report.findings[0].net, 'P5V');
+});
+
+test('a CH224K config pin pulled to 5 V exceeds the VDD+0.5 V input limit', () => {
+  const report = audit(netlist({
+    u2: part('U2', 'CH224K', {
+      1: ['VDD', 'P3V3'], 2: ['CFG2', 'CFG2_N'], 3: ['CFG3', 'CFG3_N'],
+    }, { mpn: 'CH224K' }),
+    r1: profiledPullup('R501', 'CFG2_N', 'P5V'),
+  }), ['PULLUP_OVERVOLTAGE']);
+  const finding = report.findings.find(entry => entry.rule === 'PULLUP_RAIL_TOO_HIGH');
+  assert.ok(finding, 'expected the 5 V pull-up on CFG2 to be judged');
+  assert.equal(finding.component, 'U2');
+  assert.equal(finding.pin, '2');
+  assert.equal(finding.pullupVoltage, 5);
+});
+
 test('every profile datasheet copy exists and matches its recorded SHA-256', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const profiles = JSON.parse(readFileSync(new URL('../profiles/parts.json', import.meta.url), 'utf8')).parts;
