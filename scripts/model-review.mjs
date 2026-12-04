@@ -81,7 +81,14 @@ try {
       if (!settings.configured) {
         throw new Error(`豆包 API 未配置，缺少：${settings.missing.join(', ')}。可用 --print-prompt 交给宿主执行，或 --replay 复用已有回答。提示词已写入 ${requestPath}`);
       }
-      reply = await callDoubao({ messages, model: settings.model, apiKey: settings.apiKey, baseUrl: settings.baseUrl });
+      reply = await callDoubao({
+        messages,
+        model: settings.model,
+        apiKey: settings.apiKey,
+        baseUrl: settings.baseUrl,
+        maxTokens: settings.maxTokens,
+        disableThinking: settings.disableThinking,
+      });
       transport = 'ark-api';
     }
 

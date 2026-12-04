@@ -10,20 +10,30 @@ export function doubaoConfig(env = process.env, overrides = {}) {
   const apiKey = overrides.apiKey ?? env.ARK_API_KEY ?? '';
   const model = overrides.model ?? env.DOUBAO_MODEL ?? '';
   const baseUrl = (overrides.baseUrl ?? env.ARK_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+  const maxTokensRaw = overrides.maxTokens ?? env.ARK_MAX_TOKENS;
+  const maxTokens = Number.isFinite(Number(maxTokensRaw)) && Number(maxTokensRaw) > 0 ? Number(maxTokensRaw) : 2000;
+  const disableThinkingRaw = overrides.disableThinking ?? env.ARK_DISABLE_THINKING;
+  const disableThinking = disableThinkingRaw === true || /^(1|true|yes)$/i.test(String(disableThinkingRaw ?? ''));
   return {
     apiKey,
     model,
     baseUrl,
+    maxTokens,
+    disableThinking,
     configured: Boolean(apiKey && model),
     missing: [!apiKey && 'ARK_API_KEY', !model && 'DOUBAO_MODEL'].filter(Boolean),
   };
 }
 
-export async function callDoubao({ messages, model, apiKey, baseUrl = DEFAULT_BASE_URL, temperature = 0.2, maxTokens = 2000, timeoutMs = 60000, fetchImpl = fetch }) {
+export async function callDoubao({ messages, model, apiKey, baseUrl = DEFAULT_BASE_URL, temperature = 0.2, maxTokens = 2000, disableThinking = false, timeoutMs = 60000, fetchImpl = fetch }) {
   if (!apiKey) throw new Error('ARK_API_KEY is not set');
   if (!model) throw new Error('DOUBAO_MODEL is not set');
   const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
   const body = { model, messages, temperature, max_tokens: maxTokens };
+  // Some OpenAI-compatible providers (for example DeepSeek reasoning models on
+  // Aliyun MaaS) spend the completion budget on hidden reasoning tokens. The
+  // flag is opt-in because Ark rejects unknown fields.
+  if (disableThinking) body.enable_thinking = false;
   const response = await fetchImpl(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },

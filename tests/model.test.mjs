@@ -60,7 +60,7 @@ test('the prompt carries audit facts and no local filesystem paths', () => {
   assert.ok(!JSON.stringify(messages).includes('D:\\'));
 });
 
-import { callDoubao } from '../src/model/doubao.mjs';
+import { callDoubao, doubaoConfig } from '../src/model/doubao.mjs';
 
 test('the Doubao client posts to the Ark chat-completions endpoint', async () => {
   let seen;
@@ -79,4 +79,24 @@ test('the Doubao client posts to the Ark chat-completions endpoint', async () =>
 test('the Doubao client refuses to run without a key or model', async () => {
   await assert.rejects(() => callDoubao({ messages: [], model: 'm', apiKey: '' }), /ARK_API_KEY/);
   await assert.rejects(() => callDoubao({ messages: [], model: '', apiKey: 'k' }), /DOUBAO_MODEL/);
+});
+
+test('the client can disable hidden reasoning for OpenAI-compatible thinking models', async () => {
+  let body;
+  const fakeFetch = async (url, options) => {
+    body = JSON.parse(options.body);
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{}' } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  await callDoubao({ messages: [], model: 'thinking-model', apiKey: 'k', disableThinking: true, fetchImpl: fakeFetch });
+  assert.equal(body.enable_thinking, false);
+  assert.equal(body.max_tokens, 2000);
+});
+
+test('thinking and token budget are opt-in environment settings', () => {
+  const off = doubaoConfig({ ARK_API_KEY: 'k', DOUBAO_MODEL: 'm' });
+  assert.equal(off.disableThinking, false);
+  assert.equal(off.maxTokens, 2000);
+  const on = doubaoConfig({ ARK_API_KEY: 'k', DOUBAO_MODEL: 'm', ARK_DISABLE_THINKING: 'true', ARK_MAX_TOKENS: '4096' });
+  assert.equal(on.disableThinking, true);
+  assert.equal(on.maxTokens, 4096);
 });
