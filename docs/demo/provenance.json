@@ -153,8 +153,15 @@
     {
       "path": "docs/demo/verification.json",
       "sourcePath": "artifacts/demo/verification.json",
-      "bytes": 2360,
-      "sha256": "f83becb9167ffe1df65ee0230a95fe268600bc8b29d880ad14982881c7f49db5"
+      "bytes": 2604,
+      "sha256": "b75f894135b156281f7a4ea242254de2911fcb8773f6e2e05d081c2667c94b9d"
+    }
+  ],
+  "amendments": [
+    {
+      "file": "docs/demo/verification.json",
+      "amendedAt": "2026-12-04",
+      "reason": "该文件在 commit a150f94（修正 DSH 首轮验证发现的计数不一致）中被更新，但归档清单没有同步重记，导致 scripts/verify-demo.mjs 自那时起一直失败（bytes 2360 vs 2604）。这里只同步记录实际归档字节与哈希，不改动证据内容本身。"
     }
   ]
 }
