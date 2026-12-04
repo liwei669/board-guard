@@ -11,7 +11,7 @@
     "VIN12_F": 12,
     "VIN12_P": 12
   },
-  "conditions": "Nominal DC, 25 C; 12 V input, 5 V buck, 3.3 V LDO; USB-C 5 V is an alternative source. 供电模式按交付版说明声明：nominal-12V 由 12 V 经降压得到 P5V_BUCK（再经 D3 到 P5V_SYS），usb-backup 只有 USB 5 V 经 D4 到 P5V_SYS；两种模式下 P3V3 都由 P5V_SYS 经 LDO 得到。",
+  "conditions": "Nominal DC, 25 C; 12 V input, 5 V buck, 3.3 V LDO; USB-C 5 V is an alternative source. 供电模式按交付版说明声明：nominal-12V 由 12 V 经降压得到 P5V_BUCK（再经 D3 到 P5V_SYS），usb-backup 只有 USB 5 V 经 D4 到 P5V_SYS；两种模式下 P3V3 都由 P5V_SYS 经 LDO 得到。 12 V 输入路径上的 P12V_IN / VIN12 / VIN12_F / VIN12_P 是同一条 12 V 在保险丝与反向保护前后的分段，只在 nominal-12V 模式下声明为有源。",
   "rules": [
     "PULLUP_OVERVOLTAGE",
     "ENABLE_FLOATING",
@@ -28,7 +28,10 @@
   "powerModes": {
     "nominal-12V": {
       "activeRails": [
+        "P12V_IN",
         "VIN12",
+        "VIN12_F",
+        "VIN12_P",
         "P5V_BUCK",
         "P5V_SYS",
         "P3V3"

@@ -383,14 +383,20 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   }
 
   let checkedGatePins = 0;
+  let checkedPmosGates = 0;
   if (enabled.has('GATE_DEFAULT_ON')) {
     for (const component of reviewed) {
       const profile = profileFor(component);
       if (profile?.kind !== 'mosfet' || !Number.isFinite(profile.gateThresholdMax)) continue;
-      const gate = component.pins.find(candidate => candidate.number === profile.gatePin);
+      // 两个约定：P 沟道开关的默认导通条件与 N 沟道相反（栅极被拉到 0 V、源极在正轨上）；
+      // 另外部分供应商手册只印 G/S/D 而不印引脚编号，这类 profile 按名称定位引脚。
+      const channel = profile.channel === 'p' ? 'p' : 'n';
+      const gatePinNumber = profile.gatePin
+        ?? component.pins.find(candidate => candidate.name === profile.gatePinName)?.number;
+      const gate = component.pins.find(candidate => candidate.number === gatePinNumber);
       if (!gate || gate.name !== profile.gatePinName) {
-        unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: profile.gatePin,
-          message: `Profile expects pin ${profile.gatePin} to be ${profile.gatePinName}.` });
+        unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: gatePinNumber,
+          message: `Profile expects pin ${gatePinNumber} to be ${profile.gatePinName}.` });
         continue;
       }
       if (!gate.net) continue;
@@ -416,6 +422,39 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         }
         if (profileFor(peer.component)?.outputPins?.[peer.pin.number]) continue;
         if (family === 'ic' || family === 'transistor') unknown = true;
+      }
+      if (channel === 'p') {
+        // P 沟道：栅极被钉在 0 V（或经电阻下拉）且没有上拉、也没有未建模对端时，
+        // Vgs = -Vsupply，超过 |VGS(th)| 即导通；控制网络浮空也关不掉它。
+        const gateHeldLow = rails[gate.net] === 0 || pullLow;
+        if (gateHeldLow && !pullHigh && !unknown) {
+          const sourcePinNumber = profile.sourcePin
+            ?? component.pins.find(candidate => candidate.name === profile.sourcePinName)?.number;
+          const sourcePin = component.pins.find(candidate => candidate.number === sourcePinNumber);
+          const sourceVoltage = sourcePin && rails[sourcePin.net];
+          // 栅-源之间有齐纳/二极管钳位是反向保护这类「故意常通」的典型接法（靠输入反接时
+          // 把 Vgs 拉回 0 来关断），不作为缺陷；只有光秃秃被拉到 0 V 的栅极才判默认导通。
+          const gateSourceClamp = peers.some(peer => {
+            const family = classifyComponent(peer.component).family;
+            if (!['diode', 'led', 'transistor'].includes(family)) return false;
+            const other = peer.component.pins.find(candidate => candidate.number !== peer.pin.number);
+            return Boolean(other?.net) && other.net === sourcePin?.net;
+          });
+          if (gateSourceClamp) continue;
+          if (Number.isFinite(sourceVoltage) && sourceVoltage > profile.gateThresholdMax) {
+            checkedPmosGates++;
+            findings.push({
+              rule: 'GATE_DEFAULT_ON', severity: 'error', method: 'pmos-gate-tied-low',
+              component: component.designator, pin: gate.number, pinName: profile.gatePinName, net: gate.net,
+              sourcePin: profile.sourcePinName, sourceNet: sourcePin.net, sourceVoltage,
+              threshold: profile.gateThresholdMax,
+              message: `${component.designator}.${profile.gatePinName} is held at 0 V with no pull-up; the P-channel MOSFET sees Vgs = -${sourceVoltage} V against ${sourcePin.net} and conducts whenever the board is powered.`,
+              qualification: 'Judges only the exported gate bias network of a P-channel switch. A deliberate always-on path (for example reverse-polarity protection whose gate resistor lands on a different net) is not reported; switching behaviour and gate charge are not simulated.',
+              evidence: profile.evidence,
+            });
+          }
+        }
+        continue;
       }
       if (pullHigh && !pullLow && !unknown && pullHigh.voltage > profile.gateThresholdMax) {
         findings.push({
@@ -447,6 +486,15 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       unverified.push({ code: 'NO_POWER_MODES',
         message: 'config.powerModes is not declared; supply reachability cannot be judged, so no rail is called unpowered.' });
     } else {
+      const declaredModes = [];
+      for (const [modeName, mode] of Object.entries(modes)) {
+        if (!object(mode) || !Array.isArray(mode.activeRails)) {
+          unverified.push({ code: 'POWER_MODE_UNDECLARED', mode: modeName,
+            message: `Power mode ${modeName} has no activeRails list; it is not used to judge supply reachability.` });
+          continue;
+        }
+        declaredModes.push([modeName, mode]);
+      }
       for (const component of reviewed) {
         const profile = profileFor(component);
         if (!profile?.supplyPins) continue;
@@ -463,13 +511,27 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
             continue;
           }
           checkedSupplyPins++;
-          for (const [modeName, mode] of Object.entries(modes)) {
-            if (!object(mode) || !Array.isArray(mode.activeRails)) {
-              unverified.push({ code: 'POWER_MODE_UNDECLARED', mode: modeName,
-                message: `Power mode ${modeName} has no activeRails list; it is not used to judge supply reachability.` });
-              continue;
-            }
-            if (mode.activeRails.includes(pin.net)) continue;
+          // 电源/稳压器是轨的来源，按设计只在对应模式下工作（例如 12 V 降压在 USB 备用模式下本就不该有电）。
+          // profile 用 modeScopedSupply 声明这类器件；只有“所有声明模式都不给它供电”才算缺陷。
+          // 其余器件（电平转换器、传感器、MCU）默认必须在每个声明模式下都有电，缺一个模式就报。
+          const modeScoped = spec.modeScoped === true || profile.modeScopedSupply === true;
+          const poweredModes = declaredModes
+            .filter(([, mode]) => mode.activeRails.includes(pin.net))
+            .map(([modeName]) => modeName);
+          if (modeScoped) {
+            if (poweredModes.length) continue;
+            findings.push({
+              rule: 'POWER_RAIL_UNREACHABLE', severity: 'error', modeScoped: true,
+              component: component.designator, pin: number, pinName: spec.name, net: pin.net, mode: null,
+              modes: declaredModes.map(([modeName]) => modeName),
+              message: `${component.designator}.${spec.name} is supplied from ${pin.net}, which no declared power mode powers; this side is dead in every declared mode.`,
+              qualification: 'Judges only the declared power modes. A mode-scoped part is reported only when every declared mode leaves its rail unpowered; converter dropout, sequencing and back-feed through I/O are not modeled.',
+              evidence: spec.evidence || profile.supplyEvidence || profile.evidence,
+            });
+            continue;
+          }
+          for (const [modeName] of declaredModes) {
+            if (poweredModes.includes(modeName)) continue;
             findings.push({
               rule: 'POWER_RAIL_UNREACHABLE', severity: 'error',
               component: component.designator, pin: number, pinName: spec.name, net: pin.net, mode: modeName,
@@ -793,6 +855,53 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       unverified.push({ code: 'NO_SUPPORTED_INTERFACES',
         message: 'No modelled interface input pin with an absolute-maximum limit was evaluated; this is not a passing review.' });
     }
+    if (checkAbsMax) {
+      // 另一类输入的绝对上限与供电无关：手册直接把引脚电压限在 ±X V（例如音频功放输入 ±0.4 V）。
+      // 这类引脚上没有“VCC+N”可算，只按已声明轨或已建模驱动器给出的电平判。
+      for (const module of reviewed) {
+        const profile = profileFor(module);
+        if (!profile?.inputPins || !Number.isFinite(profile.inputAbsMaxVolts)) continue;
+        const limit = profile.inputAbsMaxVolts;
+        for (const [number, name] of Object.entries(profile.inputPins)) {
+          const pin = module.pins.find(candidate => candidate.number === number);
+          if (!pin || pin.name !== name) {
+            unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: module.designator, pin: number,
+              message: `Profile expects pin ${number} to be ${name}.` });
+            continue;
+          }
+          if (!pin.net) continue;
+          checkedInterfacePins++;
+          const declared = rails[pin.net];
+          const direct = Number.isFinite(declared) ? null : driverOnNet(pin.net, { component: module, pin });
+          const record = { component: module.designator, pin: number, pinName: name, net: pin.net, limit,
+            method: Number.isFinite(declared) ? 'declared-rail' : direct ? 'direct' : 'not-evaluated' };
+          const voltage = Number.isFinite(declared) ? declared : direct ? direct.voltage : null;
+          if (!Number.isFinite(voltage)) {
+            unverified.push({ code: 'UNVERIFIED_INPUT_VOLTAGE', component: module.designator, pin: number, net: pin.net,
+              message: 'The absolute input limit is known, but this net has neither a declared rail nor a modelled driver.' });
+            interfaceChecks.push(record);
+            continue;
+          }
+          record.voltage = voltage;
+          record.margin = Number((voltage - limit).toFixed(9));
+          if (direct) record.driver = { component: direct.component.designator, pin: direct.pin.number, rail: direct.rail };
+          if (voltage > limit) {
+            record.verdict = 'EXCEEDS';
+            findings.push({
+              rule: 'DRIVER_ABS_MAX', severity: 'error', method: record.method,
+              component: module.designator, pin: number, pinName: name, net: pin.net,
+              voltage, limit, margin: record.margin, driver: record.driver,
+              message: `${pin.net} sits at ${voltage} V on ${module.designator}.${name}; ${profile.manufacturerPart || profile.deviceName} allows at most ${limit} V of input voltage in absolute terms.`,
+              qualification: 'Absolute input limits are judged only against declared rails and modelled driver rails on the exported netlist; AC coupling, bias networks and the internal input structure are not simulated.',
+              evidence: profile.evidence,
+            });
+          } else {
+            record.verdict = 'WITHIN';
+          }
+          interfaceChecks.push(record);
+        }
+      }
+    }
     if (checkVihMin && !checkedInputHighPins) {
       unverified.push({ code: 'NO_SUPPORTED_INPUT_HIGH',
         message: 'No modelled interface input pin with a minimum high level was evaluated; this is not a passing review.' });
@@ -867,7 +976,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       families: summarizeFamilies(reviewed),
       familyOnlyComponents: familyOnly,
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
-      checkedPullups, checkedEnablePins, checkedEnableStraps, checkedGatePins,
+      checkedPullups, checkedEnablePins, checkedEnableStraps, checkedGatePins, checkedPmosGates,
       checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins, checkedDirectionStraps,
       checkedDelayCaps, checkedSupplyPins,
       interfaceChecks,

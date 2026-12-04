@@ -1,5 +1,5 @@
 {
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-04",
   "parts": [
     {
       "manufacturerPart": "ESP32-C3-MINI-1",
@@ -11,24 +11,52 @@
       "inputHighMaxAboveSupply": 0.3,
       "inputHighMinSupplyRatio": 0.75,
       "inputPins": {
-        "5": "IO2", "6": "IO3", "12": "IO0", "13": "IO1",
-        "16": "IO10", "18": "IO4", "19": "IO5", "20": "IO6",
-        "21": "IO7", "22": "IO8", "23": "IO9", "26": "IO18",
-        "27": "IO19", "30": "RXD0", "31": "TXD0"
+        "5": "IO2",
+        "6": "IO3",
+        "12": "IO0",
+        "13": "IO1",
+        "16": "IO10",
+        "18": "IO4",
+        "19": "IO5",
+        "20": "IO6",
+        "21": "IO7",
+        "22": "IO8",
+        "23": "IO9",
+        "26": "IO18",
+        "27": "IO19",
+        "30": "RXD0",
+        "31": "TXD0"
       },
       "outputPins": {
-        "5": "IO2", "6": "IO3", "12": "IO0", "13": "IO1",
-        "16": "IO10", "18": "IO4", "19": "IO5", "20": "IO6",
-        "21": "IO7", "22": "IO8", "23": "IO9", "26": "IO18",
-        "27": "IO19", "30": "TXD0", "31": "RXD0"
+        "5": "IO2",
+        "6": "IO3",
+        "12": "IO0",
+        "13": "IO1",
+        "16": "IO10",
+        "18": "IO4",
+        "19": "IO5",
+        "20": "IO6",
+        "21": "IO7",
+        "22": "IO8",
+        "23": "IO9",
+        "26": "IO18",
+        "27": "IO19",
+        "30": "TXD0",
+        "31": "RXD0"
       },
-      "notFloatingPins": { "8": "EN" },
+      "notFloatingPins": {
+        "8": "EN"
+      },
       "enableEvidence": {
         "publisher": "Espressif Systems",
         "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
         "version": "2.2",
         "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
-        "pinTable": { "page": 11, "table": "3-1", "row": "EN" },
+        "pinTable": {
+          "page": 11,
+          "table": "3-1",
+          "row": "EN"
+        },
         "quote": "High: on, enables the chip. Low: off, the chip powers off. Note: Do not leave the EN pin floating.",
         "interpretation": "The datasheet explicitly forbids leaving EN floating. This rule flags only an empty net on the named pin; it does not claim a specific pull-up or driver is missing when a net exists.",
         "extraction": "Manually verified against the manufacturer PDF (page 11, Table 3 Pin Definitions); automatic PDF extraction is not implemented."
@@ -39,8 +67,16 @@
         "version": "2.2",
         "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
         "pdfSha256": "b53790a43866afb431ecc121d1b73d514aea1bf4934906f2eab630310528b1e0",
-        "pinTable": { "page": 11, "table": "3-1" },
-        "voltageTable": { "page": 21, "table": "6-3", "row": "VIH", "conditions": "3.3 V, 25 C" },
+        "pinTable": {
+          "page": 11,
+          "table": "3-1"
+        },
+        "voltageTable": {
+          "page": 21,
+          "table": "6-3",
+          "row": "VIH",
+          "conditions": "3.3 V, 25 C"
+        },
         "interpretation": "High-level input range, not a prediction of actual pin voltage or a GPIO absolute-maximum rating.",
         "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
       }
@@ -57,7 +93,9 @@
     },
     {
       "manufacturerPart": "TMP102",
-      "manufacturerPartAliases": ["TMP102AIDRLR"],
+      "manufacturerPartAliases": [
+        "TMP102AIDRLR"
+      ],
       "kind": "i2c-target",
       "supplyPin": "5",
       "supplyPinName": "V+",
@@ -69,7 +107,12 @@
       "sclPinName": "SCL",
       "addressPin": "4",
       "addressPinName": "ADD0",
-      "addressOptions": { "gnd": "0x48", "vplus": "0x49", "sda": "0x4A", "scl": "0x4B" },
+      "addressOptions": {
+        "gnd": "0x48",
+        "vplus": "0x49",
+        "sda": "0x4A",
+        "scl": "0x4B"
+      },
       "pullupEvidence": {
         "publisher": "Texas Instruments",
         "document": "TMP102 Low-Power Digital Temperature Sensor With SMBus and Two-Wire Serial Interface in SOT563",
@@ -89,9 +132,19 @@
         "revision": "SBOS397I",
         "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf",
         "pdfSha256": "c9da6620ef95f75ce94372f670a84d168e05922dd32cebfaa6517083f15ebfaf",
-        "pinTable": { "page": 3, "table": "4-1" },
-        "addressTable": { "page": 11, "table": "6-4" },
-        "supplyRange": { "min": 1.4, "max": 3.6, "source": "Section 3 and Table 4-1, V+ pin" },
+        "pinTable": {
+          "page": 3,
+          "table": "4-1"
+        },
+        "addressTable": {
+          "page": 11,
+          "table": "6-4"
+        },
+        "supplyRange": {
+          "min": 1.4,
+          "max": 3.6,
+          "source": "Section 3 and Table 4-1, V+ pin"
+        },
         "quote": "Table 6-4: 1001000 = Ground, 1001001 = V+, 1001010 = SDA, 1001011 = SCL.",
         "interpretation": "ADD0 is an address-select input. The address is resolved only when its net is a declared 0 V rail, the declared supply net, or the device's own SDA/SCL net.",
         "extraction": "Manually verified against the manufacturer PDF; automatic PDF extraction is not implemented."
@@ -105,7 +158,11 @@
       "supplyMin": 4.5,
       "supplyMax": 5.5,
       "outputPins": {
-        "5": "D2/PTT", "6": "D3/TX_CTL", "7": "D4/MUTE", "8": "D5/PD_CTL", "14": "D11/TX"
+        "5": "D2/PTT",
+        "6": "D3/TX_CTL",
+        "7": "D4/MUTE",
+        "8": "D5/PD_CTL",
+        "14": "D11/TX"
       },
       "evidence": {
         "publisher": "Arduino",
@@ -123,41 +180,71 @@
       "supplyMax": 4.5,
       "inputAbsMaxAboveSupply": 0.3,
       "inputPins": {
-        "3": "PTT (5)", "4": "PD (6)", "5": "H/L (7)", "6": "RXD (16)"
+        "3": "PTT (5)",
+        "4": "PD (6)",
+        "5": "H/L (7)",
+        "6": "RXD (16)"
       },
       "outputPins": {
-        "7": "TXD (17)", "8": "SQ (1)"
+        "7": "TXD (17)",
+        "8": "SQ (1)"
       },
       "evidence": {
         "publisher": "DORJI Applied Technologies",
         "document": "DRA818U UHF Band Voice Transceiver Module",
         "version": "V1.14 (Revision 1.13, May 2017)",
         "pdfSha256": "e946cdbc21a7d87c672aeac58c1107a7e6f8204dfb13e5ceb0d904c632068db0",
-        "pinTable": { "page": 2, "table": "1" },
-        "supplyTable": { "page": 2, "table": "2", "row": "VCC", "conditions": "Min 3.3 V, Typ 4.0 V, Max 4.5 V" },
-        "absMaxTable": { "page": 4, "table": "4", "row": "Vin", "quote": "Input voltage -0.3 to VCC+0.3 V" },
+        "pinTable": {
+          "page": 2,
+          "table": "1"
+        },
+        "supplyTable": {
+          "page": 2,
+          "table": "2",
+          "row": "VCC",
+          "conditions": "Min 3.3 V, Typ 4.0 V, Max 4.5 V"
+        },
+        "absMaxTable": {
+          "page": 4,
+          "table": "4",
+          "row": "Vin",
+          "quote": "Input voltage -0.3 to VCC+0.3 V"
+        },
         "interpretation": "Every logic input (PTT, PD, H/L, RXD) shares the same absolute-maximum input voltage, VCC+0.3 V. The rule computes the node high level and compares it with that limit at the declared module supply.",
         "extraction": "Manually verified against the manufacturer PDF pages 2 and 4; automatic PDF extraction is not implemented."
       }
     },
     {
       "manufacturerPart": "SP3485EN-L/TR",
-      "manufacturerPartAliases": ["SP3485EN", "SP3485"],
+      "manufacturerPartAliases": [
+        "SP3485EN",
+        "SP3485"
+      ],
       "kind": "module-interface",
       "supplyPin": "8",
       "supplyPinName": "VCC",
       "supplyMin": 3.135,
       "supplyMax": 3.465,
-      "inputHighMin": 2.0,
+      "inputHighMin": 2,
       "inputPins": {
-        "2": "RE#", "3": "DE", "4": "DI"
+        "2": "RE#",
+        "3": "DE",
+        "4": "DI"
       },
       "outputPins": {
         "1": "RO"
       },
       "enablePins": {
-        "2": { "name": "RE#", "activeLevel": "low", "inactiveEffect": "receiver stays disabled and the bus cannot be read" },
-        "3": { "name": "DE", "activeLevel": "high", "inactiveEffect": "driver stays disabled and the bus cannot be driven" }
+        "2": {
+          "name": "RE#",
+          "activeLevel": "low",
+          "inactiveEffect": "receiver stays disabled and the bus cannot be read"
+        },
+        "3": {
+          "name": "DE",
+          "activeLevel": "high",
+          "inactiveEffect": "driver stays disabled and the bus cannot be driven"
+        }
       },
       "evidence": {
         "publisher": "MaxLinear",
@@ -166,15 +253,25 @@
         "url": "https://www.maxlinear.com/ds/SP3485.pdf",
         "localCopy": "docs/datasheets/SP3485.pdf",
         "pdfSha256": "e3f71227b89ae4ba0a925dec9138f2ea2746c5651ec593b52bce275cb67dbc70",
-        "pinTable": { "page": 4, "table": "Pin Functions" },
-        "voltageTable": { "page": 2, "row": "Input high voltage", "min": "2.0 V", "conditions": "VCC = 3.3 V +/-5%, applies to DE, DI, RE" },
+        "pinTable": {
+          "page": 4,
+          "table": "Pin Functions"
+        },
+        "voltageTable": {
+          "page": 2,
+          "row": "Input high voltage",
+          "min": "2.0 V",
+          "conditions": "VCC = 3.3 V +/-5%, applies to DE, DI, RE"
+        },
         "interpretation": "A logic high on DE, DI or RE needs at least 2.0 V. The rule compares a computed node high level with that minimum; output loading and receiver thresholds are not simulated.",
         "extraction": "Manually verified against the manufacturer PDF page 2; automatic PDF extraction is not implemented."
       }
     },
     {
       "deviceName": "SN74LVC1T45DBVR",
-      "manufacturerPartAliases": ["SN74LVC1T45"],
+      "manufacturerPartAliases": [
+        "SN74LVC1T45"
+      ],
       "kind": "digital-module",
       "supplyPin": "1",
       "supplyPinName": "VCCA",
@@ -238,15 +335,27 @@
         "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf",
         "localCopy": "docs/datasheets/SN74LVC1T45.pdf",
         "pdfSha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
-        "voltageTable": { "page": 4, "table": "5.3", "row": "VIH, VCCI 3 to 3.6 V", "min": "2 V" },
-        "outputTable": { "page": 6, "table": "5.5", "row": "VOH, VCCB 4.5 to 5.5 V, IOH -24 mA", "min": "4.4 V" },
+        "voltageTable": {
+          "page": 4,
+          "table": "5.3",
+          "row": "VIH, VCCI 3 to 3.6 V",
+          "min": "2 V"
+        },
+        "outputTable": {
+          "page": 6,
+          "table": "5.5",
+          "row": "VOH, VCCB 4.5 to 5.5 V, IOH -24 mA",
+          "min": "4.4 V"
+        },
         "interpretation": "The A port is powered by VCCA and the B port by VCCB. The rule uses VCCB as the output high rail when this part drives a net, and VCCA + 2.0 V as the minimum input high level.",
         "extraction": "Manually verified against the manufacturer PDF pages 4 and 6; automatic PDF extraction is not implemented."
       }
     },
     {
       "manufacturerPart": "WS2812B-2020",
-      "manufacturerPartAliases": ["WS2812B"],
+      "manufacturerPartAliases": [
+        "WS2812B"
+      ],
       "kind": "digital-input",
       "supplyPin": "4",
       "supplyPinName": "VDD",
@@ -266,8 +375,16 @@
         "url": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
         "localCopy": "docs/datasheets/WS2812B.pdf",
         "pdfSha256": "670517e400d01f76e91187e173c9bb105e5470741604f81243364c5f13d37448",
-        "voltageTable": { "page": 3, "row": "VIH / VIL", "quote": "VIH min 0.7 VDD; VIL max 0.3 VDD" },
-        "absMaxTable": { "page": 2, "row": "Input voltage", "quote": "-0.5 to VDD+0.5 V" },
+        "voltageTable": {
+          "page": 3,
+          "row": "VIH / VIL",
+          "quote": "VIH min 0.7 VDD; VIL max 0.3 VDD"
+        },
+        "absMaxTable": {
+          "page": 2,
+          "row": "Input voltage",
+          "quote": "-0.5 to VDD+0.5 V"
+        },
         "pinoutNote": "The 2020 package pinout (1 DO, 2 GND, 3 DI, 4 VDD) comes from the JLCEDA system-library symbol used by the project; this PDF documents the 5050 package pinout, so only its electrical limits are applied.",
         "interpretation": "A 5 V WS2812B data input needs at least 3.5 V for a valid high. Driving it directly from a 3.3 V GPIO is below the minimum, which is why a level translator is required.",
         "extraction": "Manually verified against the manufacturer PDF pages 2 and 3; automatic PDF extraction is not implemented."
@@ -290,9 +407,204 @@
         "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
         "localCopy": "docs/datasheets/AO3400A.pdf",
         "pdfSha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
-        "voltageTable": { "page": 2, "row": "VGS(th) Gate Threshold Voltage", "min": "0.65 V", "max": "1.45 V", "conditions": "VDS = VGS, ID = 250 uA" },
+        "voltageTable": {
+          "page": 2,
+          "row": "VGS(th) Gate Threshold Voltage",
+          "min": "0.65 V",
+          "max": "1.45 V",
+          "conditions": "VDS = VGS, ID = 250 uA"
+        },
         "interpretation": "A gate bias above 1.45 V can turn the MOSFET on. A pull-up on the gate with no pull-down therefore makes the load default-on whenever the control net is undriven.",
         "extraction": "Manually verified against the manufacturer PDF page 2; automatic PDF extraction is not implemented."
+      }
+    },
+    {
+      "manufacturerPart": "AP63200",
+      "manufacturerPartAliases": [
+        "AP63201",
+        "AP63203",
+        "AP63205",
+        "AP63205WU-7"
+      ],
+      "kind": "power-converter",
+      "modeScopedSupply": true,
+      "supplyPins": {
+        "3": {
+          "name": "VIN"
+        }
+      },
+      "supplyMin": 3.8,
+      "supplyMax": 32,
+      "inputPins": {
+        "2": "EN"
+      },
+      "inputAbsMaxVolts": 35,
+      "evidence": {
+        "publisher": "Diodes Incorporated",
+        "document": "AP63200/AP63201/AP63203/AP63205 3.8V TO 32V INPUT, 2A LOW IQ SYNCHRONOUS BUCK WITH ENHANCED EMI REDUCTION",
+        "revision": "Document number DS41326 Rev. 2 - 2, January 2019",
+        "localCopy": "docs/datasheets/AP63200.pdf",
+        "pdfSha256": "3f606ef76fcdea9c2ae1400bfa50567c8dabfc0d83b7ba2f6545d820adfdef1e",
+        "pinTable": {
+          "page": 2,
+          "section": "Pin Descriptions",
+          "rows": [
+            "1 FB: Feedback sensing terminal for the output voltage.",
+            "2 EN: Enable Input. EN is a digital input that turns the regulator on or off. Drive EN high to turn on the regulator and low to turn it off. Attach to VIN or leave open for automatic startup.",
+            "3 VIN: Power Input. VIN supplies the power to the IC, as well as the step-down converter switches. Drive VIN with a 3.8V to 32V power source.",
+            "4 GND: Power Ground.",
+            "5 SW: Power Switching Output."
+          ]
+        },
+        "voltageTable": {
+          "page": 4,
+          "section": "Absolute Maximum Ratings / Recommended Operating Conditions",
+          "rows": [
+            "VIN Supply Voltage -0.3 to +35.0 (DC) V",
+            "VEN Enable/UVLO Voltage -0.3V to +35.0 V",
+            "VIN Supply Voltage (recommended) 3.8 to 32 V"
+          ]
+        },
+        "interpretation": "VIN 是一颗降压变换器的输入脚，必须落在 3.8–32 V 的推荐范围内；EN 是数字输入，手册明说「接 VIN 或悬空」都会自动启动，所以 EN 悬空不算缺陷。降压是「某个供电模式的电源」，因此 profile 标记 modeScopedSupply：只有当所有声明的供电模式都不给它供电时才报缺陷，单纯某个模式不给它供电是设计意图。",
+        "extraction": "对照本机 PDF 第 2 页引脚表与第 4 页绝对最大值/推荐工作条件表人工核对；用 PyMuPDF 抽取文本并渲染第 4 页复核。"
+      }
+    },
+    {
+      "manufacturerPart": "AP2112",
+      "manufacturerPartAliases": [
+        "AP2112K-3.3TRG1",
+        "AP2112K-3.3",
+        "AP2112K-2.5",
+        "AP2112K-1.8",
+        "AP2112K-1.2"
+      ],
+      "kind": "ldo-regulator",
+      "modeScopedSupply": true,
+      "supplyPins": {
+        "1": {
+          "name": "VIN"
+        }
+      },
+      "supplyMin": 2.5,
+      "supplyMax": 6,
+      "evidence": {
+        "publisher": "Diodes Incorporated",
+        "document": "AP2112 600mA CMOS LDO REGULATOR WITH ENABLE",
+        "revision": "Document number DS39724 Rev. 2 - 2, June 2017",
+        "localCopy": "docs/datasheets/AP2112.pdf",
+        "pdfSha256": "ef8d376f2ec356e29172eb9e053819a0ebdcc576dba7fc9ab0505c568427920f",
+        "pinTable": {
+          "page": 2,
+          "section": "Pin Descriptions (SOT25 / SOT89-5 / SO-8)",
+          "rows": [
+            "SOT25 1 / SOT89-5 4 / SO-8 8 VIN: Input Voltage",
+            "SOT25 2 / SOT89-5 2 / SO-8 6,7 GND",
+            "SOT25 3 / SOT89-5 3 / SO-8 5 EN: Chip Enable, H – normal work, L – shutdown output",
+            "SOT25 4 / SOT89-5 1 (R5) / SOT89-5 1 (R5A) NC",
+            "SOT25 5 / SOT89-5 5 / SO-8 1 VOUT: Output Voltage"
+          ]
+        },
+        "voltageTable": {
+          "page": 3,
+          "section": "Absolute Maximum Ratings / Recommended Operating Conditions",
+          "rows": [
+            "VCC Power Supply Voltage 6.5 V (absolute maximum)",
+            "VIN Supply Voltage 2.5 to 6.0 V (recommended)",
+            "TA Ambient Operation Temperature Range -40 to +85 °C"
+          ]
+        },
+        "interpretation": "VIN 是 LDO 输入，推荐 2.5–6.0 V、绝对最大 6.5 V；EN 高电平正常输出、低电平关断，手册没有要求 EN 必须外部上拉，故不建模 notFloatingPins。与降压一样，LDO 是某个供电模式的电源，标记 modeScopedSupply。",
+        "extraction": "对照本机 PDF 第 2 页引脚表、第 3 页绝对最大值与推荐工作条件人工核对。"
+      }
+    },
+    {
+      "manufacturerPart": "AO3401A",
+      "manufacturerPartAliases": [
+        "AO3401A_C306862"
+      ],
+      "kind": "mosfet",
+      "channel": "p",
+      "pinNumbering": "SOT-23 封装图只标 G/S/D，未印引脚编号；本 profile 按引脚名匹配，不硬编码编号。",
+      "gatePinName": "G",
+      "sourcePinName": "S",
+      "drainPinName": "D",
+      "gateThresholdMax": 2,
+      "evidence": {
+        "publisher": "BORN (博恩)",
+        "document": "AO3401A P-Channel Enhancement-Mode MOSFET, SOT-23",
+        "revision": "Rev 8: Nov 2014",
+        "localCopy": "docs/datasheets/AO3401A.pdf",
+        "pdfSha256": "73ad0a84af65761786ad5a16451ef1e42996257aac7ba3b7d7ba0a7194dd3112",
+        "voltageTable": {
+          "page": 1,
+          "section": "Maximum Rantings / Electrical Characteristics",
+          "rows": [
+            "BVDSS Drain-Source Voltage -30 V",
+            "VGS Gate-Source Voltage ±12 V",
+            "ID Drain Current (continuous) -4.2 A",
+            "VGS(th) Gate Threshold Voltage -0.6 (min) / -2 (max) V, condition ID = -250 uA, VGS = VDS"
+          ]
+        },
+        "pinTable": {
+          "page": 1,
+          "section": "SOT-23 package and symbol drawing",
+          "rows": [
+            "Pin labels D (drain, top), G (gate), S (source) in the SOT-23 drawing; numeric pin numbers are not printed in this datasheet."
+          ]
+        },
+        "interpretation": "P 沟道 MOSFET：|VGS(th)| 最大 2 V，栅极被钉在 0 V 而源极在正轨上时 VGS = -Vsupply，只要源极电压超过 2 V 器件就导通，控制网络浮空也关不掉。GATE_DEFAULT_ON 的 P 沟道分支按「栅极被拉到 0 V 或经电阻下拉、且没有上拉/未建模对端」判定；反向保护这类故意常通的接法，栅极经电阻落在另一个网络，不会被这条判定命中。",
+        "extraction": "渲染 PDF 第 1 页核对封装/符号图上的 G/S/D 标注；阈值与绝对最大值取自同页表格。引脚编号不在手册中，故 profile 不声明编号。"
+      }
+    },
+    {
+      "manufacturerPart": "LM386",
+      "manufacturerPartAliases": [
+        "LM386N-1",
+        "LM386N-3",
+        "LM386M-1"
+      ],
+      "kind": "audio-amplifier",
+      "supplyPin": "6",
+      "supplyPinName": "VS",
+      "supplyMin": 4,
+      "supplyMax": 12,
+      "inputPins": {
+        "2": "-INPUT",
+        "3": "+INPUT"
+      },
+      "inputAbsMaxVolts": 0.4,
+      "evidence": {
+        "publisher": "Texas Instruments",
+        "document": "LM386 Low Voltage Audio Power Amplifier",
+        "revision": "SNAS545C – MAY 2004 – REVISED MAY 2017",
+        "localCopy": "docs/datasheets/LM386.pdf",
+        "pdfSha256": "d1d8a33f6f4fcab7575ed8b125e2350442965aedcccae6eef4c6703f2890ead8",
+        "pinTable": {
+          "page": 3,
+          "section": "5 Pin Configuration and Functions (D Package, 8-Pin MSOP)",
+          "rows": [
+            "1 GAIN – Gain setting pin",
+            "2 –INPUT I Inverting input",
+            "3 +INPUT I Noninverting input",
+            "4 GND P Ground reference",
+            "5 VOUT O Output",
+            "6 VS P Power supply voltage",
+            "7 BYPASS O Bypass decoupling path",
+            "8 GAIN – Gain setting pin"
+          ]
+        },
+        "voltageTable": {
+          "page": 3,
+          "section": "6.1 Absolute Maximum Ratings",
+          "rows": [
+            "Supply Voltage, VCC: LM386N-1/-3, LM386M-1 15 V; LM386N-4 22 V",
+            "Input Voltage, VI –0.4 to 0.4 V",
+            "Package Dissipation LM386N 1.25 W / LM386M 0.73 W"
+          ]
+        },
+        "worthNoting": "第 1 页 Features 写 Wide Supply Voltage Range: 4 V–12 V or 5 V–18 V；本 profile 取 LM386N-1/-3/M-1 的 4–12 V。",
+        "interpretation": "音频功放输入的绝对最大值是 ±0.4 V（不是相对 VCC 的偏移）。一旦某个输入脚被声明轨或已建模驱动器直接顶到 3.3 V / 5 V，就超出绝对最大值，属于必烧的接法；这类引脚在网表里若只是信号网（经耦合电容），本规则给待确认而不是发现。",
+        "extraction": "对照本机 PDF 第 3 页引脚功能表与第 3 页 6.1 绝对最大值表人工核对。"
       }
     }
   ]
