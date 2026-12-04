@@ -44,18 +44,27 @@ step '4/4 真实板审查（对讲机完整工程 + configs/intercom.config.json
 [ -f "$PROJECT" ] || fail 3 "找不到工程：$PROJECT"
 [ -f "$CONFIG" ] || fail 3 "找不到配置：$CONFIG"
 mkdir -p "$OUT_DIR"
+# 被中断或超时的 invoke 会把 EDA 的唯一渲染槽留在一个 alive 但没有工程的会话上，
+# 之后每次审查都会 300 s 超时。先自检一次，失败后再自检+重试一次。
+if [ -f scripts/eda-sessions.mjs ]; then node scripts/eda-sessions.mjs --clean || true; fi
 set +e
 node scripts/review-project.mjs "$PROJECT" "$CONFIG" "$OUT_DIR"
 REVIEW_EXIT=$?
+if [ "$REVIEW_EXIT" -eq 1 ] && [ -f scripts/eda-sessions.mjs ]; then
+  printf '   首次审查失败，清理可能的僵尸渲染槽后重试一次……\n'
+  node scripts/eda-sessions.mjs --clean || true
+  node scripts/review-project.mjs "$PROJECT" "$CONFIG" "$OUT_DIR"
+  REVIEW_EXIT=$?
+fi
 set -e
 case "$REVIEW_EXIT" in
   0|2|3) ;;
-  1) fail 3 '审查执行失败（工程打不开、导不出网表或配置不合法）。' ;;
+  1) fail 3 '审查执行失败（工程打不开、导不出网表或配置不合法）。可先运行 node scripts/eda-sessions.mjs --clean --json 看是否有僵尸渲染槽占住会话。' ;;
   *) fail 3 "审查以非预期退出码 $REVIEW_EXIT 结束。" ;;
 esac
 
 REPORT="$OUT_DIR/$(basename "$PROJECT" .eprj3).review.json"
 [ -f "$REPORT" ] || fail 3 "审查报告没有落盘：$REPORT"
-node -e "const r = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); const a = r.audit; console.log('   工程      : ' + r.project.name); console.log('   器件/网络 : ' + r.netlist.components + ' / ' + r.netlist.nets); console.log('   已建模    : ' + a.coverage.modelledComponents.length); console.log('   命中      : ' + a.findings.length + '    待确认: ' + a.unverified.length); console.log('   状态      : ' + r.status + '    PCB 网表一致性: ' + (r.pcb.diffs || []).map(d => d.status).join('/')); console.log('   报告      : ' + require('path').resolve(process.argv[1]));" "$REPORT"
+node scripts/quickstart-summary.mjs "$REPORT" || fail 3 '读取审查报告失败。'
 
 printf '\n[quickstart] 完成：测试通过，真实板审查已跑完。\n'

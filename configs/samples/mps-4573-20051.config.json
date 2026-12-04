@@ -5,8 +5,11 @@
     "VOUT": 5,
     "VOUT1": 3.3
   },
-  "conditions": "CAD 数据来自工程图纸（作者发布页 https://lceda.cn/mps-core-source-square/mp4573-mp20051，GPL-3.0，仅在本地审查）。电压依据：作者工程名为「【电赛模块3】50V转5V&3.3V MP4573MP20051」，据此声明输入 VIN 50 V；输出侧由接插件位号与连接关系确认——位号「5V」的 XH254 插座 1 脚接 VOUT，位号「3.3V」的插座 1 脚接 VOUT1，故 VOUT=5 V、VOUT1=3.3 V（VOUT 经 MPQ4576 降压，VOUT1 经 MP20051 LDO 从 VOUT 得到）。输入范围只有作者标题这一条依据，没有拿到手册；若实际输入低于 50 V，VIN 侧结论只会更宽松，不会因此漏报。",
+  "conditions": "CAD 数据来自工程图纸（作者发布页 https://lceda.cn/mps-core-source-square/mp4573-mp20051，GPL-3.0，仅在本地审查）。电压依据：作者工程名为「【电赛模块3】50V转5V&3.3V MP4573MP20051」，据此声明输入 VIN 50 V；输出侧由接插件位号与连接关系确认——位号「5V」的 XH254 插座 1 脚接 VOUT，位号「3.3V」的插座 1 脚接 VOUT1，故 VOUT=5 V、VOUT1=3.3 V（VOUT 经 MPQ4576 降压，VOUT1 经 MP20051 LDO 从 VOUT 得到）。输入范围只有作者标题这一条依据，没有拿到手册；若实际输入低于 50 V，VIN 侧结论只会更宽松，不会因此漏报。PCB 侧：U22 在 PCB 网表里出现 4 次，全部是 DeviceName=M3 的安装孔，每个只有 1 个引脚且 net 为空字符串——纯机械件、不参与电气连接；工程本身没给它们唯一位号，图纸侧也没有对应器件。本仓库不改第三方工程，只在这一份配置里显式声明 pcbDiff.mechanicalDuplicates，比对时跳过并把跳过项写进报告；任一安装孔一旦接上网络，diffNetlists 会直接报错而不是跳过（回归见 tests/pcb-diff.test.mjs）。",
   "scope": "只对已声明轨做确定性判定；VIN 以作者标题的 50 V 上限声明，未使用手册额定值。",
+  "pcbDiff": {
+    "mechanicalDuplicates": ["U22"]
+  },
   "rules": [
     "PULLUP_OVERVOLTAGE",
     "ENABLE_FLOATING",
@@ -25,5 +28,8 @@
     "single-50V-input": {
       "activeRails": ["VIN", "VOUT", "VOUT1"]
     }
+  },
+  "pcbDiff": {
+    "mechanicalDuplicates": ["U22"]
   }
 }

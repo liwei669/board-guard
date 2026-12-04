@@ -41,7 +41,26 @@ function normalizeReviewScope(input, components) {
   return declared;
 }
 
-export function normalizeNetlist(input) {
+function normalizeMechanicalDuplicates(input) {
+  if (input === undefined) return new Set();
+  if (!Array.isArray(input)) throw new Error('mechanicalDuplicates must be an array of designators.');
+  const declared = new Set();
+  for (const designator of input) {
+    if (typeof designator !== 'string' || !designator) {
+      throw new Error('mechanicalDuplicates must contain nonempty designator strings.');
+    }
+    if (declared.has(designator)) throw new Error(`Duplicate designator in mechanicalDuplicates: ${designator}`);
+    declared.add(designator);
+  }
+  return declared;
+}
+
+// options.mechanicalDuplicates lets a caller declare designators that legitimately
+// repeat on the PCB because they are mechanical (mounting holes, fiducials): several
+// instances share one designator and none of them is connected to a net. Anything
+// else keeps the strict one-designator-per-component rule.
+export function normalizeNetlist(input, options = {}) {
+  const mechanical = normalizeMechanicalDuplicates(options.mechanicalDuplicates);
   const raw = typeof input === 'string' ? JSON.parse(input.replace(/^\uFEFF/, '')) : input;
   if (!object(raw) || raw.version !== '2.0.0' || !object(raw.components) || !Object.keys(raw.components).length) {
     throw new Error('Expected a nonempty JLCEDA 2.0.0 netlist with a components object.');
@@ -52,7 +71,9 @@ export function normalizeNetlist(input) {
       throw new Error(`Missing component properties or pinInfoMap: ${id}`);
     }
     const designator = part.props.Designator;
-    if (typeof designator !== 'string' || !designator || designators.has(designator)) {
+    const mechanicalComponent = mechanical.has(designator);
+    if (typeof designator !== 'string' || !designator
+      || (designators.has(designator) && !mechanicalComponent)) {
       throw new Error(`Missing or duplicate designator: ${designator}`);
     }
     designators.add(designator);
@@ -63,8 +84,15 @@ export function normalizeNetlist(input) {
       }
       return { number, name: pin.name, net: pin.net };
     }).sort((a, b) => a.number.localeCompare(b.number, 'en', { numeric: true }));
+    if (mechanicalComponent) {
+      const wired = pins.find(pin => pin.net);
+      if (wired) {
+        throw new Error(`Declared mechanical duplicate ${designator} has a connected pin: ${designator}.${wired.number} -> ${wired.net}`);
+      }
+    }
     return { id, designator, manufacturerPart: part.props['Manufacturer Part'] || '',
-      supplierPart: part.props['Supplier Part'] || '', props: part.props, pins };
+      supplierPart: part.props['Supplier Part'] || '', props: part.props, pins,
+      ...(mechanicalComponent ? { mechanical: true } : {}) };
   }).sort((a, b) => a.id.localeCompare(b.id));
   return { projectId: raw.projectId, components };
 }

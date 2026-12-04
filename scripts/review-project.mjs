@@ -158,11 +158,37 @@ function callCli(args) {
   const line = stdout.split(/\r?\n/).map(item => item.trim()).filter(item => item.startsWith('{"ok"')).pop();
   if (!line) throw new Error(`CLI 未返回 JSON 信封：${stdout.slice(0, 400)}`);
   const envelope = JSON.parse(line);
-  if (!envelope.ok) throw new Error(`CLI 返回失败：${JSON.stringify(envelope.error)}`);
+  if (!envelope.ok) {
+    const error = envelope.error || {};
+    const hint = error.code === 'REQUEST_TIMEOUT'
+      ? '（渲染槽可能被僵尸会话占住：先运行 node scripts/eda-sessions.mjs --clean 再重试）'
+      : '';
+    throw new Error(`CLI 返回失败：${JSON.stringify(error)}${hint}`);
+  }
   return envelope.value;
 }
 
 const esc = value => String(value ?? '').replace(/\|/g, '\\|');
+
+// config.pcbDiff is opt-in: it can only declare mechanical repeats (mounting holes
+// that legitimately share one designator and have no net), never silence a wiring
+// difference. Unknown keys are rejected instead of being ignored.
+function normalizePcbDiffOptions(config) {
+  const section = config?.pcbDiff;
+  if (section === undefined || section === null) return {};
+  if (typeof section !== 'object' || Array.isArray(section)) {
+    throw new Error('config.pcbDiff must be an object when provided.');
+  }
+  const allowed = ['mechanicalDuplicates'];
+  for (const key of Object.keys(section)) {
+    if (!allowed.includes(key)) throw new Error(`Unsupported config.pcbDiff key: ${key}`);
+  }
+  if (section.mechanicalDuplicates === undefined) return {};
+  if (!Array.isArray(section.mechanicalDuplicates)) {
+    throw new Error('config.pcbDiff.mechanicalDuplicates must be an array of designators.');
+  }
+  return { mechanicalDuplicates: section.mechanicalDuplicates };
+}
 const table = (headers, rows) => [
   `| ${headers.join(' | ')} |`,
   `| ${headers.map(() => '---').join(' | ')} |`,
@@ -279,6 +305,7 @@ const outlet = others.filter(sheet => !sheet.error && sheet.components > 0);
 
 const netlistText = primary.text;
 const config = JSON.parse(readFileSync(resolve(configPath), 'utf8'));
+const pcbDiffOptions = normalizePcbDiffOptions(config);
 const audit = auditNetlist(netlistText, config);
 if (outlet.length) {
   const list = outlet.map(sheet => `${sheet.schematic}（${sheet.components} 个器件）`).join('、');
@@ -299,7 +326,7 @@ const pcbDiffs = pcbReports.map(pcb => {
     };
   }
   try {
-    const diff = diffNetlists(primary.text, text);
+    const diff = diffNetlists(primary.text, text, pcbDiffOptions);
     return { uuid: pcb.uuid, name: pcb.name, ...diff };
   } catch (error) {
     return { uuid: pcb.uuid, name: pcb.name, status: 'ERROR', error: String(error), findings: [], coverage: null };
@@ -401,6 +428,7 @@ const pcbDiffRows = pcbDiffs.map(diff => [
   diff.status,
   diff.coverage?.comparedPins ?? '-',
   diff.findings.length,
+  (diff.skippedMechanical || []).map(entry => `${entry.designator}×${entry.instances}`).join(', ') || '-',
   diff.error || '',
 ]);
 const pcbFindingRows = pcbFindings.map(finding => [
@@ -447,7 +475,7 @@ const lines = [
   `- 原理图 DRC：${drcViolations} 条违规 / ${drcItems} 个图元（同一工程级违规只计一次）`,
   `- PCB：${pcbReports.length} 块，PCB DRC ${pcbReports.reduce((n, pcb) => n + (pcb.drc?.totalCount || 0), 0)} 条${pcbReports.some(pcb => pcb.drc?.state === 'incomplete') ? '（结果不完整）' : ''}`,
   `- 审查用网表：${primary.name || '—'}，${primary.size} 字节，${primary.components} 个器件 / ${primary.nets} 个网络，SHA-256 \`${report.netlist.sha256}\``,
-  `- PCB 网表一致性：${pcbDiffs.map(diff => `${diff.name} ${diff.status}${diff.findings.length ? `（${diff.findings.length} 条差异）` : ''}`).join('；') || '无 PCB'}`,
+  `- PCB 网表一致性：${pcbDiffs.map(diff => `${diff.name} ${diff.status}${diff.findings.length ? `（${diff.findings.length} 条差异）` : ''}${(diff.skippedMechanical || []).length ? `（跳过机械重复位号 ${diff.skippedMechanical.map(entry => `${entry.designator}×${entry.instances}`).join(', ')}）` : ''}`).join('；') || '无 PCB'}`,
   `- 布局审查：${layoutReports.length ? layoutReports.map(item => `${item.file} ${item.components ?? 0} 器件 / 信号网络估算 ${item.totalSignalLength === undefined ? '-' : Math.round(item.totalSignalLength)} mil`).join('；') : '未找到 .epcb2'}`,
   `- 审查结论：**${overallStatus}**，发现 ${audit.findings.length} 条，待确认 ${audit.unverified.length} 条，PCB 差异 ${pcbFindings.length} 条`,
   '',
@@ -491,8 +519,12 @@ const lines = [
     ...(pcbDiffs.length ? [
       '### PCB 网表一致性',
       '',
-      table(['PCB', '结论', '比对引脚', '差异', '错误'], pcbDiffRows),
+      table(['PCB', '结论', '比对引脚', '差异', '跳过的机械重复位号', '错误'], pcbDiffRows),
       '',
+      ...(pcbDiffs.some(diff => (diff.skippedMechanical || []).length) ? [
+        '跳过的机械重复位号是 config 里显式声明的安装孔/基准点：多个实例共用一个位号、且全部引脚都没有网络。只要有任意一个引脚接了网络，比对会直接报错而不是跳过。',
+        '',
+      ] : []),
       ...(pcbFindingRows.length ? [
         table(['PCB', '规则', '引脚', '原理图网络', 'PCB 网络', '说明'], pcbFindingRows),
         '',

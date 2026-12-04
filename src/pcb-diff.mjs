@@ -32,9 +32,30 @@ function indexNetlist(netlist) {
   return { byNet, byEndpoint, signatures: signature(byNet) };
 }
 
-export function diffNetlists(schematicText, pcbText) {
-  const schematic = indexNetlist(normalizeNetlist(schematicText));
-  const pcb = indexNetlist(normalizeNetlist(pcbText));
+export function diffNetlists(schematicText, pcbText, options = {}) {
+  const mechanicalDuplicates = options.mechanicalDuplicates;
+  const schematicNetlist = normalizeNetlist(schematicText, { mechanicalDuplicates });
+  const pcbNetlist = normalizeNetlist(pcbText, { mechanicalDuplicates });
+  if (mechanicalDuplicates !== undefined) {
+    const present = new Set([...schematicNetlist.components, ...pcbNetlist.components]
+      .map(component => component.designator));
+    const missing = mechanicalDuplicates.filter(designator => !present.has(designator));
+    if (missing.length) {
+      throw new Error(`mechanicalDuplicates references designators not present in either netlist: ${missing.join(', ')}`);
+    }
+  }
+  const schematic = indexNetlist(schematicNetlist);
+  const pcb = indexNetlist(pcbNetlist);
+  const mechanical = new Map();
+  for (const component of [...schematicNetlist.components, ...pcbNetlist.components]) {
+    if (!component.mechanical) continue;
+    const entry = mechanical.get(component.designator)
+      || { designator: component.designator, instances: 0, pins: 0, connectedPins: 0 };
+    entry.instances += 1;
+    entry.pins += component.pins.length;
+    entry.connectedPins += component.pins.filter(pin => pin.net).length;
+    mechanical.set(component.designator, entry);
+  }
   const findings = [];
   const allEndpoints = new Set([...schematic.byEndpoint.keys(), ...pcb.byEndpoint.keys()]);
 
@@ -101,12 +122,14 @@ export function diffNetlists(schematicText, pcbText) {
   return {
     status: findings.length ? 'ISSUES_FOUND' : 'PASSED',
     findings,
+    skippedMechanical: [...mechanical.values()].sort((a, b) => a.designator.localeCompare(b.designator, 'en')),
     coverage: {
       schematicComponents: schematicDesignators.size,
       pcbComponents: pcbDesignators.size,
       schematicNets: schematic.byNet.size,
       pcbNets: pcb.byNet.size,
       comparedPins: allEndpoints.size,
+      mechanicalInstances: [...mechanical.values()].reduce((n, entry) => n + entry.instances, 0),
     },
   };
 }

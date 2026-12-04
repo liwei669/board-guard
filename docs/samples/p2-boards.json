@@ -1,0 +1,60 @@
+{
+  "note": "P2 正常板统计的板单：只放元数据（来源/作者/许可/工程清单哈希/报告相对路径），工程文件与报告都在 out/ 或本地，不入库。scripts/p2-summary.mjs 读这份清单 + 本地报告，重算 out/p2-normal-boards/summary.json（含派生字段），保证表里的数字可以从「同一份报告」重新算出来，而不是手抄。",
+  "boards": [
+    {
+      "id": "ch224k-pd",
+      "board": "CH224K PD 多快充协议诱骗模块",
+      "source": "https://u.lceda.cn/catkindreamer/ch224k",
+      "author": "catkindreamer",
+      "license": "GPL-3.0（作者发布页标注；工程文件不入库）",
+      "projectSha256": "e8c94af9761aaf81f59834c8f8321ce82afcc029438e0d29851796d87b9f0d28",
+      "config": "configs/samples/ch224k-pd.config.json",
+      "report": "out/p2-normal-boards/reports/ch224k/CH224K PD 多快充协议诱骗模块.review.json",
+      "note": "0 个器件命中 profile；只声明 GND。原理图 DRC 有 1 条系统库属性 warn。"
+    },
+    {
+      "id": "mps-4573-20051",
+      "board": "【电赛模块3】50V转5V&3.3V MP4573MP20051",
+      "source": "https://lceda.cn/mps-core-source-square/mp4573-mp20051",
+      "author": "mps-core-source-square",
+      "license": "GPL-3.0（作者发布页标注；工程文件不入库）",
+      "projectSha256": "d15158356d4bd99efee720efadddbb4e66ebd6ac278d48c054bb7d3cdfa0af3e",
+      "config": "configs/samples/mps-4573-20051.config.json",
+      "report": "out/p2-normal-boards/reports/mps/【电赛模块3】50V转5V&3.3V MP4573MP20051.review.json",
+      "note": "0 个器件命中 profile；U22 是 4 个同号 M3 安装孔，用 configs 里显式声明的 pcbDiff.mechanicalDuplicates 跳过并单列。"
+    },
+    {
+      "id": "smart-home",
+      "board": "智能家居系统",
+      "source": "https://u.lceda.cn/hanzizuiniu/smart-home-system",
+      "author": "hanzizuiniu",
+      "license": "GPL-3.0（作者发布页标注；工程文件不入库）",
+      "projectSha256": "b9225779b47e955e1373f1a8ff1c37d87151c86997a42ad8749e7c676a2f8e34",
+      "config": "configs/samples/smart-home.config.json",
+      "report": "out/p2-normal-boards/reports/smart-home/智能家居系统.review.json",
+      "note": "0 个器件命中 profile；声明 GND/3.3V/5V。"
+    },
+    {
+      "id": "intercom",
+      "board": "对讲机（本仓库真实工程，已提交状态）",
+      "source": "samples/real-projects/intercom",
+      "author": "本仓库作者",
+      "license": "仓库内工程（Apache-2.0 仓库）",
+      "projectSha256": null,
+      "config": "configs/intercom.config.json",
+      "report": "out/p2-normal-boards/reports/intercom-committed/嘉立创工程.review.json",
+      "note": "2 个已建模（J5、U1）。本机工作区并行未提交的 2N3904 profile 会让它变成 4 个（多 Q1/Q2），两种状态都是 0 命中。"
+    },
+    {
+      "id": "water-monitor-rev-a",
+      "board": "水监测板 rev-a（外部交付版）",
+      "source": "docs/integration/2026-12-04-water-monitor-delivered-validation.md",
+      "author": "外部交付",
+      "license": "外部交付（记录见集成文档；工程不在本仓库）",
+      "projectSha256": null,
+      "config": "configs/samples/water-monitor-rev-a.config.json",
+      "report": "out/p2-normal-boards/reports/water-rev-a-12rules/water-monitor-rev-a.review.json",
+      "note": "12 个已建模；12 条规则全开、双电源模式，检查全部判到底。"
+    }
+  ]
+}

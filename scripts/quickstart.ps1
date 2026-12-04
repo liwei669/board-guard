@@ -66,9 +66,18 @@ try {
   if (-not (Test-Path $Project)) { Fail 3 "找不到工程：$Project" }
   if (-not (Test-Path $Config)) { Fail 3 "找不到配置：$Config" }
   New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+  # 被中断或超时的 invoke 会把 EDA 的唯一渲染槽留在一个 alive 但没有工程的会话上，
+  # 之后每次审查都会 300 s 超时。先自检一次，失败后再自检+重试一次。
+  if (Test-Path 'scripts\eda-sessions.mjs') { & node scripts/eda-sessions.mjs --clean }
   & node scripts/review-project.mjs $Project $Config $OutDir
   $reviewExit = $LASTEXITCODE
-  if ($reviewExit -eq 1) { Fail 3 '审查执行失败（工程打不开、导不出网表或配置不合法）。' }
+  if ($reviewExit -eq 1 -and (Test-Path 'scripts\eda-sessions.mjs')) {
+    Write-Host '   首次审查失败，清理可能的僵尸渲染槽后重试一次……' -ForegroundColor Yellow
+    & node scripts/eda-sessions.mjs --clean
+    & node scripts/review-project.mjs $Project $Config $OutDir
+    $reviewExit = $LASTEXITCODE
+  }
+  if ($reviewExit -eq 1) { Fail 3 '审查执行失败（工程打不开、导不出网表或配置不合法）。可先运行 node scripts/eda-sessions.mjs --clean --json 看是否有僵尸渲染槽占住会话。' }
   if (@(0, 2, 3) -notcontains $reviewExit) { Fail 3 "审查以非预期退出码 $reviewExit 结束。" }
 
   $reportName = [System.IO.Path]::GetFileNameWithoutExtension($Project) + '.review.json'
