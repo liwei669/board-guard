@@ -188,6 +188,32 @@
       "outputPins": {
         "4": "B"
       },
+      "directionPin": "5",
+      "directionPinName": "DIR",
+      "directionSides": {
+        "A": "3",
+        "B": "4"
+      },
+      "directionTruthTable": {
+        "high": "A_TO_B",
+        "low": "B_TO_A"
+      },
+      "directionEvidence": {
+        "publisher": "Texas Instruments",
+        "document": "SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver with Configurable Voltage Translation",
+        "revision": "SCES515N, December 2003, revised June 2024",
+        "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf",
+        "localCopy": "docs/datasheets/SN74LVC1T45.pdf",
+        "pdfSha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "functionTable": {
+          "page": 14,
+          "table": "Table 7-1",
+          "row": "DIR",
+          "low": "B data to A bus",
+          "high": "A data to B bus"
+        },
+        "extraction": "Read from the archived PDF page 14 during profile curation; automatic PDF extraction is not implemented."
+      },
       "evidence": {
         "publisher": "Texas Instruments",
         "document": "SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver with Configurable Voltage Translation",

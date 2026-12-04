@@ -11,7 +11,8 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : object(
 // (pull-up overvoltage only) so archived evidence and older configs stay valid.
 export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'ENABLE_HELD_LOW',
   'TRANSCEIVER_ENABLE_STRAPPED', 'GATE_DEFAULT_ON',
-  'I2C_ADDRESS_CONFLICT', 'I2C_PULLUP_MISSING', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN'];
+  'I2C_ADDRESS_CONFLICT', 'I2C_PULLUP_MISSING', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN',
+  'TRANSLATOR_DIRECTION_STRAPPED'];
 const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
 
 // A complex board rarely has a curated profile for every part. config.reviewScope
@@ -623,6 +624,58 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     }
   }
 
+  // 方向脚被硬接到某一侧电源/地时，器件只会往一个方向搬数据。判断“反了”需要知道数据
+  // 本来该往哪流：本规则只认“同一条网络上已有按 profile 建模的输出脚”这一条证据，两侧
+  // 都没有建模驱动器时不下结论（报 UNVERIFIED_DIRECTION_PINS），不靠猜。
+  let checkedDirectionStraps = 0;
+  let evaluatedDirectionStraps = 0;
+  if (enabled.has('TRANSLATOR_DIRECTION_STRAPPED')) {
+    for (const component of reviewed) {
+      const profile = profileFor(component);
+      if (!profile?.directionPin) continue;
+      const dirPin = component.pins.find(candidate => candidate.number === profile.directionPin);
+      if (!dirPin || dirPin.name !== profile.directionPinName) {
+        unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: profile.directionPin,
+          message: `Profile expects pin ${profile.directionPin} to be ${profile.directionPinName}.` });
+        continue;
+      }
+      if (!dirPin.net) continue;
+      const voltage = rails[dirPin.net];
+      if (!Number.isFinite(voltage)) continue;
+      checkedDirectionStraps++;
+      const levelIsHigh = voltage > 0;
+      const highIsAToB = profile.directionTruthTable?.high === 'A_TO_B';
+      const inputSide = highIsAToB === levelIsHigh ? 'A' : 'B';
+      const sides = profile.directionSides || {};
+      const drivenSides = [];
+      for (const side of ['A', 'B']) {
+        const pin = component.pins.find(candidate => candidate.number === sides[side]);
+        if (!pin?.net) continue;
+        const peers = (connections.get(pin.net) || []).filter(peer => peer.pin !== pin);
+        if (peers.some(peer => profileFor(peer.component)?.outputPins?.[peer.pin.number])) drivenSides.push(side);
+      }
+      if (!drivenSides.length) continue;
+      evaluatedDirectionStraps++;
+      if (drivenSides.includes(inputSide)) continue;
+      findings.push({
+        rule: 'TRANSLATOR_DIRECTION_STRAPPED', severity: 'error',
+        component: component.designator, pin: profile.directionPin, pinName: dirPin.name, net: dirPin.net, voltage,
+        direction: { strap: levelIsHigh ? 'high' : 'low', selectedInputSide: inputSide,
+          selectedOutputSide: inputSide === 'A' ? 'B' : 'A', drivenSides },
+        message: `${component.designator}.${dirPin.name} is tied to ${dirPin.net} (${voltage} V), so ${profile.manufacturerPart || profile.deviceName} only carries data ${inputSide === 'A' ? 'A to B' : 'B to A'}; the ${drivenSides.join('/')} side already has a modelled driver on the same net, so this output fights that driver.`,
+        qualification: 'Judges only a direction strap tied directly to a declared rail, and only when the opposite data side has a pin with a curated output profile on the same net. Dynamic direction changes, tri-state buses and unmodelled drivers are not modelled.',
+        evidence: profile.directionEvidence || profile.evidence,
+      });
+    }
+    if (!checkedDirectionStraps) {
+      unverified.push({ code: 'NO_SUPPORTED_DIRECTION_PINS',
+        message: 'No profiled direction pin was tied to a declared rail; this is not a passing review.' });
+    } else if (!evaluatedDirectionStraps) {
+      unverified.push({ code: 'UNVERIFIED_DIRECTION_PINS',
+        message: 'A direction strap was tied to a rail, but neither data side had a modelled driver, so the intended direction could not be established.' });
+    }
+  }
+
   const scopeLimitation = reviewedDesignators
     ? ` Only ${reviewed.length} declared components were reviewed; the other ${skippedComponents} were not examined, and no conclusion is drawn about them.`
     : '';
@@ -640,7 +693,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       familyOnlyComponents: familyOnly,
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
       checkedPullups, checkedEnablePins, checkedEnableStraps, checkedGatePins,
-      checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins,
+      checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins, checkedDirectionStraps,
       interfaceChecks,
       rules, declaredRails: rails },
     assumptions: config,
