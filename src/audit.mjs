@@ -12,7 +12,7 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : object(
 export const SUPPORTED_RULES = ['PULLUP_OVERVOLTAGE', 'ENABLE_FLOATING', 'ENABLE_HELD_LOW',
   'TRANSCEIVER_ENABLE_STRAPPED', 'GATE_DEFAULT_ON',
   'I2C_ADDRESS_CONFLICT', 'I2C_PULLUP_MISSING', 'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN',
-  'TRANSLATOR_DIRECTION_STRAPPED'];
+  'TRANSLATOR_DIRECTION_STRAPPED', 'POWER_RAIL_UNREACHABLE', 'ENABLE_DELAY_CAP_MISWIRED'];
 const DEFAULT_RULES = ['PULLUP_OVERVOLTAGE'];
 
 // A complex board rarely has a curated profile for every part. config.reviewScope
@@ -274,6 +274,81 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     }
   }
 
+  // A capacitor between an enable/reset pin and anything but the 0 V rail defeats
+  // the intended RC delay: the pin is no longer held by a time constant to ground,
+  // and edges on the other net couple into the enable pin. Real board that exposed
+  // this: a 1 uF EN delay cap moved from GND to the MCU BOOT net.
+  let checkedDelayCaps = 0;
+  if (enabled.has('ENABLE_DELAY_CAP_MISWIRED')) {
+    for (const component of reviewed) {
+      const profile = profileFor(component);
+      if (!profile?.notFloatingPins) continue;
+      for (const [number, name] of Object.entries(profile.notFloatingPins)) {
+        const pin = component.pins.find(candidate => candidate.number === number);
+        if (!pin || pin.name !== name) continue;
+        if (!pin.net) continue;
+        const peers = connections.get(pin.net) || [];
+        const capacitors = [];
+        let hasPullHigh = false;
+        for (const peer of peers) {
+          const other = peer.component.pins.find(candidate => candidate.number !== peer.pin.number);
+          const family = classifyComponent(peer.component).family;
+          if (family === 'capacitor') {
+            if (!other?.net) continue;
+            if (rails[other.net] === 0) checkedDelayCaps++;
+            else capacitors.push({ designator: peer.component.designator, otherNet: other.net });
+            continue;
+          }
+          if (family === 'resistor' && Number.isFinite(rails[other?.net]) && rails[other.net] > 0) hasPullHigh = true;
+        }
+        // Only an RC-delay topology (enable pin with a pull-up and a capacitor) is judged;
+        // a floating enable pin belongs to ENABLE_FLOATING and a bare cap has no delay intent.
+        if (!hasPullHigh || !capacitors.length) continue;
+        for (const capacitor of capacitors) {
+          checkedDelayCaps++;
+          const otherVoltage = rails[capacitor.otherNet];
+          const otherPeers = (connections.get(capacitor.otherNet) || [])
+            .filter(peer => peer.component.designator !== capacitor.designator);
+          const icPeers = otherPeers.filter(peer => ['ic', 'transistor'].includes(classifyComponent(peer.component).family));
+          const drivenPeers = otherPeers.filter(peer => profileFor(peer.component)?.outputPins?.[peer.pin.number]);
+          if (Number.isFinite(otherVoltage) && otherVoltage > 0) {
+            findings.push({
+              rule: 'ENABLE_DELAY_CAP_MISWIRED', severity: 'error',
+              component: component.designator, pin: number, pinName: name, net: pin.net,
+              capacitor: capacitor.designator, otherNet: capacitor.otherNet, otherVoltage,
+              method: 'cap-to-supply-rail',
+              message: `${component.designator}.${name} has an RC delay capacitor ${capacitor.designator} whose other terminal goes to ${capacitor.otherNet} (${otherVoltage} V) instead of 0 V; the intended power-on delay no longer holds.`,
+              qualification: 'Judges only the exported topology: a profiled enable/reset pin that has a pull-up and a capacitor, where the capacitor returns to a declared positive rail. Capacitance, tolerance and timing are not modeled.',
+              evidence: profile.enableEvidence || profile.evidence,
+            });
+            continue;
+          }
+          if (drivenPeers.length || icPeers.length) {
+            const names = (drivenPeers.length ? drivenPeers : icPeers)
+              .map(peer => `${peer.component.designator}.${peer.pin.name}`).sort();
+            findings.push({
+              rule: 'ENABLE_DELAY_CAP_MISWIRED', severity: 'error',
+              component: component.designator, pin: number, pinName: name, net: pin.net,
+              capacitor: capacitor.designator, otherNet: capacitor.otherNet, coupledPins: names.slice(0, 4),
+              method: 'cap-to-signal-net',
+              message: `${component.designator}.${name} has an RC delay capacitor ${capacitor.designator} whose other terminal goes to ${capacitor.otherNet} (${names.slice(0, 3).join(', ')}) instead of 0 V; edges on that signal couple into ${name} and the power-on delay is defeated.`,
+              qualification: 'Judges only the exported topology: a profiled enable/reset pin that has a pull-up and a capacitor returning to a net carrying IC pins. Signal integrity, amplitude of the coupling and timing are not simulated.',
+              evidence: profile.enableEvidence || profile.evidence,
+            });
+            continue;
+          }
+          unverified.push({ code: 'ENABLE_DELAY_CAP_UNVERIFIED', component: component.designator, pin: number,
+            net: pin.net, otherNet: capacitor.otherNet,
+            message: `${name} has an RC delay capacitor returning to ${capacitor.otherNet}, which carries no IC pin and is not a declared rail; the intended reference cannot be decided from the netlist.` });
+        }
+      }
+    }
+    if (!checkedDelayCaps) {
+      unverified.push({ code: 'NO_SUPPORTED_DELAY_CAPS',
+        message: 'No profiled enable/reset pin with a pull-up and a non-ground capacitor was evaluated; this is not a passing review.' });
+    }
+  }
+
   let checkedEnableStraps = 0;
   if (enabled.has('TRANSCEIVER_ENABLE_STRAPPED')) {
     for (const component of reviewed) {
@@ -360,6 +435,58 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     }
   }
 
+  // Supply reachability: a part can be electrically correct pin by pin and still be
+// dead in one declared operating mode because one of its supplies lives on a rail
+// that mode does not power. Real board that exposed this: a level shifter's VCCB
+// moved from the system 5 V rail to the buck rail, which is unpowered in USB-backup.
+  // The modes are declared by the reviewer (config.powerModes); we never infer them.
+  let checkedSupplyPins = 0;
+  if (enabled.has('POWER_RAIL_UNREACHABLE')) {
+    const modes = config.powerModes;
+    if (!object(modes) || !Object.keys(modes).length) {
+      unverified.push({ code: 'NO_POWER_MODES',
+        message: 'config.powerModes is not declared; supply reachability cannot be judged, so no rail is called unpowered.' });
+    } else {
+      for (const component of reviewed) {
+        const profile = profileFor(component);
+        if (!profile?.supplyPins) continue;
+        for (const [number, spec] of Object.entries(profile.supplyPins)) {
+          const pin = component.pins.find(candidate => candidate.number === number);
+          if (!pin || pin.name !== spec.name) {
+            unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: number,
+              message: `Profile expects pin ${number} to be ${spec.name}.` });
+            continue;
+          }
+          if (!pin.net) {
+            unverified.push({ code: 'UNVERIFIED_SUPPLY', component: component.designator, pin: number,
+              message: `${component.designator}.${spec.name} has an empty net; its supply cannot be traced.` });
+            continue;
+          }
+          checkedSupplyPins++;
+          for (const [modeName, mode] of Object.entries(modes)) {
+            if (!object(mode) || !Array.isArray(mode.activeRails)) {
+              unverified.push({ code: 'POWER_MODE_UNDECLARED', mode: modeName,
+                message: `Power mode ${modeName} has no activeRails list; it is not used to judge supply reachability.` });
+              continue;
+            }
+            if (mode.activeRails.includes(pin.net)) continue;
+            findings.push({
+              rule: 'POWER_RAIL_UNREACHABLE', severity: 'error',
+              component: component.designator, pin: number, pinName: spec.name, net: pin.net, mode: modeName,
+              message: `${component.designator}.${spec.name} is supplied from ${pin.net}, which is not active in declared power mode "${modeName}"; this rail side is unpowered in that mode.`,
+              qualification: 'Judges only the declared power modes: a rail missing from activeRails is treated as unpowered in that mode. Converter dropout, sequencing, back-feed through I/O and brown-out behaviour are not modeled.',
+              evidence: spec.evidence || profile.supplyEvidence || profile.evidence,
+            });
+          }
+        }
+      }
+      if (!checkedSupplyPins) {
+        unverified.push({ code: 'NO_SUPPORTED_SUPPLY_PINS',
+          message: 'No profiled multi-rail supply pin was evaluated; this is not a passing review.' });
+      }
+    }
+  }
+
   let checkedI2cTargets = 0;
   if (enabled.has('I2C_ADDRESS_CONFLICT')) {
     const targets = [];
@@ -397,15 +524,34 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
             : address.net === scl.net ? 'scl' : null;
       const resolved = role && profile.addressOptions?.[role];
       if (!resolved) {
+        // The address pin may sit on a net that is neither a rail nor a bus line but
+        // still carries IC pins, so its logic level is decided at run time (a real
+        // board had ADD0 wired to the open-drain ALERT net). Both levels are then
+        // possible; only the level that collides with another target is reported.
+        const signalPeers = (connections.get(address.net) || [])
+          .filter(peer => peer.component.designator !== component.designator)
+          .filter(peer => ['ic', 'transistor'].includes(classifyComponent(peer.component).family));
+        const lowAddress = profile.addressOptions?.gnd;
+        const highAddress = profile.addressOptions?.vplus;
+        if (signalPeers.length && lowAddress && highAddress) {
+          checkedI2cTargets++;
+          targets.push({
+            component, sda: sda.net, scl: scl.net, addresses: [lowAddress, highAddress], ambiguous: true,
+            addressNet: address.net, evidence: profile.evidence,
+          });
+          continue;
+        }
         unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
           message: 'The address pin net is not a declared 0 V rail, the supply net, or this device\'s own SDA/SCL net.' });
         continue;
       }
       checkedI2cTargets++;
-      targets.push({ component, sda: sda.net, scl: scl.net, address: resolved, evidence: profile.evidence });
+      targets.push({ component, sda: sda.net, scl: scl.net, addresses: [resolved], address: resolved, ambiguous: false, evidence: profile.evidence });
     }
     const groups = new Map();
+    const ambiguousTargets = [];
     for (const target of targets) {
+      if (target.ambiguous) { ambiguousTargets.push(target); continue; }
       const key = `${target.sda}\u0000${target.scl}\u0000${target.address}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(target);
@@ -420,6 +566,35 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         qualification: 'Conflict holds only for populated targets on one declared bus segment with no multiplexer or isolation modeled; bus signalling is not simulated.',
         evidence: group[0].evidence,
       });
+    }
+    const reportedAmbiguous = new Set();
+    const resolvedAmbiguous = new Set();
+    for (const target of ambiguousTargets) {
+      for (const other of targets) {
+        if (other === target) continue;
+        if (other.sda !== target.sda || other.scl !== target.scl) continue;
+        for (const address of target.addresses) {
+          if (!other.addresses.includes(address)) continue;
+          const components = [target.component.designator, other.component.designator].sort();
+          const key = `${components.join('\u0000')}\u0000${address}`;
+          resolvedAmbiguous.add(target.component.designator);
+          if (reportedAmbiguous.has(key)) continue;
+          reportedAmbiguous.add(key);
+          findings.push({
+            rule: 'I2C_ADDRESS_CONFLICT', severity: 'error',
+            components, address7Bit: address, sdaNet: target.sda, sclNet: target.scl,
+            method: 'ambiguous-address-pin', ambiguousComponents: [target.component.designator],
+            message: `${target.component.designator} answers ${address} on ${target.sda}/${target.scl} when ${target.addressNet} (its address pin net) is at one of two possible levels, colliding with ${components.find(name => name !== target.component.designator)}; the net carries IC pins but is not a declared rail or bus line.`,
+            qualification: 'The address pin sits on a net that is neither a declared rail nor a bus line but does carry IC pins, so both logic levels are possible; only the level that collides with another target on the same segment is reported. Pull-up strength, open-drain behaviour during faults and bus timing are not simulated.',
+            evidence: target.evidence,
+          });
+        }
+      }
+    }
+    for (const target of ambiguousTargets) {
+      if (resolvedAmbiguous.has(target.component.designator)) continue;
+      unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: target.component.designator, net: target.addressNet,
+        message: `The address pin net ${target.addressNet} carries IC pins but is neither a declared rail nor a bus line; the target can answer ${target.addresses.join(' or ')}, which does not collide with any other resolved target.` });
     }
     if (!checkedI2cTargets) {
       unverified.push({ code: 'NO_SUPPORTED_I2C_TARGETS',
@@ -694,6 +869,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       modelledComponents: reviewed.filter(component => profileFor(component)).map(component => component.designator),
       checkedPullups, checkedEnablePins, checkedEnableStraps, checkedGatePins,
       checkedI2cTargets, checkedI2cBusLines, checkedInterfacePins, checkedInputHighPins, checkedDirectionStraps,
+      checkedDelayCaps, checkedSupplyPins,
       interfaceChecks,
       rules, declaredRails: rails },
     assumptions: config,

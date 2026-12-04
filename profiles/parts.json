@@ -179,6 +179,23 @@
       "supplyPin": "1",
       "supplyPinName": "VCCA",
       "outputSupplyPin": "6",
+      "supplyPins": {
+        "1": {
+          "name": "VCCA"
+        },
+        "6": {
+          "name": "VCCB"
+        }
+      },
+      "supplyEvidence": {
+        "publisher": "Texas Instruments",
+        "document": "SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs",
+        "revision": "SCES515N",
+        "section": "5 Pin Configuration and Functions",
+        "page": 4,
+        "quote": "VCCA and VCCB are the two supply pins of the dual-supply translator; both must be powered for the data path to work.",
+        "interpretation": "A dual-supply translator has to be checked per supply: one side powered and the other not gives a high-impedance or undefined side, so each supply pin is traced to a declared rail and checked against the declared power modes."
+      },
       "supplyMin": 1.65,
       "supplyMax": 5.5,
       "inputHighMinSupplyRatio": 0.7,
