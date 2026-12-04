@@ -21,6 +21,7 @@ import { createHash } from 'node:crypto';
 import { basename, dirname, resolve } from 'node:path';
 import { auditNetlist } from '../src/audit.mjs';
 import { summarizeNetlist, pickPrimarySheet } from '../src/netlist-set.mjs';
+import { diffNetlists } from '../src/pcb-diff.mjs';
 
 const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
 const project = process.argv[2];
@@ -87,8 +88,49 @@ for (const group of groups) {
   sheets.push(item);
 }
 
+// PCB 层：打开每块 PCB，跑真实 PCB DRC，并导出 PCB 网表。
+// 这是“原理图连对了但板子做错了”的那一层，不能只看原理图。
+const pcbs = [];
+const pcbItems = await eda.dmt_Pcb.getAllPcbsInfo().catch(() => []);
+for (const pcb of pcbItems) {
+  const item = { uuid: pcb.uuid, name: pcb.name, itemType: pcb.itemType };
+  try {
+    const tabId = await eda.dmt_EditorControl.openDocument(pcb.uuid);
+    if (!tabId) throw new Error('openDocument 返回 undefined');
+    await eda.dmt_EditorControl.activateDocument(tabId);
+    item.ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
+    if (!item.ready) throw new Error('PCB 文档在 60 秒内未就绪');
+    const result = await eda.pcb_Drc.checkDetailed({ includeGroups: true });
+    item.drc = {
+      state: result.state,
+      totalCount: result.totalCount,
+      failedItems: result.failedItems,
+      checkedAt: result.checkedAt || null,
+      groups: result.groups || [],
+      violations: (result.violations || []).map(v => ({
+        ruleName: v.ruleName,
+        errorType: v.errorType,
+        layerIds: v.layerIds || [],
+        position: v.position || null,
+        obj1: v.obj1,
+        obj1Type: v.obj1Type,
+        obj2: v.obj2 || null,
+        obj2Type: v.obj2Type || null,
+        explanation: v.explanation,
+        minDistance: v.minDistance ?? null,
+        clearance: v.clearance ?? null,
+        globalIndex: v.globalIndex,
+      })),
+    };
+    item.netlist = await eda.pcb_Net.getNetlist('JLCEDA');
+  } catch (error) {
+    item.error = String(error);
+  }
+  pcbs.push(item);
+}
+
 const info = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
-return { project: info && info.friendlyName, uuid: info && info.uuid, pages: drc, sheets };
+return { project: info && info.friendlyName, uuid: info && info.uuid, pages: drc, sheets, pcbs };
 `;
 
 function callCli(args) {
@@ -147,6 +189,42 @@ const sheets = (work.sheets || []).map(item => {
   };
 });
 
+const pcbTexts = new Map();
+const pcbReports = (work.pcbs || []).map(item => {
+  const text = typeof item.netlist === 'string' ? item.netlist : '';
+  let summary = { components: 0, nets: 0, error: null };
+  if (text) {
+    try {
+      summary = summarizeNetlist(text);
+    } catch (error) {
+      summary = { components: 0, nets: 0, error: String(error) };
+    }
+    pcbTexts.set(item.uuid, text);
+  }
+  return {
+    uuid: item.uuid,
+    name: item.name,
+    itemType: item.itemType,
+    ready: item.ready === true,
+    error: item.error || null,
+    drc: item.drc ? {
+      state: item.drc.state,
+      totalCount: item.drc.totalCount,
+      failedItems: item.drc.failedItems,
+      checkedAt: item.drc.checkedAt,
+      groups: item.drc.groups,
+      violations: item.drc.violations,
+    } : null,
+    netlist: {
+      size: text.length,
+      sha256: text ? createHash('sha256').update(text).digest('hex') : null,
+      components: summary.components,
+      nets: summary.nets,
+      error: summary.error,
+    },
+  };
+});
+
 if (!sheets.length) throw new Error('工程内没有可导出的原理图');
 const primary = pickPrimarySheet(sheets);
 if (!primary) {
@@ -163,6 +241,33 @@ if (outlet.length) {
   const list = outlet.map(sheet => `${sheet.schematic}（${sheet.components} 个器件）`).join('、');
   audit.limitation = `工程含 ${sheets.length} 份原理图，本次只审查 ${primary.schematic}（${primary.components} 个器件）；另有 ${list} 未纳入审查。${audit.limitation}`;
   if (audit.status === 'SUPPORTED_RULE_PASSED') audit.status = 'REVIEW_REQUIRED';
+}
+
+const pcbDiffs = pcbReports.map(pcb => {
+  const text = pcbTexts.get(pcb.uuid);
+  if (!text) {
+    return {
+      uuid: pcb.uuid,
+      name: pcb.name,
+      status: 'NOT_CHECKED',
+      error: pcb.error || pcb.netlist.error || 'PCB 网表为空',
+      findings: [],
+      coverage: null,
+    };
+  }
+  try {
+    const diff = diffNetlists(primary.text, text);
+    return { uuid: pcb.uuid, name: pcb.name, ...diff };
+  } catch (error) {
+    return { uuid: pcb.uuid, name: pcb.name, status: 'ERROR', error: String(error), findings: [], coverage: null };
+  }
+});
+const pcbFindings = pcbDiffs.flatMap(diff => diff.findings.map(finding => ({ pcb: diff.name, ...finding })));
+
+let overallStatus = audit.status;
+if (pcbFindings.length) overallStatus = 'ISSUES_FOUND';
+else if (pcbDiffs.some(diff => diff.status === 'ERROR' || diff.status === 'NOT_CHECKED')) {
+  if (overallStatus === 'SUPPORTED_RULE_PASSED') overallStatus = 'REVIEW_REQUIRED';
 }
 
 const drcViolationsUnique = [];
@@ -191,6 +296,14 @@ const report = {
     drcItems,
     drcUnique: drcViolationsUnique,
     schematics: sheets.map(({ schematic, pageNames, name, size, components, nets, error }) => ({ schematic, pageNames, name, size, components, nets, error })),
+    pcbs: pcbReports.map(({ uuid, name, itemType, ready, error, drc, netlist }) => ({ uuid, name, itemType, ready, error, drc, netlist })),
+    pcbDrcViolations: pcbReports.reduce((n, pcb) => n + (pcb.drc?.totalCount || 0), 0),
+    pcbDrcIncomplete: pcbReports.some(pcb => pcb.drc?.state === 'incomplete' || (pcb.drc?.failedItems || 0) > 0),
+  },
+  status: overallStatus,
+  pcb: {
+    diffs: pcbDiffs,
+    findings: pcbFindings,
   },
   netlist: { name: primary.name, size: primary.size, sha256: createHash('sha256').update(netlistText).digest('hex'), schematic: primary.schematic, components: primary.components, nets: primary.nets },
   audit,
@@ -205,6 +318,40 @@ const findingRows = audit.findings.map(f => [
 const checkRows = audit.coverage.interfaceChecks.map(c => [
   `${c.component}.${c.pinName}`, c.net, c.method, c.voltage ?? '-', c.limit, c.margin ?? '-', c.verdict || 'not-evaluated',
 ]);
+const pcbRows = pcbReports.map(pcb => [
+  pcb.name,
+  pcb.drc?.state || 'not-run',
+  pcb.drc?.totalCount ?? '-',
+  pcb.drc?.failedItems ?? '-',
+  pcb.netlist.components || '-',
+  pcb.netlist.nets || '-',
+  pcb.error || pcb.netlist.error || '',
+]);
+const pcbViolationRows = pcbReports.flatMap(pcb => (pcb.drc?.violations || []).map(v => [
+  pcb.name,
+  v.ruleName,
+  v.errorType,
+  v.layerIds?.join(',') || '',
+  v.position ? `${v.position.x},${v.position.y}` : '',
+  `${v.obj1} (${v.obj1Type})`,
+  v.obj2 ? `${v.obj2} (${v.obj2Type})` : '',
+  v.explanation,
+]));
+const pcbDiffRows = pcbDiffs.map(diff => [
+  diff.name,
+  diff.status,
+  diff.coverage?.comparedPins ?? '-',
+  diff.findings.length,
+  diff.error || '',
+]);
+const pcbFindingRows = pcbFindings.map(finding => [
+  finding.pcb,
+  finding.rule,
+  finding.component ? `${finding.component}.${finding.pin ?? ''}` : '',
+  finding.schematicNet || '',
+  finding.pcbNet || '',
+  finding.message,
+]);
 const lines = [
   `# 接入审查报告：${work.project || projectName}`,
   '',
@@ -212,9 +359,11 @@ const lines = [
   `- 工程：\`${resolve(project)}\``,
   `- 工程 UUID：\`${work.uuid}\``,
   `- 原理图：${sheets.length} 份 / ${work.pages.length} 个图页（失败 ${work.pages.filter(p => p.error).length}）`,
-  `- 真实 DRC：${drcViolations} 条违规 / ${drcItems} 个图元（同一工程级违规只计一次）`,
+  `- 原理图 DRC：${drcViolations} 条违规 / ${drcItems} 个图元（同一工程级违规只计一次）`,
+  `- PCB：${pcbReports.length} 块，PCB DRC ${pcbReports.reduce((n, pcb) => n + (pcb.drc?.totalCount || 0), 0)} 条${pcbReports.some(pcb => pcb.drc?.state === 'incomplete') ? '（结果不完整）' : ''}`,
   `- 审查用网表：${primary.name || '—'}，${primary.size} 字节，${primary.components} 个器件 / ${primary.nets} 个网络，SHA-256 \`${report.netlist.sha256}\``,
-  `- 审查结论：**${audit.status}**，发现 ${audit.findings.length} 条，待确认 ${audit.unverified.length} 条`,
+  `- PCB 网表一致性：${pcbDiffs.map(diff => `${diff.name} ${diff.status}${diff.findings.length ? `（${diff.findings.length} 条差异）` : ''}`).join('；') || '无 PCB'}`,
+  `- 审查结论：**${overallStatus}**，发现 ${audit.findings.length} 条，待确认 ${audit.unverified.length} 条，PCB 差异 ${pcbFindings.length} 条`,
   '',
   '## 覆盖',
   '',
@@ -241,6 +390,28 @@ const lines = [
     ])),
     '',
   ] : []),
+  ...(pcbReports.length ? [
+    '## PCB 审查',
+    '',
+    table(['PCB', 'DRC 状态', '违规', '失败规则', '网表器件', '网表网络', '错误'], pcbRows),
+    '',
+    ...(pcbViolationRows.length ? [
+      '### PCB DRC 明细',
+      '',
+      table(['PCB', '规则', '类型', '层', '位置 (mil)', '对象 1', '对象 2', '说明'], pcbViolationRows),
+      '',
+    ] : []),
+    ...(pcbDiffs.length ? [
+      '### PCB 网表一致性',
+      '',
+      table(['PCB', '结论', '比对引脚', '差异', '错误'], pcbDiffRows),
+      '',
+      ...(pcbFindingRows.length ? [
+        table(['PCB', '规则', '引脚', '原理图网络', 'PCB 网络', '说明'], pcbFindingRows),
+        '',
+      ] : []),
+    ] : []),
+  ] : []),
   '## 发现',
   '',
   findingRows.length ? table(['规则', '位置', '网络', '电压', '限值', '裕量', '说明'], findingRows) : '无。',
@@ -263,14 +434,20 @@ const lines = [
 writeFileSync(resolve(outDir, `${projectName}.review.md`), `${lines.join('\n')}\n`, 'utf8');
 
 console.log(JSON.stringify({
-  status: audit.status,
+  status: overallStatus,
   findings: audit.findings.length,
   unverified: audit.unverified.length,
   reviewed: audit.coverage.reviewedComponents,
   modelled: audit.coverage.modelledComponents.length,
   interfaceChecks: audit.coverage.checkedInterfacePins,
   drc: { violations: drcViolations, pages: work.pages.length },
+  pcb: {
+    count: pcbReports.length,
+    drcViolations: pcbReports.reduce((n, pcb) => n + (pcb.drc?.totalCount || 0), 0),
+    incomplete: pcbReports.some(pcb => pcb.drc?.state === 'incomplete' || (pcb.drc?.failedItems || 0) > 0),
+    netlistFindings: pcbFindings.length,
+  },
   json: resolve(outDir, `${projectName}.review.json`),
   markdown: resolve(outDir, `${projectName}.review.md`),
 }, null, 2));
-process.exitCode = audit.status === 'ISSUES_FOUND' ? 2 : audit.status === 'REVIEW_REQUIRED' ? 3 : 0;
+process.exitCode = overallStatus === 'ISSUES_FOUND' ? 2 : overallStatus === 'REVIEW_REQUIRED' ? 3 : 0;
