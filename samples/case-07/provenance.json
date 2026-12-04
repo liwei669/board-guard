@@ -1,0 +1,25 @@
+{
+  "entry": "case-07",
+  "author": "external Codex（独立验证作者；本仓库未参与样例与缺陷位置设计）",
+  "deliveredAt": "2026-12-04",
+  "sourceDir": "external-delivery/validation-samples/case-07",
+  "importPolicy": "逐字节复制；交付目录里的每个文件都按 manifest.json 记录的 sha256/字节数复核后才进入仓库。",
+  "manifest": {
+    "file": "manifest.json",
+    "sha256": "7485a41de1efe2a085a61758d0c566e009476a86d30b22607662e84fb4f37199",
+    "files": 17,
+    "payloadBytes": 827930
+  },
+  "deliveredFiles": {
+    "config.json": "5f58bda80195590cb1577da0b129d7a5efbc8e1ee822ed6201dd973f5b8e4f6a",
+    "expected.json": "c8c98b6c161fae18a81e5c25f870e4d4706b6d00dccd4b8322e92e0bc729a878"
+  },
+  "adaptedReviewConfig": {
+    "file": "review.json",
+    "rules": [
+      "I2C_ADDRESS_CONFLICT"
+    ],
+    "derivation": "delivered config.json + explicit rules"
+  },
+  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。"
+}

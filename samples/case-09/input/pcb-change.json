@@ -1,0 +1,17 @@
+{
+  "ref": "C901",
+  "pin": "1",
+  "padObject": "28444be0fbd9546ae15",
+  "before": "FILTER_IN",
+  "after": "SUPPLY_5V",
+  "pointMil": {
+    "x": 1429.1,
+    "y": 984.3
+  },
+  "pointMm": {
+    "x": 36.299139999999994,
+    "y": 25.001219999999996
+  },
+  "layer": 1,
+  "saved": true
+}

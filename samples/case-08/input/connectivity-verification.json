@@ -1,0 +1,26 @@
+{
+  "caseId": "case-08",
+  "method": "Compare Designator and pinInfoMap from actual native exports; no detector execution",
+  "baselineComponentCount": 20,
+  "finalComponentCount": 20,
+  "componentPropertyChanges": [],
+  "schematicChanges": {
+    "added": [],
+    "removed": [],
+    "pins": [
+      {
+        "ref": "IC810",
+        "pin": "5",
+        "before": "LOGIC_3V3",
+        "after": "VSS"
+      }
+    ]
+  },
+  "baselineSchematicVsPcb": null,
+  "finalSchematicVsPcb": null,
+  "finalPages": [
+    "P1"
+  ],
+  "finalSchematicDrcItems": 0,
+  "finalPcbDrcItems": null
+}

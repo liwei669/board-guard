@@ -1,0 +1,24 @@
+{
+  "caseId": "case-06",
+  "expectedFindings": [
+    {
+      "rule": "TRANSCEIVER_ENABLE_STRAPPED",
+      "component": "IC610",
+      "pin": "2",
+      "pinName": "RE#",
+      "net": "LOGIC_3V3"
+    }
+  ],
+  "reason": "独立交付的 expected.json 声明缺陷位置为 IC610.2（RE# 由 LINK_CONTROL 改接 LOGIC_3V3）。仓库侧把 where 机械拆成 component/pin，其余字段取自交付的 net；规则按 SP3485 引脚表与输入高电平下限判定接收器常关。",
+  "evidence": {
+    "source": "samples/case-06/expected.json",
+    "sourceSha256": "8310870153037d993ef4467753ad5a53e3675e0c94efc43d8b2f9678f925bdd6",
+    "author": "external Codex",
+    "ruleEvidence": "profiles/parts.json SP3485EN-L/TR evidence"
+  },
+  "coverage": {
+    "components": 19,
+    "reviewedComponents": 19,
+    "skippedComponents": 0
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "diff": [
+    {
+      "ref": "R510",
+      "pin": "1",
+      "before": "LOGIC_3V3",
+      "after": "AUX_5V"
+    }
+  ],
+  "sourceUpdate": {
+    "ref": "R510",
+    "pin": "1",
+    "before": "LOGIC_3V3",
+    "after": "AUX_5V",
+    "pinName": "1",
+    "removedWire": "51720cc80f7b74b1",
+    "addedWire": "c162911d5d29d666",
+    "line": [
+      1460,
+      -600,
+      1375,
+      -600
+    ],
+    "page": "P1",
+    "saved": true,
+    "persisted": {
+      "ok": true,
+      "value": {
+        "waitedMs": 0,
+        "pendingDocs": []
+      }
+    }
+  },
+  "baselineSha256": "7d9f4c232f907e0a8ee0970d3554fe93da92c922c6ff91c4ab8e03f4ed9ed201",
+  "reopenedSha256": "9333788c70534ad1e27fda19c0d1720577f2a4f0123c11f7f463cd89f473fe7c"
+}

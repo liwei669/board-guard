@@ -1,0 +1,26 @@
+{
+  "caseId": "case-05",
+  "method": "Compare Designator and pinInfoMap from actual native exports; no detector execution",
+  "baselineComponentCount": 17,
+  "finalComponentCount": 17,
+  "componentPropertyChanges": [],
+  "schematicChanges": {
+    "added": [],
+    "removed": [],
+    "pins": [
+      {
+        "ref": "R510",
+        "pin": "1",
+        "before": "LOGIC_3V3",
+        "after": "AUX_5V"
+      }
+    ]
+  },
+  "baselineSchematicVsPcb": null,
+  "finalSchematicVsPcb": null,
+  "finalPages": [
+    "P1"
+  ],
+  "finalSchematicDrcItems": 0,
+  "finalPcbDrcItems": null
+}

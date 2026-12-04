@@ -1,0 +1,93 @@
+{
+  "caseId": "case-05",
+  "files": [
+    {
+      "path": "config.json",
+      "sha256": "f9f76fa95d8d391049fdd96fd549458482d1df3e97d7e01c583afbadb677fdf0",
+      "bytes": 533
+    },
+    {
+      "path": "expected.json",
+      "sha256": "ddf00b80d3218fe646822f1ad2c917ec060b32aa20baf0f9f03edec9fc4f6f6c",
+      "bytes": 788
+    },
+    {
+      "path": "input/baseline.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/baseline.schematic.netlist.json",
+      "sha256": "7d9f4c232f907e0a8ee0970d3554fe93da92c922c6ff91c4ab8e03f4ed9ed201",
+      "bytes": 64606
+    },
+    {
+      "path": "input/connection-change.json",
+      "sha256": "989af22f54a91ec5a018732941fd5f89f3382c321f8faaf0a35df8b7046ec3e0",
+      "bytes": 728
+    },
+    {
+      "path": "input/connectivity-verification.json",
+      "sha256": "0a71971bcdd5da57154c30796997d312f496bbe09ff780ae4a686447fb47fdb9",
+      "bytes": 577
+    },
+    {
+      "path": "input/final.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/final.schematic.netlist.json",
+      "sha256": "9333788c70534ad1e27fda19c0d1720577f2a4f0123c11f7f463cd89f473fe7c",
+      "bytes": 64603
+    },
+    {
+      "path": "input/format-validation.json",
+      "sha256": "78f21877dce85f0810f5f8c89928f4667233b14e5f22d52775565c9c65eff9ef",
+      "bytes": 12281
+    },
+    {
+      "path": "input/reopen.md",
+      "sha256": "e3fc0831587112cc64a188bc7e00c6a67c8ef410fe9a1fa7677928ceeee9cad3",
+      "bytes": 2170
+    },
+    {
+      "path": "input/reopened.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/reopened.schematic.netlist.json",
+      "sha256": "9333788c70534ad1e27fda19c0d1720577f2a4f0123c11f7f463cd89f473fe7c",
+      "bytes": 64603
+    },
+    {
+      "path": "input/sch/circuit/circuit.ecfg",
+      "sha256": "6286d712c38f263b0fbdbc2b0f368cde06621429b13ad8354afe2c36993c1a04",
+      "bytes": 305
+    },
+    {
+      "path": "input/sch/circuit/p1.esch2",
+      "sha256": "030324a3eeb3161bb6ae25bb477652cbb365ae54e46752d8bb17c845d6e7f097",
+      "bytes": 633474
+    },
+    {
+      "path": "input/supply-console.eprj3",
+      "sha256": "a019ef3e4b1cd8ac70c2302201852d8ece31f4deb4ec1cbeaea0aac510d6d2c2",
+      "bytes": 2110
+    },
+    {
+      "path": "provenance.md",
+      "sha256": "46a05507d3b41e6aaee0a43433b619fc4d1c37c40472cde65ba80749fefa7c6d",
+      "bytes": 3700
+    },
+    {
+      "path": "README.md",
+      "sha256": "c9d4d5cf89bdce07daa20ab82f2eea5a126b4783ec6a1d6a51077503291ae66b",
+      "bytes": 1522
+    }
+  ],
+  "source": "Independently authored native JLCEDA Pro circuit with deliberately constructed validation scenario; real native exports, no synthetic netlist fragments",
+  "synthesised": true,
+  "entry": "input/supply-console.eprj3"
+}

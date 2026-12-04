@@ -1,0 +1,170 @@
+{
+  "method": "Euclidean minimum spanning tree of native pad centers; estimate only, no routed copper",
+  "nets": [
+    {
+      "net": "VSS",
+      "padCount": 58,
+      "euclideanMstMm": 749.1226386610878
+    },
+    {
+      "net": "AUX_5V",
+      "padCount": 14,
+      "euclideanMstMm": 417.8965390238006
+    },
+    {
+      "net": "CHIP_EN",
+      "padCount": 5,
+      "euclideanMstMm": 270.20349515274046
+    },
+    {
+      "net": "SINK_4",
+      "padCount": 3,
+      "euclideanMstMm": 209.7085476881749
+    },
+    {
+      "net": "LOGIC_3V3",
+      "padCount": 8,
+      "euclideanMstMm": 208.7915946632373
+    },
+    {
+      "net": "GATE_4",
+      "padCount": 3,
+      "euclideanMstMm": 203.4777443292914
+    },
+    {
+      "net": "GATE_5",
+      "padCount": 3,
+      "euclideanMstMm": 203.4752043292914
+    },
+    {
+      "net": "START9",
+      "padCount": 4,
+      "euclideanMstMm": 201.51483170136575
+    },
+    {
+      "net": "SINK_5",
+      "padCount": 3,
+      "euclideanMstMm": 190.93864456368883
+    },
+    {
+      "net": "LAMP_5",
+      "padCount": 2,
+      "euclideanMstMm": 161.60942579756295
+    },
+    {
+      "net": "LAMP_6",
+      "padCount": 2,
+      "euclideanMstMm": 161.60942579756295
+    },
+    {
+      "net": "ZONE_3",
+      "padCount": 2,
+      "euclideanMstMm": 143.41951303664644
+    },
+    {
+      "net": "LAMP_1",
+      "padCount": 2,
+      "euclideanMstMm": 143.1219539522096
+    },
+    {
+      "net": "LAMP_2",
+      "padCount": 2,
+      "euclideanMstMm": 143.1219539522096
+    },
+    {
+      "net": "LAMP_3",
+      "padCount": 2,
+      "euclideanMstMm": 143.1219539522096
+    },
+    {
+      "net": "LAMP_4",
+      "padCount": 2,
+      "euclideanMstMm": 143.1219539522096
+    },
+    {
+      "net": "ZONE_2",
+      "padCount": 2,
+      "euclideanMstMm": 119.5859974471008
+    },
+    {
+      "net": "GATE_2",
+      "padCount": 3,
+      "euclideanMstMm": 106.43751061166103
+    },
+    {
+      "net": "GATE_1",
+      "padCount": 3,
+      "euclideanMstMm": 106.43751061166101
+    },
+    {
+      "net": "GATE_6",
+      "padCount": 3,
+      "euclideanMstMm": 106.43531356736301
+    },
+    {
+      "net": "GATE_3",
+      "padCount": 3,
+      "euclideanMstMm": 106.435313567363
+    },
+    {
+      "net": "ZONE_1",
+      "padCount": 2,
+      "euclideanMstMm": 97.62271611086634
+    },
+    {
+      "net": "ZONE_4",
+      "padCount": 2,
+      "euclideanMstMm": 93.25597242916508
+    },
+    {
+      "net": "SINK_1",
+      "padCount": 3,
+      "euclideanMstMm": 90.64781225186374
+    },
+    {
+      "net": "SINK_2",
+      "padCount": 3,
+      "euclideanMstMm": 90.64781225186374
+    },
+    {
+      "net": "SINK_6",
+      "padCount": 3,
+      "euclideanMstMm": 90.64781225186374
+    },
+    {
+      "net": "SINK_3",
+      "padCount": 3,
+      "euclideanMstMm": 90.64781225186373
+    },
+    {
+      "net": "ZONE_5",
+      "padCount": 2,
+      "euclideanMstMm": 81.68836184211311
+    },
+    {
+      "net": "ZONE_6",
+      "padCount": 2,
+      "euclideanMstMm": 76.93700049549112
+    },
+    {
+      "net": "START8",
+      "padCount": 2,
+      "euclideanMstMm": 57.90712355170822
+    },
+    {
+      "net": "START2",
+      "padCount": 2,
+      "euclideanMstMm": 47.66763862110646
+    },
+    {
+      "net": "SERVICE_RX",
+      "padCount": 2,
+      "euclideanMstMm": 46.100999999999985
+    },
+    {
+      "net": "SERVICE_TX",
+      "padCount": 2,
+      "euclideanMstMm": 41.10752714622469
+    }
+  ]
+}

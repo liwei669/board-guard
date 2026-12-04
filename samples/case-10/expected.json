@@ -1,0 +1,18 @@
+{
+  "caseId": "case-10",
+  "defects": [],
+  "cleanParts": [
+    "J1001",
+    "R1001",
+    "R1002",
+    "C1001"
+  ],
+  "notes": "Exactly one deliberate change is declared. cleanParts names unaltered intended connections, not independently measured hardware. Electrical symptoms are engineering predictions; no fabricated board was measured. No detector or model review was run.",
+  "pcbDefects": [
+    {
+      "kind": "drc-violation",
+      "where": "C1002.2 / track 3f2930b067b02dec",
+      "observed": "A top-copper SUPPLY_5V spur, object 3f2930b067b02dec, approaches the VSS pad C1002.2, object a7441ef1ab4c2650e14. Its 6 mil track runs from (1429.1,472.4) to (1463.55,472.4) mil. The native editor reports exactly one local Safe Spacing item; all schematic/PCB pin assignments still agree."
+    }
+  ]
+}

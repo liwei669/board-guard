@@ -1,0 +1,31 @@
+{
+  "rails": {
+    "VSS": 0,
+    "LOGIC_3V3": 3.3,
+    "AUX_5V": 5
+  },
+  "conditions": "Nominal externally regulated supplies as declared; 25 C. Half duplex 3.3 V RS485 link controller with MCU service and power connectors.",
+  "reviewScope": {
+    "components": [
+      "IC601",
+      "J601",
+      "J602",
+      "R601",
+      "C601",
+      "C602",
+      "C603",
+      "R602",
+      "R603",
+      "R604",
+      "SW601",
+      "SW602",
+      "IC610",
+      "C610",
+      "R610",
+      "J610",
+      "R611",
+      "R612",
+      "C604"
+    ]
+  }
+}

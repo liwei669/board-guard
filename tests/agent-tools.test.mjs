@@ -10,8 +10,11 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 test('agent tools expose the fixed case set', async () => {
   const result = listCases();
-  assert.equal(result.count, 4);
-  assert.deepEqual(result.cases.map(item => item.caseId), ['case-01', 'case-02', 'case-03', 'case-04']);
+  // case-01…04 是最初的拟合案例；case-06…08 是外部独立交付并过了整板可信门的案例。
+  // case-05 有 REPAIR_REQUIRES_REVIEW，case-09/10 属 PCB 侧，只登记在定位命中门里。
+  assert.equal(result.count, 7);
+  assert.deepEqual(result.cases.map(item => item.caseId),
+    ['case-01', 'case-02', 'case-03', 'case-04', 'case-06', 'case-07', 'case-08']);
 });
 
 test('agent tools can run a deterministic case without a model', async () => {
@@ -79,7 +82,7 @@ test('MCP stdio server initializes, lists tools, and calls one', async () => {
     });
     assert.equal(called.result.isError, false);
     const parsed = JSON.parse(called.result.content[0].text);
-    assert.equal(parsed.count, 4);
+    assert.equal(parsed.count, 7);
 
     const checked = await request('tools/call', {
       name: 'boardguard_check_case',

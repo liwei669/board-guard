@@ -1,0 +1,16 @@
+{
+  "rails": {
+    "VSS": 0,
+    "SUPPLY_5V": 5
+  },
+  "conditions": "Nominal externally regulated supplies as declared; 25 C. Passive external contact input divider and low-pass filter.",
+  "reviewScope": {
+    "components": [
+      "J901",
+      "R901",
+      "R902",
+      "C901",
+      "C902"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "caseId": "case-07",
+  "defects": [
+    {
+      "where": "IC711.4",
+      "net": "VSS",
+      "observed": "IC710 and IC711 are TMP102AIDRLR on the same SENSOR_SDA and SENSOR_SCL networks, with 4.7 kohm pull-ups to LOGIC_3V3. Both pin 4 ADD0 pins are on VSS. IC711.4 changed from LOGIC_3V3 to VSS; the resulting seven-bit addresses are both 0x48 instead of 0x48 and 0x49.",
+      "whyHardToSee": "Each address strap is a valid documented connection in isolation; the collision appears only when the two straps and the shared bus are considered together."
+    }
+  ],
+  "cleanParts": [
+    "R710",
+    "R711",
+    "C710",
+    "C711"
+  ],
+  "notes": "Exactly one deliberate change is declared. cleanParts names unaltered intended connections, not independently measured hardware. Electrical symptoms are engineering predictions; no fabricated board was measured. No detector or model review was run."
+}

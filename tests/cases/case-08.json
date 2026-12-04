@@ -1,0 +1,8 @@
+{
+  "id": "case-08",
+  "title": "电平转换器方向脚接反",
+  "input": "samples/case-08/input/final.schematic.netlist.json",
+  "config": "samples/case-08/review.json",
+  "expected": "tests/expected/case-08.json",
+  "provenance": "samples/case-08/provenance.json"
+}

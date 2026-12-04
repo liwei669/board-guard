@@ -1,0 +1,18 @@
+{
+  "caseId": "case-08",
+  "defects": [
+    {
+      "where": "IC810.5",
+      "net": "VSS",
+      "observed": "IC810 is SN74LVC1T45DBVR. VCCA is LOGIC_3V3, VCCB is AUX_5V, A is PIXEL_DATA from IC801.18, and B is PIXEL_5V through R810 to D810 DIN. Pin 5 DIR is tied to VSS; the original connection was LOGIC_3V3.",
+      "whyHardToSee": "Both translator supply rails and data destinations are plausible; the wrong direction is visible only after tracing A/B destinations and checking the DIR truth table."
+    }
+  ],
+  "cleanParts": [
+    "C810",
+    "C811",
+    "C812",
+    "R810"
+  ],
+  "notes": "Exactly one deliberate change is declared. cleanParts names unaltered intended connections, not independently measured hardware. Electrical symptoms are engineering predictions; no fabricated board was measured. No detector or model review was run."
+}

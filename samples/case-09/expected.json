@@ -1,0 +1,17 @@
+{
+  "caseId": "case-09",
+  "defects": [],
+  "cleanParts": [
+    "J901",
+    "R901",
+    "R902"
+  ],
+  "notes": "Exactly one deliberate change is declared. cleanParts names unaltered intended connections, not independently measured hardware. Electrical symptoms are engineering predictions; no fabricated board was measured. No detector or model review was run.",
+  "pcbDefects": [
+    {
+      "kind": "netlist-mismatch",
+      "where": "C901.1",
+      "observed": "C901.1 is FILTER_IN in the native schematic netlist, but SUPPLY_5V in the native PCB netlist. Only this pad assignment differs; original FILTER_IN copper remains in place."
+    }
+  ]
+}

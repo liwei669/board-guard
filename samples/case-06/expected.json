@@ -1,0 +1,17 @@
+{
+  "caseId": "case-06",
+  "defects": [
+    {
+      "where": "IC610.2",
+      "net": "LOGIC_3V3",
+      "observed": "IC610 is SP3485EN-L/TR. Its pin 2 RE# is directly on LOGIC_3V3 (3.3 V). Pin 3 DE remains on LINK_CONTROL with a 10 kohm pull-down R610 and MCU drive. Only pin 2 moved from LINK_CONTROL to LOGIC_3V3.",
+      "whyHardToSee": "The receive-enable and transmit-enable wires look like ordinary labelled control stubs; identifying the effect requires following both stubs and checking their opposite active levels."
+    }
+  ],
+  "cleanParts": [
+    "J601",
+    "R610",
+    "C610"
+  ],
+  "notes": "Exactly one deliberate change is declared. cleanParts names unaltered intended connections, not independently measured hardware. Electrical symptoms are engineering predictions; no fabricated board was measured. No detector or model review was run."
+}

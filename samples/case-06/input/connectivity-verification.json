@@ -1,0 +1,26 @@
+{
+  "caseId": "case-06",
+  "method": "Compare Designator and pinInfoMap from actual native exports; no detector execution",
+  "baselineComponentCount": 19,
+  "finalComponentCount": 19,
+  "componentPropertyChanges": [],
+  "schematicChanges": {
+    "added": [],
+    "removed": [],
+    "pins": [
+      {
+        "ref": "IC610",
+        "pin": "2",
+        "before": "LINK_CONTROL",
+        "after": "LOGIC_3V3"
+      }
+    ]
+  },
+  "baselineSchematicVsPcb": null,
+  "finalSchematicVsPcb": null,
+  "finalPages": [
+    "P1"
+  ],
+  "finalSchematicDrcItems": 0,
+  "finalPcbDrcItems": null
+}

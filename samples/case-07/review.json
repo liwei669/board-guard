@@ -1,0 +1,35 @@
+{
+  "rails": {
+    "VSS": 0,
+    "LOGIC_3V3": 3.3,
+    "AUX_5V": 5
+  },
+  "conditions": "Nominal externally regulated supplies as declared; 25 C. Two enclosure temperature channels sharing a 3.3 V I2C bus.",
+  "reviewScope": {
+    "components": [
+      "IC701",
+      "J701",
+      "J702",
+      "R701",
+      "C701",
+      "C702",
+      "C703",
+      "R702",
+      "R703",
+      "R704",
+      "SW701",
+      "SW702",
+      "C704",
+      "IC710",
+      "C710",
+      "IC711",
+      "C711",
+      "R710",
+      "R711"
+    ]
+  },
+  "rules": [
+    "I2C_ADDRESS_CONFLICT"
+  ],
+  "note": "仓库侧适配：交付的 config.json 只有 rails/conditions/reviewScope，没有 rules；这里在不改交付文件的前提下显式声明本案例要检验的规则。"
+}

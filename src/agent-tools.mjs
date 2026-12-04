@@ -113,12 +113,12 @@ export const TOOLS = [
   },
   {
     name: 'boardguard_list_cases',
-    description: '列出仓库内的固定测试案例 case-01…case-04。',
+    description: `列出仓库内的固定测试案例（tests/cases 下当前 ${listCases().count} 个）。`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'boardguard_list_rules',
-    description: '列出 BoardGuard 当前支持的九条确定性审查规则。',
+    description: `列出 BoardGuard 当前支持的 ${SUPPORTED_RULES.length} 条确定性审查规则。`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {

@@ -1,0 +1,93 @@
+{
+  "caseId": "case-07",
+  "files": [
+    {
+      "path": "config.json",
+      "sha256": "5f58bda80195590cb1577da0b129d7a5efbc8e1ee822ed6201dd973f5b8e4f6a",
+      "bytes": 529
+    },
+    {
+      "path": "expected.json",
+      "sha256": "c8c98b6c161fae18a81e5c25f870e4d4706b6d00dccd4b8322e92e0bc729a878",
+      "bytes": 903
+    },
+    {
+      "path": "input/baseline.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/baseline.schematic.netlist.json",
+      "sha256": "cf69e6bfee49710adcbaa7943bc3778001640d76783e4518d2b122211f0bdb46",
+      "bytes": 71296
+    },
+    {
+      "path": "input/connection-change.json",
+      "sha256": "bb726009a9069648446b6c5aeeea231a16d34e7f49c0bf113878135682bae7f9",
+      "bytes": 727
+    },
+    {
+      "path": "input/connectivity-verification.json",
+      "sha256": "8689108bee7e032d3970030d89b0d9a8378ce873778a5687918d6fc7fb7f7405",
+      "bytes": 575
+    },
+    {
+      "path": "input/final.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/final.schematic.netlist.json",
+      "sha256": "b95724babce037f39c6c5cd2ee579ed7c8fdcc2a6c35dd0b1b6e749b03d0e0ae",
+      "bytes": 71290
+    },
+    {
+      "path": "input/format-validation.json",
+      "sha256": "c627bae7fbe86fcb348493b45fb43782a49436edf22f2fbd228805bffc485e35",
+      "bytes": 11156
+    },
+    {
+      "path": "input/reopen.md",
+      "sha256": "5bd2b47d9908b9478bf2c4d10340418838915787f97818590513b56501d3a33b",
+      "bytes": 2170
+    },
+    {
+      "path": "input/reopened.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/reopened.schematic.netlist.json",
+      "sha256": "b95724babce037f39c6c5cd2ee579ed7c8fdcc2a6c35dd0b1b6e749b03d0e0ae",
+      "bytes": 71290
+    },
+    {
+      "path": "input/sch/circuit/circuit.ecfg",
+      "sha256": "7cbcbf394a5d960eb2a806ed56c33f457f3b51eb9da484c14c5172d33d9eb7bc",
+      "bytes": 289
+    },
+    {
+      "path": "input/sch/circuit/p1.esch2",
+      "sha256": "6420a8388c0a7f14c015685957df6da84ce2f5570958c5426f7599a399423916",
+      "bytes": 591151
+    },
+    {
+      "path": "input/thermal-console.eprj3",
+      "sha256": "68800a3d83a39e477d2c879f2242458a6c79c588d077e1bd2dd26561057d93b3",
+      "bytes": 1374
+    },
+    {
+      "path": "provenance.md",
+      "sha256": "0f2f069b75e5324addc4a2a54c1cc74beda39f26b2deba86418f6ea73d45d042",
+      "bytes": 3702
+    },
+    {
+      "path": "README.md",
+      "sha256": "c1e806fc03a97801815cec3ccbd3b828859f4dcf284402951870d6f7102f2fbf",
+      "bytes": 1472
+    }
+  ],
+  "source": "Independently authored native JLCEDA Pro circuit with deliberately constructed validation scenario; real native exports, no synthetic netlist fragments",
+  "synthesised": true,
+  "entry": "input/thermal-console.eprj3"
+}

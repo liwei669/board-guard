@@ -1,0 +1,93 @@
+{
+  "caseId": "layout-optimizable",
+  "files": [
+    {
+      "path": "exhibit-dimmer.eprj3",
+      "sha256": "fa62fb95d99d79a0b51139c60bcc196521f8e68f84b5c86fc7a46ac562dbd7b6",
+      "bytes": 2371
+    },
+    {
+      "path": "input/airwire-length-estimates.json",
+      "sha256": "08611bcb8dc698acfee5dc4eb597f3290f003c4bcd0ecd79de42be944a8d71cc",
+      "bytes": 3408
+    },
+    {
+      "path": "input/baseline.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/baseline.schematic.netlist.json",
+      "sha256": "c51de5df25fe78f63361b78b5adfc673de89eba82ee304a7a15d536278983adc",
+      "bytes": 155555
+    },
+    {
+      "path": "input/connectivity-verification.json",
+      "sha256": "c01101a31bada74f6eaa5197809b6ece10bceaf7a7da35caffc8309913682e54",
+      "bytes": 334
+    },
+    {
+      "path": "input/format-validation.json",
+      "sha256": "b0e732c8ad87293149327422c0f447d9581c0adbaf39dc9850368308c6b63272",
+      "bytes": 25873
+    },
+    {
+      "path": "input/placement.json",
+      "sha256": "4920e41f40bf217a06dc57e415b2c83d94d64740164ad06ec5af8f52f9b4daa9",
+      "bytes": 25573
+    },
+    {
+      "path": "input/reopen.md",
+      "sha256": "fbf224788f08ba43a00d3229299c877f783d73ecfced25233495c192f8bb1257",
+      "bytes": 1134
+    },
+    {
+      "path": "input/reopened.pcb.drc.json",
+      "sha256": "baafef07bc1d6543f719f15025c82f6a01c6e345925e8c34179c05007d435dc7",
+      "bytes": 51257
+    },
+    {
+      "path": "input/reopened.pcb.netlist.json",
+      "sha256": "44e73f12417d8d962e12aa10b0e8dfec78eb99c6e7143c6ffcb517b01b0ec8b0",
+      "bytes": 108470
+    },
+    {
+      "path": "input/reopened.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/reopened.schematic.netlist.json",
+      "sha256": "e8b49d4aa4ba7e57653f70e174e773127d5ef61d310371506c3a53fc6afc0cf8",
+      "bytes": 155555
+    },
+    {
+      "path": "pcb/pcb1.epcb2",
+      "sha256": "48a9914df17d507d57a764687f8430950b93622ac4c3d7771aac7db37a9c1731",
+      "bytes": 500265
+    },
+    {
+      "path": "provenance.md",
+      "sha256": "e68f3b1079a10e8989f198e4f7f46abc64acd00fa318c9b20b18bad738f1e6fc",
+      "bytes": 3722
+    },
+    {
+      "path": "README.md",
+      "sha256": "b63b19a4cf8deea9cabd48acda3cb30ad3439cd873ad32f6f1103b5d3b34e03b",
+      "bytes": 2289
+    },
+    {
+      "path": "sch/Schematic1_1/p1.esch2",
+      "sha256": "7330271f3af2faf70ab94a15ca5566ebea44b1ec7206b7f8224ab4369e51b493",
+      "bytes": 1055465
+    },
+    {
+      "path": "sch/Schematic1_1/schematic1_1.ecfg",
+      "sha256": "011fbd621d34c59e402fbbba13cddc6b99b7a4e70f3f3092816f619438e656d2",
+      "bytes": 308
+    }
+  ],
+  "source": "Independently authored native JLCEDA Pro circuit with deliberately constructed validation scenario; real native exports, no synthetic netlist fragments",
+  "synthesised": true,
+  "entry": "exhibit-dimmer.eprj3"
+}

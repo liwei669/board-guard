@@ -1,0 +1,18 @@
+{
+  "entry": "case-10",
+  "author": "external Codex（独立验证作者；本仓库未参与样例与缺陷位置设计）",
+  "deliveredAt": "2026-12-04",
+  "sourceDir": "external-delivery/validation-samples/case-10",
+  "importPolicy": "逐字节复制；交付目录里的每个文件都按 manifest.json 记录的 sha256/字节数复核后才进入仓库。",
+  "manifest": {
+    "file": "manifest.json",
+    "sha256": "1b0a4731411fffed7b818cc6d46b7ffdba2d50497cef6cf0253c974c03f7dbaf",
+    "files": 25,
+    "payloadBytes": 378768
+  },
+  "deliveredFiles": {
+    "config.json": "c4cd011061e37789427fb17db6fb8d2ee18cbdb17f5d7bc04c84a8c1982beb85",
+    "expected.json": "addab9261f4217eca5edc176f6401384c4d1636fa21a8ffbab6c2609fce48434"
+  },
+  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。"
+}

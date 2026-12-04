@@ -1,0 +1,427 @@
+{
+  "pathFlagAttempt": {
+    "command": "lceda-pro format validate --path <project>",
+    "exitCode": 1,
+    "stderr": "Error: (root): must have required property 'file'\nINTERNAL: Command dispatch failed before reaching the client runtime (see stderr)",
+    "returned": {
+      "ok": false,
+      "error": {
+        "code": "INTERNAL",
+        "message": "Command dispatch failed before reaching the client runtime (see stderr)"
+      }
+    }
+  },
+  "reports": [
+    {
+      "file": "input/sch/circuit/circuit.ecfg",
+      "command": "lceda-pro format validate --file input/sch/circuit/circuit.ecfg",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "input": {
+            "kind": "file",
+            "bytes": 305,
+            "records": 2,
+            "bom": false,
+            "crlf": false,
+            "path": "input/sch/circuit/circuit.ecfg"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "02372e23a5a6b4c2",
+              "docType": "SCH",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 1
+            }
+          ],
+          "summary": {
+            "error": 0,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "REF_UNVERIFIABLE": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "info",
+              "code": "REF_UNVERIFIABLE",
+              "message": "META.board=\"f82b97901bba7379\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+              "field": "board",
+              "value": "f82b97901bba7379",
+              "docIndex": 0,
+              "docUuid": "02372e23a5a6b4c2",
+              "docType": "SCH",
+              "recordIndex": 1,
+              "fileLine": 2,
+              "offset": 193,
+              "type": "META",
+              "id": "META"
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 212
+      },
+      "stderr": ""
+    },
+    {
+      "file": "input/sch/circuit/p1.esch2",
+      "command": "lceda-pro format validate --file input/sch/circuit/p1.esch2",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "input": {
+            "kind": "file",
+            "bytes": 633474,
+            "records": 2976,
+            "bom": false,
+            "crlf": false,
+            "path": "input/sch/circuit/p1.esch2"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "19ef83b22aedc595",
+              "docType": "SYMBOL",
+              "records": 274,
+              "atoms": 273,
+              "deleted": false,
+              "startLine": 1
+            },
+            {
+              "index": 1,
+              "uuid": "5b2933488b359bc1",
+              "docType": "SYMBOL",
+              "records": 25,
+              "atoms": 24,
+              "deleted": false,
+              "startLine": 275
+            },
+            {
+              "index": 2,
+              "uuid": "c88d80603fc7a93d",
+              "docType": "SYMBOL",
+              "records": 18,
+              "atoms": 17,
+              "deleted": false,
+              "startLine": 300
+            },
+            {
+              "index": 3,
+              "uuid": "f9690de509aadf74",
+              "docType": "SYMBOL",
+              "records": 23,
+              "atoms": 22,
+              "deleted": false,
+              "startLine": 318
+            },
+            {
+              "index": 4,
+              "uuid": "98a6d1dd9e5b800c",
+              "docType": "SYMBOL",
+              "records": 23,
+              "atoms": 22,
+              "deleted": false,
+              "startLine": 341
+            },
+            {
+              "index": 5,
+              "uuid": "8319ff994d1a2f30",
+              "docType": "SYMBOL",
+              "records": 23,
+              "atoms": 22,
+              "deleted": false,
+              "startLine": 364
+            },
+            {
+              "index": 6,
+              "uuid": "974c8a6c8a4727f8",
+              "docType": "SYMBOL",
+              "records": 36,
+              "atoms": 35,
+              "deleted": false,
+              "startLine": 387
+            },
+            {
+              "index": 7,
+              "uuid": "6590501eb31834dc",
+              "docType": "SYMBOL",
+              "records": 18,
+              "atoms": 17,
+              "deleted": false,
+              "startLine": 423
+            },
+            {
+              "index": 8,
+              "uuid": "f6a08a6e9fd3955c",
+              "docType": "SYMBOL",
+              "records": 18,
+              "atoms": 17,
+              "deleted": false,
+              "startLine": 441
+            },
+            {
+              "index": 9,
+              "uuid": "c508fc668da5f115",
+              "docType": "SYMBOL",
+              "records": 25,
+              "atoms": 24,
+              "deleted": false,
+              "startLine": 459
+            },
+            {
+              "index": 10,
+              "uuid": "b0b1dee2379fc806",
+              "docType": "FOOTPRINT",
+              "records": 166,
+              "atoms": 165,
+              "deleted": false,
+              "startLine": 484
+            },
+            {
+              "index": 11,
+              "uuid": "88ec499400ebb9d9",
+              "docType": "FOOTPRINT",
+              "records": 132,
+              "atoms": 131,
+              "deleted": false,
+              "startLine": 650
+            },
+            {
+              "index": 12,
+              "uuid": "73064c4814ff09cb",
+              "docType": "FOOTPRINT",
+              "records": 45,
+              "atoms": 44,
+              "deleted": false,
+              "startLine": 782
+            },
+            {
+              "index": 13,
+              "uuid": "dc733c192b1de216",
+              "docType": "FOOTPRINT",
+              "records": 46,
+              "atoms": 45,
+              "deleted": false,
+              "startLine": 827
+            },
+            {
+              "index": 14,
+              "uuid": "9090afdba5f149e2",
+              "docType": "FOOTPRINT",
+              "records": 48,
+              "atoms": 47,
+              "deleted": false,
+              "startLine": 873
+            },
+            {
+              "index": 15,
+              "uuid": "ab7696aa11a26f99",
+              "docType": "FOOTPRINT",
+              "records": 55,
+              "atoms": 54,
+              "deleted": false,
+              "startLine": 921
+            },
+            {
+              "index": 16,
+              "uuid": "f7067c65d21ba3da",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 976
+            },
+            {
+              "index": 17,
+              "uuid": "71ebe12e0b445b61",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 978
+            },
+            {
+              "index": 18,
+              "uuid": "4dcd9034139cda15",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 980
+            },
+            {
+              "index": 19,
+              "uuid": "98703c3e5cd6ba19",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 982
+            },
+            {
+              "index": 20,
+              "uuid": "31df3678ba09672c",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 984
+            },
+            {
+              "index": 21,
+              "uuid": "7f5208341c1ecc27",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 986
+            },
+            {
+              "index": 22,
+              "uuid": "2b7b5fdb65acf198",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 988
+            },
+            {
+              "index": 23,
+              "uuid": "042b40df02282455",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 990
+            },
+            {
+              "index": 24,
+              "uuid": "047cf9e1012c6a90",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 992
+            },
+            {
+              "index": 25,
+              "uuid": "729edd91c637e758",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 994
+            },
+            {
+              "index": 26,
+              "uuid": "7b2990af7d19f323",
+              "docType": "SCH_PAGE",
+              "records": 1981,
+              "atoms": 788,
+              "deleted": false,
+              "startLine": 996
+            }
+          ],
+          "summary": {
+            "error": 0,
+            "warning": 1,
+            "info": 1,
+            "byCode": {
+              "COMPANION_MISSING": 1,
+              "REF_UNVERIFIABLE": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "warning",
+              "code": "COMPANION_MISSING",
+              "message": "SCH_PAGE 文档段缺少 CANVAS",
+              "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+              "docIndex": 26,
+              "docUuid": "7b2990af7d19f323",
+              "docType": "SCH_PAGE"
+            },
+            {
+              "severity": "info",
+              "code": "REF_UNVERIFIABLE",
+              "message": "META.schematic=\"02372e23a5a6b4c2\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+              "field": "schematic",
+              "value": "02372e23a5a6b4c2",
+              "docIndex": 26,
+              "docUuid": "7b2990af7d19f323",
+              "docType": "SCH_PAGE",
+              "recordIndex": 996,
+              "fileLine": 997,
+              "offset": 302034,
+              "type": "META",
+              "id": "META"
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 246
+      },
+      "stderr": ""
+    },
+    {
+      "file": "input/supply-console.eprj3",
+      "command": "lceda-pro format validate --file input/supply-console.eprj3",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": false,
+          "input": {
+            "kind": "file",
+            "bytes": 2110,
+            "records": 1,
+            "bom": false,
+            "crlf": false,
+            "path": "input/supply-console.eprj3"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "",
+              "docType": "",
+              "records": 1,
+              "atoms": 0,
+              "deleted": false,
+              "startLine": 1
+            }
+          ],
+          "summary": {
+            "error": 1,
+            "warning": 0,
+            "info": 0,
+            "byCode": {
+              "UNSUPPORTED_FORMAT": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "error",
+              "code": "UNSUPPORTED_FORMAT",
+              "message": "输入不是 eprj3 记录流：整份内容是单个 JSON（folder 清单等）",
+              "hint": "本校验器只处理 DOCHEAD 记录流（整工程/整文件导出，或工程目录下的 .esch2 / .epcb2 / .epan2 / .ecfg）。2.x 的 JSON 行格式，以及 .eprj3 这种 folder 清单（它只是索引，不含记录）不在校验范围内。",
+              "fileLine": 1,
+              "offset": 0
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 213
+      },
+      "stderr": ""
+    }
+  ]
+}

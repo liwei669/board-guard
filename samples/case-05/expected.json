@@ -1,0 +1,17 @@
+{
+  "caseId": "case-05",
+  "defects": [
+    {
+      "where": "IC501.12",
+      "net": "CONTACT_IN",
+      "observed": "IC501.12 (IO0) is on CONTACT_IN. R510 is 4.7 kohm from CONTACT_IN to AUX_5V (5 V); IC501.3 is supplied from LOGIC_3V3 (3.3 V). R510.1 changed from LOGIC_3V3 to AUX_5V.",
+      "whyHardToSee": "The resistor and MCU use short labelled stubs in different drawing areas; all stubs remain connected and their labels name the actual rails."
+    }
+  ],
+  "cleanParts": [
+    "J501",
+    "C501",
+    "SW501"
+  ],
+  "notes": "Exactly one deliberate change is declared. cleanParts names unaltered intended connections, not independently measured hardware. Electrical symptoms are engineering predictions; no fabricated board was measured. No detector or model review was run."
+}

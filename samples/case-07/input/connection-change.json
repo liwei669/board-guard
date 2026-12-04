@@ -1,0 +1,36 @@
+{
+  "diff": [
+    {
+      "ref": "IC711",
+      "pin": "4",
+      "before": "LOGIC_3V3",
+      "after": "VSS"
+    }
+  ],
+  "sourceUpdate": {
+    "ref": "IC711",
+    "pin": "4",
+    "before": "LOGIC_3V3",
+    "after": "VSS",
+    "pinName": "ADD0",
+    "removedWire": "5b2aad81e2631113",
+    "addedWire": "49bcf02c17e2cb1b",
+    "line": [
+      1240,
+      -820,
+      1325,
+      -820
+    ],
+    "page": "P1",
+    "saved": true,
+    "persisted": {
+      "ok": true,
+      "value": {
+        "waitedMs": 0,
+        "pendingDocs": []
+      }
+    }
+  },
+  "baselineSha256": "cf69e6bfee49710adcbaa7943bc3778001640d76783e4518d2b122211f0bdb46",
+  "reopenedSha256": "b95724babce037f39c6c5cd2ee579ed7c8fdcc2a6c35dd0b1b6e749b03d0e0ae"
+}

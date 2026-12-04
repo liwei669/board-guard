@@ -1,0 +1,25 @@
+{
+  "caseId": "case-07",
+  "expectedFindings": [
+    {
+      "rule": "I2C_ADDRESS_CONFLICT",
+      "components": [
+        "IC710",
+        "IC711"
+      ],
+      "address7Bit": "0x48"
+    }
+  ],
+  "reason": "独立交付的 expected.json 声明 IC711.4（ADD0）由 LOGIC_3V3 改接 VSS，两片 TMP102 的 7 位地址因此同为 0x48。该 finding 是总线级对象，没有 component/pin 字段，所以期望只钉到器件组合与地址，不虚构引脚字段。",
+  "evidence": {
+    "source": "samples/case-07/expected.json",
+    "sourceSha256": "c8c98b6c161fae18a81e5c25f870e4d4706b6d00dccd4b8322e92e0bc729a878",
+    "author": "external Codex",
+    "ruleEvidence": "profiles/parts.json TMP102 evidence"
+  },
+  "coverage": {
+    "components": 19,
+    "reviewedComponents": 19,
+    "skippedComponents": 0
+  }
+}

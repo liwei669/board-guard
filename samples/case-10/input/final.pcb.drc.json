@@ -1,0 +1,61 @@
+{
+  "state": "failed",
+  "totalCount": 1,
+  "failedItems": 0,
+  "violations": [
+    {
+      "ruleName": "copperThickness1oz",
+      "errorType": "Safe Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1466.0274499999996,
+        "y": 472.4
+      },
+      "obj1": "3f2930b067b02dec",
+      "obj1Type": "Track",
+      "obj2": "a7441ef1ab4c2650e14",
+      "obj2Type": "SMD Pad",
+      "explanation": "copperThickness1oz",
+      "minDistance": 0.19548999999998956,
+      "clearance": 0.59843,
+      "globalIndex": "err0"
+    }
+  ],
+  "checkedAt": 1796375939846,
+  "groups": [
+    {
+      "name": "Clearance Error",
+      "count": 1
+    },
+    {
+      "name": "Clearance Error in the same footprint",
+      "count": 0
+    },
+    {
+      "name": "Physical Error",
+      "count": 0
+    },
+    {
+      "name": "Differential Pair Error",
+      "count": 0
+    },
+    {
+      "name": "Connection Error",
+      "count": 0
+    },
+    {
+      "name": "Netlist Error",
+      "count": 0
+    },
+    {
+      "name": "Panel Interference",
+      "count": 0
+    },
+    {
+      "name": "Creepage Error",
+      "count": 0
+    }
+  ]
+}

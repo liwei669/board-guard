@@ -1,0 +1,29 @@
+{
+  "rails": {
+    "VSS": 0,
+    "LOGIC_3V3": 3.3,
+    "AUX_5V": 5
+  },
+  "conditions": "Nominal externally regulated supplies as declared; 25 C. Contact input console with an externally regulated 3.3 V logic input and 5 V auxiliary input.",
+  "reviewScope": {
+    "components": [
+      "IC501",
+      "J501",
+      "J502",
+      "R501",
+      "C501",
+      "C502",
+      "C503",
+      "R502",
+      "R503",
+      "R504",
+      "SW501",
+      "SW502",
+      "R510",
+      "J510",
+      "C510",
+      "R511",
+      "D510"
+    ]
+  }
+}

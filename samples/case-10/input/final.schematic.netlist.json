@@ -1,0 +1,384 @@
+{
+    "version": "2.0.0",
+    "projectId": "e5cca58964b62f305ea606d91cb5cdd46d9510891c95971bc4941cc06da96288",
+    "components": {
+        "gge1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "cd1f1d1d67d12ad5",
+                "Footprint": "e97c24e815afa8e5",
+                "PCB Layer": "Default",
+                "Symbol": "1912fdeb1af1a35c",
+                "Designator": "J1001",
+                "Channel ID": "$1I2",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "={Manufacturer Part}",
+                "Height Above Board": "10mm",
+                "Operating Temperature": "-30℃~+120℃",
+                "Wire Gauge - mm2": "1.5",
+                "Wire Gauge - AWG": "14~22",
+                "Voltage Rating (Max)": "250V",
+                "Current Rating": "17A",
+                "Screw Specification": "M2.5",
+                "Number of PINs Per Row": "3",
+                "Number of Rows": "1",
+                "Number of Pins": "3P",
+                "Mounting Type": "直插",
+                "Color": "蓝色",
+                "Pitch": "5mm",
+                "Number of Positions or Pins": "1x3P",
+                "3D Model Transform": "614.172,299.21594,0,0,0,0,11.811,7.874,-137.795",
+                "3D Model Title": "CONN-TH_3P-P5.00_KF301-5.0-3P",
+                "3D Model": "2925e0e8017c4abe9cb2b91c4652d991",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/KF301-5.0-3P/481500.html",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "插件,P=5mm",
+                "Manufacturer Part": "KF301-5.0-3P",
+                "Manufacturer": "KEFA(科发)",
+                "Supplier Part": "C474882",
+                "LCSC Part Name": "1x3P 5mm 直插 排数:1 每排P数:3",
+                "Unique ID": "gge1",
+                "DeviceName": "KF301-5.0-3P",
+                "FootprintName": "CONN-TH_3P-P5.00_KF301-5.0-3P"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SUPPLY_5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "ANALOG_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "VSS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                }
+            }
+        },
+        "gge2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "66a6a0159f891f2b",
+                "Footprint": "d6d494c45959e75f",
+                "PCB Layer": "Default",
+                "Symbol": "ad07ea0cd32238a3",
+                "Designator": "R1001",
+                "Channel ID": "$1I3",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "={Value}",
+                "Operating Temperature": "-55℃~+155℃",
+                "Temperature Coefficient": "±100ppm/℃",
+                "Voltage-Supply(Max)": "75V",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±1%",
+                "Value": "10kΩ",
+                "Type": "厚膜电阻",
+                "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+                "3D Model Title": "R0603",
+                "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "0603WAF1002T5E",
+                "Manufacturer": "UNI-ROYAL(厚声)",
+                "Supplier Part": "C25804",
+                "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+                "Unique ID": "gge2",
+                "DeviceName": "0603WAF1002T5E",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SUPPLY_5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "ANALOG_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "66a6a0159f891f2b",
+                "Footprint": "d6d494c45959e75f",
+                "PCB Layer": "Default",
+                "Symbol": "ad07ea0cd32238a3",
+                "Designator": "R1002",
+                "Channel ID": "$1I4",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "={Value}",
+                "Operating Temperature": "-55℃~+155℃",
+                "Temperature Coefficient": "±100ppm/℃",
+                "Voltage-Supply(Max)": "75V",
+                "Power(Watts)": "100mW",
+                "Tolerance": "±1%",
+                "Value": "10kΩ",
+                "Type": "厚膜电阻",
+                "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+                "3D Model Title": "R0603",
+                "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+                "JLCPCB Part Class": "Basic Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "0603WAF1002T5E",
+                "Manufacturer": "UNI-ROYAL(厚声)",
+                "Supplier Part": "C25804",
+                "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+                "Unique ID": "gge3",
+                "DeviceName": "0603WAF1002T5E",
+                "FootprintName": "R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "ANALOG_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "VSS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "11b175e83ea4e862",
+                "Footprint": "6b18407b4be60125",
+                "PCB Layer": "Default",
+                "Symbol": "3f59c199bacefbde",
+                "Designator": "C1001",
+                "Channel ID": "$1I5",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rating": "50V",
+                "Tolerance": "±10%",
+                "Value": "100nF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/CL10B104KB8NNNC/1943.html",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "CL10B104KB8NNNC",
+                "Manufacturer": "SAMSUNG(三星)",
+                "Supplier Part": "C1591",
+                "LCSC Part Name": "100nF ±10% 50V",
+                "Unique ID": "gge4",
+                "DeviceName": "CL10B104KB8NNNC",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "ANALOG_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "VSS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "gge5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "11b175e83ea4e862",
+                "Footprint": "6b18407b4be60125",
+                "PCB Layer": "Default",
+                "Symbol": "3f59c199bacefbde",
+                "Designator": "C1002",
+                "Channel ID": "$1I6",
+                "Group ID": "",
+                "Reuse Block": "",
+                "Description": "",
+                "Name": "={Value}",
+                "Temperature Coefficient": "X7R",
+                "Voltage Rating": "50V",
+                "Tolerance": "±10%",
+                "Value": "100nF",
+                "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+                "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+                "3D Model": "ac125912035d415993ca9572d50418b1",
+                "Supplier": "LCSC",
+                "Datasheet": "https://item.szlcsc.com/datasheet/CL10B104KB8NNNC/1943.html",
+                "JLCPCB Part Class": "Extended Part",
+                "Supplier Footprint": "0603",
+                "Manufacturer Part": "CL10B104KB8NNNC",
+                "Manufacturer": "SAMSUNG(三星)",
+                "Supplier Part": "C1591",
+                "LCSC Part Name": "100nF ±10% 50V",
+                "Unique ID": "gge5",
+                "DeviceName": "CL10B104KB8NNNC",
+                "FootprintName": "C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SUPPLY_5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "VSS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "SUPPLY_5V": {
+                "net": "SUPPLY_5V",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "ANALOG_OUT": {
+                "net": "ANALOG_OUT",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "VSS": {
+                "net": "VSS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}

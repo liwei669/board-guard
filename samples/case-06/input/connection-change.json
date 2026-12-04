@@ -1,0 +1,36 @@
+{
+  "diff": [
+    {
+      "ref": "IC610",
+      "pin": "2",
+      "before": "LINK_CONTROL",
+      "after": "LOGIC_3V3"
+    }
+  ],
+  "sourceUpdate": {
+    "ref": "IC610",
+    "pin": "2",
+    "before": "LINK_CONTROL",
+    "after": "LOGIC_3V3",
+    "pinName": "RE#",
+    "removedWire": "18a01b490b30ad80",
+    "addedWire": "24f20620e5156a6d",
+    "line": [
+      1445,
+      -595,
+      1360,
+      -595
+    ],
+    "page": "P1",
+    "saved": true,
+    "persisted": {
+      "ok": true,
+      "value": {
+        "waitedMs": 0,
+        "pendingDocs": []
+      }
+    }
+  },
+  "baselineSha256": "894143ca87df1d05c13de5990a835e45c58bb69df7bc9c7d68b4d348131bb81c",
+  "reopenedSha256": "9753a485b8402a7e888bea6cb6b6b679dba415227398dd0e152a04c3defb9efd"
+}

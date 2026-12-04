@@ -1,0 +1,15 @@
+{
+  "entry": "layout-optimizable",
+  "author": "external Codex（独立验证作者；本仓库未参与样例与缺陷位置设计）",
+  "deliveredAt": "2026-12-04",
+  "sourceDir": "external-delivery/validation-samples/layout-optimizable",
+  "importPolicy": "逐字节复制；交付目录里的每个文件都按 manifest.json 记录的 sha256/字节数复核后才进入仓库。",
+  "manifest": {
+    "file": "manifest.json",
+    "sha256": "063f84bf219739fceed7ae9200e08a1c4e0a07c34bcf04c8488711b60d5568bd",
+    "files": 17,
+    "payloadBytes": 2091583
+  },
+  "deliveredFiles": {},
+  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。"
+}

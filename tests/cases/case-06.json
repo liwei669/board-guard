@@ -1,0 +1,8 @@
+{
+  "id": "case-06",
+  "title": "收发器接收使能被硬接无效电平",
+  "input": "samples/case-06/input/final.schematic.netlist.json",
+  "config": "samples/case-06/review.json",
+  "expected": "tests/expected/case-06.json",
+  "provenance": "samples/case-06/provenance.json"
+}

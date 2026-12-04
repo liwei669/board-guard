@@ -1,0 +1,77 @@
+[
+  {
+    "id": "case-05",
+    "kind": "schematic-audit",
+    "sample": "samples/case-05",
+    "input": "input/final.schematic.netlist.json",
+    "config": "review.json",
+    "declaredLocation": "IC501.12",
+    "expectFindings": [
+      { "rule": "PULLUP_RAIL_TOO_HIGH", "component": "IC501", "pin": "12", "signalNet": "CONTACT_IN", "resistor": "R510", "railNet": "AUX_5V" }
+    ],
+    "allowedUnverified": ["REPAIR_REQUIRES_REVIEW"],
+    "note": "该案例还会报 REPAIR_REQUIRES_REVIEW（总线上还有其他参与者，不给自动改值建议）。整板可信门要求 unverified 为空，所以它只进定位命中门，不进 check-case。"
+  },
+  {
+    "id": "case-06",
+    "kind": "schematic-audit",
+    "sample": "samples/case-06",
+    "input": "input/final.schematic.netlist.json",
+    "config": "review.json",
+    "declaredLocation": "IC610.2",
+    "expectFindings": [{ "rule": "TRANSCEIVER_ENABLE_STRAPPED", "component": "IC610", "pin": "2" }]
+  },
+  {
+    "id": "case-07",
+    "kind": "schematic-audit",
+    "sample": "samples/case-07",
+    "input": "input/final.schematic.netlist.json",
+    "config": "review.json",
+    "declaredLocation": "IC711.4",
+    "expectFindings": [{ "rule": "I2C_ADDRESS_CONFLICT", "address7Bit": "0x48" }]
+  },
+  {
+    "id": "case-08",
+    "kind": "schematic-audit",
+    "sample": "samples/case-08",
+    "input": "input/final.schematic.netlist.json",
+    "config": "review.json",
+    "declaredLocation": "IC810.5",
+    "expectFindings": [{ "rule": "TRANSLATOR_DIRECTION_STRAPPED", "component": "IC810", "pin": "5" }]
+  },
+  {
+    "id": "case-09",
+    "kind": "netlist-diff",
+    "sample": "samples/case-09",
+    "schematic": "input/final.schematic.netlist.json",
+    "pcb": "input/final.pcb.netlist.json",
+    "declaredLocation": "C901.1",
+    "expectFindings": [
+      { "rule": "PCB_NET_MISMATCH", "component": "C901", "pin": "1", "schematicNet": "FILTER_IN", "pcbNet": "SUPPLY_5V" }
+    ],
+    "tolerateExtra": true,
+    "note": "按网络签名逐引脚比较，同一根改错的线会牵出该网络上多个引脚；声明缺陷只有一处，所以允许额外条目，根因条目必须在。"
+  },
+  {
+    "id": "case-10",
+    "kind": "native-drc",
+    "sample": "samples/case-10",
+    "drc": "input/final.pcb.drc.json",
+    "declaredLocation": "间距违规（走线 vs SMD 焊盘）",
+    "expect": { "minTotal": 1 },
+    "expectItems": [{ "errorType": "Safe Spacing", "obj2Type": "SMD Pad" }],
+    "note": "原生 DRC 透传：本仓库不自造间距判定，只核对交付的 DRC 报告里确实有声明的那一项。"
+  },
+  {
+    "id": "layout-optimizable",
+    "kind": "native-drc",
+    "sample": "samples/layout-optimizable",
+    "drc": "input/reopened.pcb.drc.json",
+    "pcbNetlist": "input/reopened.pcb.netlist.json",
+    "expectCounts": { "components": 49, "nets": 33 },
+    "expect": { "totalCount": 157 },
+    "expectItems": [{ "errorType": "No Connection" }],
+    "declaredLocation": "未布线工程（49 器件 / 33 网络 / 0 走线过孔铺铜）",
+    "note": "这是一块没布线的板子：157 项全部是 No Connection。它用于验证布局规划链路可用，不能被当成 DRC 闭环样本。"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "rails": {
+    "VSS": 0,
+    "LOGIC_3V3": 3.3,
+    "AUX_5V": 5
+  },
+  "conditions": "Nominal externally regulated supplies as declared; 25 C. MCU controlled 5 V exhibit status pixel, with a dual-supply translator.",
+  "reviewScope": {
+    "components": [
+      "IC801",
+      "J801",
+      "J802",
+      "R801",
+      "C801",
+      "C802",
+      "C803",
+      "R802",
+      "R803",
+      "R804",
+      "SW801",
+      "SW802",
+      "C804",
+      "IC810",
+      "D810",
+      "C810",
+      "C811",
+      "C812",
+      "R810",
+      "R811"
+    ]
+  }
+}

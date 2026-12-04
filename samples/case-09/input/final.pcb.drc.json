@@ -1,0 +1,105 @@
+{
+  "state": "failed",
+  "totalCount": 4,
+  "failedItems": 0,
+  "violations": [
+    {
+      "ruleName": "copperThickness1oz",
+      "errorType": "Safe Spacing",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1429.181,
+        "y": 984.29
+      },
+      "obj1": "264dcb59b50611fb",
+      "obj1Type": "Track",
+      "obj2": "28444be0fbd9546ae15",
+      "obj2Type": "SMD Pad",
+      "explanation": "copperThickness1oz",
+      "minDistance": 0,
+      "clearance": 0.59843,
+      "globalIndex": "err0"
+    },
+    {
+      "ruleName": "Common",
+      "errorType": "No Connection",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1429.1328999999998,
+        "y": 472.4409
+      },
+      "obj1": "e6f53f54789c0fb6e15",
+      "obj1Type": "SMD Pad",
+      "explanation": "Common",
+      "globalIndex": "err2"
+    },
+    {
+      "ruleName": "Common",
+      "errorType": "No Connection",
+      "layerIds": [
+        1
+      ],
+      "position": {
+        "x": 1429.1328999999998,
+        "y": 984.252
+      },
+      "obj1": "28444be0fbd9546ae15",
+      "obj1Type": "SMD Pad",
+      "explanation": "Common",
+      "globalIndex": "err3"
+    },
+    {
+      "ruleName": "Import Changes",
+      "errorType": "Netlist Error",
+      "layerIds": [],
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "obj1": "",
+      "obj1Type": "Schematic Netlist",
+      "obj2Type": "PCB Netlist",
+      "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+      "globalIndex": "err1"
+    }
+  ],
+  "checkedAt": 1796375909362,
+  "groups": [
+    {
+      "name": "Clearance Error",
+      "count": 1
+    },
+    {
+      "name": "Clearance Error in the same footprint",
+      "count": 0
+    },
+    {
+      "name": "Physical Error",
+      "count": 0
+    },
+    {
+      "name": "Differential Pair Error",
+      "count": 0
+    },
+    {
+      "name": "Connection Error",
+      "count": 1
+    },
+    {
+      "name": "Netlist Error",
+      "count": 1
+    },
+    {
+      "name": "Panel Interference",
+      "count": 0
+    },
+    {
+      "name": "Creepage Error",
+      "count": 0
+    }
+  ]
+}

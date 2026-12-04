@@ -1,0 +1,24 @@
+{
+  "caseId": "case-08",
+  "expectedFindings": [
+    {
+      "rule": "TRANSLATOR_DIRECTION_STRAPPED",
+      "component": "IC810",
+      "pin": "5",
+      "pinName": "DIR",
+      "net": "VSS"
+    }
+  ],
+  "reason": "独立交付的 expected.json 声明 IC810.5（DIR）由 LOGIC_3V3 改接 VSS。A 侧（PIXEL_DATA）上有按 profile 建模的 ESP32 输出脚，DIR 接低却让器件按 B→A 搬运，故判定方向接反。",
+  "evidence": {
+    "source": "samples/case-08/expected.json",
+    "sourceSha256": "e47b7621da44a711922279b754b8840bb017d816c46d16e1734f346ebb4bf4ee",
+    "author": "external Codex",
+    "ruleEvidence": "profiles/parts.json SN74LVC1T45DBVR directionEvidence（TI SCES515N Table 7-1，第 14 页）"
+  },
+  "coverage": {
+    "components": 20,
+    "reviewedComponents": 20,
+    "skippedComponents": 0
+  }
+}

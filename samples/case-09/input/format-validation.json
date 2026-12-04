@@ -1,0 +1,489 @@
+{
+  "pathFlagAttempt": {
+    "command": "lceda-pro format validate --path <project>",
+    "exitCode": 1,
+    "stderr": "Error: (root): must have required property 'file'\nINTERNAL: Command dispatch failed before reaching the client runtime (see stderr)",
+    "returned": {
+      "ok": false,
+      "error": {
+        "code": "INTERNAL",
+        "message": "Command dispatch failed before reaching the client runtime (see stderr)"
+      }
+    }
+  },
+  "reports": [
+    {
+      "file": "input/filter-console.eprj3",
+      "command": "lceda-pro format validate --file input/filter-console.eprj3",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": false,
+          "input": {
+            "kind": "file",
+            "bytes": 2361,
+            "records": 1,
+            "bom": false,
+            "crlf": false,
+            "path": "input/filter-console.eprj3"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "",
+              "docType": "",
+              "records": 1,
+              "atoms": 0,
+              "deleted": false,
+              "startLine": 1
+            }
+          ],
+          "summary": {
+            "error": 1,
+            "warning": 0,
+            "info": 0,
+            "byCode": {
+              "UNSUPPORTED_FORMAT": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "error",
+              "code": "UNSUPPORTED_FORMAT",
+              "message": "输入不是 eprj3 记录流：整份内容是单个 JSON（folder 清单等）",
+              "hint": "本校验器只处理 DOCHEAD 记录流（整工程/整文件导出，或工程目录下的 .esch2 / .epcb2 / .epan2 / .ecfg）。2.x 的 JSON 行格式，以及 .eprj3 这种 folder 清单（它只是索引，不含记录）不在校验范围内。",
+              "fileLine": 1,
+              "offset": 0
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 198
+      },
+      "stderr": ""
+    },
+    {
+      "file": "input/pcb/pcb1.epcb2",
+      "command": "lceda-pro format validate --file input/pcb/pcb1.epcb2",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": false,
+          "input": {
+            "kind": "file",
+            "bytes": 129820,
+            "records": 521,
+            "bom": false,
+            "crlf": false,
+            "path": "input/pcb/pcb1.epcb2"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "e7d8baeafd87170d",
+              "docType": "SYMBOL",
+              "records": 25,
+              "atoms": 24,
+              "deleted": false,
+              "startLine": 1
+            },
+            {
+              "index": 1,
+              "uuid": "16fb1e33703fa913",
+              "docType": "SYMBOL",
+              "records": 18,
+              "atoms": 17,
+              "deleted": false,
+              "startLine": 26
+            },
+            {
+              "index": 2,
+              "uuid": "f25a96dfa09143a6",
+              "docType": "SYMBOL",
+              "records": 23,
+              "atoms": 22,
+              "deleted": false,
+              "startLine": 44
+            },
+            {
+              "index": 3,
+              "uuid": "ef7d788ca76b0618",
+              "docType": "FOOTPRINT",
+              "records": 132,
+              "atoms": 131,
+              "deleted": false,
+              "startLine": 67
+            },
+            {
+              "index": 4,
+              "uuid": "bee252bfa10fca15",
+              "docType": "FOOTPRINT",
+              "records": 45,
+              "atoms": 44,
+              "deleted": false,
+              "startLine": 199
+            },
+            {
+              "index": 5,
+              "uuid": "e682778e7a6f90cc",
+              "docType": "FOOTPRINT",
+              "records": 46,
+              "atoms": 45,
+              "deleted": false,
+              "startLine": 244
+            },
+            {
+              "index": 6,
+              "uuid": "de5e4bf3a8f00275",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 290
+            },
+            {
+              "index": 7,
+              "uuid": "8fa51b6c07c90f08",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 292
+            },
+            {
+              "index": 8,
+              "uuid": "55bb48a0cab31ad5",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 294
+            },
+            {
+              "index": 9,
+              "uuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "records": 226,
+              "atoms": 220,
+              "deleted": false,
+              "startLine": 296
+            }
+          ],
+          "summary": {
+            "error": 5,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "SCHEMA_REQUIRED": 5,
+              "REF_UNVERIFIABLE": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "error",
+              "code": "SCHEMA_REQUIRED",
+              "message": "缺少必填字段 \"preferenceConfig\"",
+              "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+              "field": "preferenceConfig",
+              "docIndex": 9,
+              "docUuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "recordIndex": 428,
+              "fileLine": 429,
+              "offset": 104545,
+              "type": "PREFERENCE",
+              "id": "PREFERENCE"
+            },
+            {
+              "severity": "error",
+              "code": "SCHEMA_REQUIRED",
+              "message": "缺少必填字段 \"display\"",
+              "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+              "field": "display",
+              "docIndex": 9,
+              "docUuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "recordIndex": 433,
+              "fileLine": 434,
+              "offset": 106516,
+              "type": "PRIMITIVE",
+              "id": "[\"PRIMITIVE\",\"DRC\",0]"
+            },
+            {
+              "severity": "error",
+              "code": "SCHEMA_REQUIRED",
+              "message": "缺少必填字段 \"display\"",
+              "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+              "field": "display",
+              "docIndex": 9,
+              "docUuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "recordIndex": 434,
+              "fileLine": 435,
+              "offset": 106605,
+              "type": "PRIMITIVE",
+              "id": "[\"PRIMITIVE\",\"PROHIBITEDREGION\",0]"
+            },
+            {
+              "severity": "error",
+              "code": "SCHEMA_REQUIRED",
+              "message": "缺少必填字段 \"display\"",
+              "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+              "field": "display",
+              "docIndex": 9,
+              "docUuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "recordIndex": 435,
+              "fileLine": 436,
+              "offset": 106707,
+              "type": "PRIMITIVE",
+              "id": "[\"PRIMITIVE\",\"BOARDSHAPE\",0]"
+            },
+            {
+              "severity": "error",
+              "code": "SCHEMA_REQUIRED",
+              "message": "缺少必填字段 \"display\"",
+              "expected": "该字段必填（类型里没有 ? 或 | undefined）",
+              "field": "display",
+              "docIndex": 9,
+              "docUuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "recordIndex": 436,
+              "fileLine": 437,
+              "offset": 106803,
+              "type": "PRIMITIVE",
+              "id": "[\"PRIMITIVE\",\"PARTITION\",0]"
+            },
+            {
+              "severity": "info",
+              "code": "REF_UNVERIFIABLE",
+              "message": "META.board=\"0ee747098fac2c76\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+              "field": "board",
+              "value": "0ee747098fac2c76",
+              "docIndex": 9,
+              "docUuid": "e3ef9e1d5f4d3451",
+              "docType": "PCB",
+              "recordIndex": 296,
+              "fileLine": 297,
+              "offset": 76272,
+              "type": "META",
+              "id": "META"
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 205
+      },
+      "stderr": ""
+    },
+    {
+      "file": "input/sch/Schematic1_1/p1.esch2",
+      "command": "lceda-pro format validate --file input/sch/Schematic1_1/p1.esch2",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "input": {
+            "kind": "file",
+            "bytes": 143377,
+            "records": 519,
+            "bom": false,
+            "crlf": false,
+            "path": "input/sch/Schematic1_1/p1.esch2"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "e7d8baeafd87170d",
+              "docType": "SYMBOL",
+              "records": 25,
+              "atoms": 24,
+              "deleted": false,
+              "startLine": 1
+            },
+            {
+              "index": 1,
+              "uuid": "16fb1e33703fa913",
+              "docType": "SYMBOL",
+              "records": 18,
+              "atoms": 17,
+              "deleted": false,
+              "startLine": 26
+            },
+            {
+              "index": 2,
+              "uuid": "f25a96dfa09143a6",
+              "docType": "SYMBOL",
+              "records": 23,
+              "atoms": 22,
+              "deleted": false,
+              "startLine": 44
+            },
+            {
+              "index": 3,
+              "uuid": "ef7d788ca76b0618",
+              "docType": "FOOTPRINT",
+              "records": 132,
+              "atoms": 131,
+              "deleted": false,
+              "startLine": 67
+            },
+            {
+              "index": 4,
+              "uuid": "bee252bfa10fca15",
+              "docType": "FOOTPRINT",
+              "records": 45,
+              "atoms": 44,
+              "deleted": false,
+              "startLine": 199
+            },
+            {
+              "index": 5,
+              "uuid": "e682778e7a6f90cc",
+              "docType": "FOOTPRINT",
+              "records": 46,
+              "atoms": 45,
+              "deleted": false,
+              "startLine": 244
+            },
+            {
+              "index": 6,
+              "uuid": "de5e4bf3a8f00275",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 290
+            },
+            {
+              "index": 7,
+              "uuid": "8fa51b6c07c90f08",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 292
+            },
+            {
+              "index": 8,
+              "uuid": "55bb48a0cab31ad5",
+              "docType": "DEVICE",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 294
+            },
+            {
+              "index": 9,
+              "uuid": "3fc205882584bcfa",
+              "docType": "SCH_PAGE",
+              "records": 224,
+              "atoms": 190,
+              "deleted": false,
+              "startLine": 296
+            }
+          ],
+          "summary": {
+            "error": 0,
+            "warning": 1,
+            "info": 1,
+            "byCode": {
+              "COMPANION_MISSING": 1,
+              "REF_UNVERIFIABLE": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "warning",
+              "code": "COMPANION_MISSING",
+              "message": "SCH_PAGE 文档段缺少 CANVAS",
+              "hint": "生成的格式应包含 DOCHEAD → CANVAS → 其他图元；缺 CANVAS 时编辑器使用缺省画布配置。",
+              "docIndex": 9,
+              "docUuid": "3fc205882584bcfa",
+              "docType": "SCH_PAGE"
+            },
+            {
+              "severity": "info",
+              "code": "REF_UNVERIFIABLE",
+              "message": "META.schematic=\"2a33a334115b3741\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+              "field": "schematic",
+              "value": "2a33a334115b3741",
+              "docIndex": 9,
+              "docUuid": "3fc205882584bcfa",
+              "docType": "SCH_PAGE",
+              "recordIndex": 296,
+              "fileLine": 297,
+              "offset": 76379,
+              "type": "META",
+              "id": "META"
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 205
+      },
+      "stderr": ""
+    },
+    {
+      "file": "input/sch/Schematic1_1/schematic1_1.ecfg",
+      "command": "lceda-pro format validate --file input/sch/Schematic1_1/schematic1_1.ecfg",
+      "exitCode": 0,
+      "result": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "input": {
+            "kind": "file",
+            "bytes": 308,
+            "records": 2,
+            "bom": false,
+            "crlf": false,
+            "path": "input/sch/Schematic1_1/schematic1_1.ecfg"
+          },
+          "docs": [
+            {
+              "index": 0,
+              "uuid": "2a33a334115b3741",
+              "docType": "SCH",
+              "records": 2,
+              "atoms": 1,
+              "deleted": false,
+              "startLine": 1
+            }
+          ],
+          "summary": {
+            "error": 0,
+            "warning": 0,
+            "info": 1,
+            "byCode": {
+              "REF_UNVERIFIABLE": 1
+            }
+          },
+          "problems": [
+            {
+              "severity": "info",
+              "code": "REF_UNVERIFIABLE",
+              "message": "META.board=\"0ee747098fac2c76\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+              "field": "board",
+              "value": "0ee747098fac2c76",
+              "docIndex": 0,
+              "docUuid": "2a33a334115b3741",
+              "docType": "SCH",
+              "recordIndex": 1,
+              "fileLine": 2,
+              "offset": 191,
+              "type": "META",
+              "id": "META"
+            }
+          ]
+        },
+        "logs": [],
+        "durationMs": 226
+      },
+      "stderr": ""
+    }
+  ]
+}

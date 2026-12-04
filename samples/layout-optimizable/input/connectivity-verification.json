@@ -1,0 +1,16 @@
+{
+  "method": "Compare real native schematic and PCB pin maps; count native PCB copper objects",
+  "components": 49,
+  "nets": 33,
+  "lines": 0,
+  "vias": 0,
+  "pours": 0,
+  "schematicVsPcb": {
+    "added": [],
+    "removed": [],
+    "pins": []
+  },
+  "schematicDrcItems": 0,
+  "pcbDrcItems": 157,
+  "allPcbItemsNoConnection": true
+}

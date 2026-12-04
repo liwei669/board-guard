@@ -1,0 +1,16 @@
+{
+  "rails": {
+    "VSS": 0,
+    "SUPPLY_5V": 5
+  },
+  "conditions": "Nominal externally regulated supplies as declared; 25 C. Passive analogue divider and low-pass filter with local supply decoupling.",
+  "reviewScope": {
+    "components": [
+      "J1001",
+      "R1001",
+      "R1002",
+      "C1001",
+      "C1002"
+    ]
+  }
+}

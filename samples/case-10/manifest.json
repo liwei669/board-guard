@@ -1,0 +1,133 @@
+{
+  "caseId": "case-10",
+  "files": [
+    {
+      "path": "config.json",
+      "sha256": "c4cd011061e37789427fb17db6fb8d2ee18cbdb17f5d7bc04c84a8c1982beb85",
+      "bytes": 329
+    },
+    {
+      "path": "expected.json",
+      "sha256": "addab9261f4217eca5edc176f6401384c4d1636fa21a8ffbab6c2609fce48434",
+      "bytes": 806
+    },
+    {
+      "path": "input/baseline.pcb.drc.json",
+      "sha256": "7d9f12684079bbab5ae22380f187d8e4aa735add89b51548284b5650a2e6d88f",
+      "bytes": 664
+    },
+    {
+      "path": "input/baseline.pcb.netlist.json",
+      "sha256": "03ce260042ab97ee31149b2df01bee0a60d994c79a002d31edd778954e524914",
+      "bytes": 10179
+    },
+    {
+      "path": "input/baseline.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/baseline.schematic.netlist.json",
+      "sha256": "f2ad7dde7da932d66e3e4ba59ab86c43f84545d13322f44356c350514956c3e9",
+      "bytes": 14080
+    },
+    {
+      "path": "input/connectivity-verification.json",
+      "sha256": "90905a81c638e772e025858b124740c9fe92e6ed46f198c4a048ac53d4bf6ff0",
+      "bytes": 555
+    },
+    {
+      "path": "input/divider-console.eprj3",
+      "sha256": "35e08deba5f8969679f096bf1af8ac9895ac455a71861ac0380e37d259e77321",
+      "bytes": 2485
+    },
+    {
+      "path": "input/final.pcb.drc.json",
+      "sha256": "6676042d864af0b1e9c3cb7e1855bb9e12d9ba9e2cd83e3ccdb7da2d6bf49f31",
+      "bytes": 1142
+    },
+    {
+      "path": "input/final.pcb.netlist.json",
+      "sha256": "03ce260042ab97ee31149b2df01bee0a60d994c79a002d31edd778954e524914",
+      "bytes": 10179
+    },
+    {
+      "path": "input/final.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/final.schematic.netlist.json",
+      "sha256": "f2ad7dde7da932d66e3e4ba59ab86c43f84545d13322f44356c350514956c3e9",
+      "bytes": 14080
+    },
+    {
+      "path": "input/format-validation.json",
+      "sha256": "185bc0cb07cd00fe0d08b68e75e576fbee57ad94452502164641bfdf28b26f25",
+      "bytes": 16224
+    },
+    {
+      "path": "input/panel/panel1.epan2",
+      "sha256": "8be1806b78d49a7cc8598580014b27b440e3c241719e5d384cf001ec12a9c149",
+      "bytes": 269
+    },
+    {
+      "path": "input/pcb-change.json",
+      "sha256": "000b30df502b7bd506cecb38fb400d6c2565f998a30210c72db5b6082817e1d9",
+      "bytes": 235
+    },
+    {
+      "path": "input/pcb/pcb1.epcb2",
+      "sha256": "cc14bdd3488eac99f1637ad24f612c025af0e5774accf9c6c94c985a12a3c0df",
+      "bytes": 130062
+    },
+    {
+      "path": "input/reopen.md",
+      "sha256": "cb44affcc54602b5b131fc42095d76970168a9a64e5c9e7ae77ab689c0e62f25",
+      "bytes": 2398
+    },
+    {
+      "path": "input/reopened.pcb.drc.json",
+      "sha256": "dd7294697d49735d3f4a6abe9df45d74b7e640ea5b0a6b31bdf47de58f0fa870",
+      "bytes": 1142
+    },
+    {
+      "path": "input/reopened.pcb.netlist.json",
+      "sha256": "03ce260042ab97ee31149b2df01bee0a60d994c79a002d31edd778954e524914",
+      "bytes": 10179
+    },
+    {
+      "path": "input/reopened.schematic.drc.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "input/reopened.schematic.netlist.json",
+      "sha256": "f2ad7dde7da932d66e3e4ba59ab86c43f84545d13322f44356c350514956c3e9",
+      "bytes": 14080
+    },
+    {
+      "path": "input/sch/Schematic1/p1.esch2",
+      "sha256": "d244fce31df7bc6b4d668e21e7f0161858ff978e54be1564935488b5b319a3b7",
+      "bytes": 143386
+    },
+    {
+      "path": "input/sch/Schematic1/schematic1.ecfg",
+      "sha256": "e704c4fafd4040eeccc7a52bd6c6b4b6099cc086510829e847735bd6dec9e504",
+      "bytes": 308
+    },
+    {
+      "path": "provenance.md",
+      "sha256": "544285b45aade178d410f6a5e86f4d2b1bb942627fc6671c3051e79a8d335fc5",
+      "bytes": 4551
+    },
+    {
+      "path": "README.md",
+      "sha256": "b61b1f62cbdf6a233e8f62fe7f558132bbe32dd9f09505470e14f3871f12ef8a",
+      "bytes": 1429
+    }
+  ],
+  "source": "Independently authored native JLCEDA Pro circuit with deliberately constructed validation scenario; real native exports, no synthetic netlist fragments",
+  "synthesised": true,
+  "entry": "input/divider-console.eprj3"
+}

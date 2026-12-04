@@ -1,0 +1,16 @@
+{
+  "kind": "copper-spur",
+  "object": "3f2930b067b02dec",
+  "net": "SUPPLY_5V",
+  "layer": 1,
+  "startMil": {
+    "x": 1429.1,
+    "y": 472.4
+  },
+  "endMil": {
+    "x": 1463.55,
+    "y": 472.4
+  },
+  "widthMil": 6,
+  "saved": true
+}

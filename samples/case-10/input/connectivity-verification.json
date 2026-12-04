@@ -1,0 +1,27 @@
+{
+  "caseId": "case-10",
+  "method": "Compare Designator and pinInfoMap from actual native exports; no detector execution",
+  "baselineComponentCount": 5,
+  "finalComponentCount": 5,
+  "componentPropertyChanges": [],
+  "schematicChanges": {
+    "added": [],
+    "removed": [],
+    "pins": []
+  },
+  "baselineSchematicVsPcb": {
+    "added": [],
+    "removed": [],
+    "pins": []
+  },
+  "finalSchematicVsPcb": {
+    "added": [],
+    "removed": [],
+    "pins": []
+  },
+  "finalPages": [
+    "P1"
+  ],
+  "finalSchematicDrcItems": 0,
+  "finalPcbDrcItems": 1
+}

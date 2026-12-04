@@ -1,0 +1,36 @@
+{
+  "diff": [
+    {
+      "ref": "IC810",
+      "pin": "5",
+      "before": "LOGIC_3V3",
+      "after": "VSS"
+    }
+  ],
+  "sourceUpdate": {
+    "ref": "IC810",
+    "pin": "5",
+    "before": "LOGIC_3V3",
+    "after": "VSS",
+    "pinName": "DIR",
+    "removedWire": "d112bfd9cee8f49c",
+    "addedWire": "55a2abea5d7b8a3f",
+    "line": [
+      630,
+      -810,
+      715,
+      -810
+    ],
+    "page": "P1",
+    "saved": true,
+    "persisted": {
+      "ok": true,
+      "value": {
+        "waitedMs": 0,
+        "pendingDocs": []
+      }
+    }
+  },
+  "baselineSha256": "6095cd667ea1f83b1db298af7b8b90ec2fe3be305ce15d0a4fca8d55740058b2",
+  "reopenedSha256": "960c5b3b93d27783c771bc5328e9d46b176cf86eaaba6732f4849b28f5512832"
+}
