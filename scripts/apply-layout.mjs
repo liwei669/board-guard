@@ -32,14 +32,14 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { auditLayout, buildLayoutModel, parseEpcb2 } from '../src/layout-audit.mjs';
+import { auditLayout, buildLayoutModel, designatorsFromNetlist, parseEpcb2 } from '../src/layout-audit.mjs';
 import { DEFAULT_OPTIONS, computeCopperCarry, judgeLayoutResult, planMoves } from '../src/layout-plan.mjs';
 import { diffNetlists } from '../src/pcb-diff.mjs';
 
 const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
 
 function parseArgs(argv) {
-  const args = { project: null, out: null, options: { ...DEFAULT_OPTIONS }, policy: 'carry', gate: 'strict', dryRun: false };
+  const args = { project: null, out: null, netlist: null, options: { ...DEFAULT_OPTIONS }, policy: 'carry', gate: 'strict', dryRun: false };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (!token.startsWith('--')) { if (!args.project) args.project = token; continue; }
@@ -49,6 +49,7 @@ function parseArgs(argv) {
     if (key === 'policy') { args.policy = value; i += 1; continue; }
     if (key === 'gate') { args.gate = value; i += 1; continue; }
     if (key === 'dry-run') { args.dryRun = true; continue; }
+    if (key === 'netlist') { args.netlist = value; i += 1; continue; }
     const numeric = { 'max-moves': 'maxMoves', 'max-move': 'maxMove', 'min-move': 'minMove', clearance: 'clearance', 'edge-margin': 'edgeMargin' };
     if (numeric[key]) { args.options[numeric[key]] = Number(value); i += 1; continue; }
     throw new Error(`unknown option: ${token}`);
@@ -310,6 +311,16 @@ return out;
 // ---------------------------------------------------------------- 主流程
 
 const args = parseArgs(process.argv.slice(2));
+// 离线规划时 .epcb2 只有内部 Unique ID；给一块 PCB 网表就能把建议里的位号换成 R1001 这种。
+const layoutDesignators = (() => {
+  if (!args.netlist) return new Map();
+  try {
+    return designatorsFromNetlist(readFileSync(args.netlist, 'utf8'));
+  } catch (error) {
+    console.error(      `--netlist 读取失败（${args.netlist}）：${error.message}；位号将退回 .epcb2 内部 ID`);
+    return new Map();
+  }
+})();
 const project = resolve(args.project);
 const outDir = resolve(args.out || join('out/layout-apply', timestamp()));
 const copyDir = join(outDir, 'project');
@@ -330,8 +341,8 @@ for (const file of pcbFiles) {
   const name = basename(file, '.epcb2');
   const text = readFileSync(file, 'utf8');
   const records = parseEpcb2(text);
-  const audit = auditLayout(text);
-  const model = buildLayoutModel(text);
+  const audit = auditLayout(text, { designators: layoutDesignators });
+  const model = buildLayoutModel(text, { designators: layoutDesignators });
   const plan = planMoves({
     pads: model.pads,
     components: model.components,
@@ -450,7 +461,8 @@ const afterAudits = [];
 for (const item of plans) {
   const file = join(copyDir, item.file);
   const text = readFileSync(file, 'utf8');
-  const audit = auditLayout(text);
+  const afterDesignators = designatorsFromNetlist(verify?.find(pcb => pcb.name === item.pcb)?.netlist || '');
+  const audit = auditLayout(text, { designators: afterDesignators.size ? afterDesignators : layoutDesignators });
   afterAudits.push({
     pcb: item.pcb,
     sha256After: sha256(text),

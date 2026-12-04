@@ -22,7 +22,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { auditNetlist } from '../src/audit.mjs';
 import { summarizeNetlist, pickPrimarySheet } from '../src/netlist-set.mjs';
 import { diffNetlists } from '../src/pcb-diff.mjs';
-import { auditLayout } from '../src/layout-audit.mjs';
+import { auditLayout, designatorsFromNetlist } from '../src/layout-audit.mjs';
 
 const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
 const project = process.argv[2];
@@ -239,10 +239,18 @@ const pcbReports = (work.pcbs || []).map(item => {
   };
 });
 
+// PCB 网表的组件 key 就是 .epcb2 里的 Unique ID，用它把内部 ID 换成人能读的位号。
+const pcbDesignators = new Map();
+for (const text of pcbTexts.values()) {
+  for (const [id, designator] of designatorsFromNetlist(text)) {
+    if (!pcbDesignators.has(id)) pcbDesignators.set(id, designator);
+  }
+}
+
 const layoutReports = [];
 for (const file of findPcbFiles(project)) {
   try {
-    const audit = auditLayout(readFileSync(file, 'utf8'));
+    const audit = auditLayout(readFileSync(file, 'utf8'), { designators: pcbDesignators });
     layoutReports.push({
       file: relative(dirname(resolve(project)), file).replace(/\\/g, '/'),
       ...audit,

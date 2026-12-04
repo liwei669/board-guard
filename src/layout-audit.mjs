@@ -46,7 +46,48 @@ function rotate(x, y, degrees) {
   return { x: x * cos - y * sin, y: x * sin + y * cos };
 }
 
-function buildModel(records) {
+// 真实工程的 `.epcb2` 里 `attrs["Unique ID"]` 是编辑器内部 ID（`gge43`、`ic_C1`），
+// 不是 `R1001` 这种位号。位号在 PCB 网表的 `props.Designator` 里，网表组件 key 正好就是
+// 这个 unique id，所以优先用网表映射，其次才退回 `.epcb2` 自带的字段。
+const DESIGNATOR_PATTERN = /^[A-Z]{1,3}\d{1,4}$/;
+
+export function designatorsFromNetlist(netlistText) {
+  const map = new Map();
+  let parsed = null;
+  try {
+    parsed = JSON.parse(String(netlistText || '').replace(/^\uFEFF/, ''));
+  } catch {
+    return map;
+  }
+  for (const [id, component] of Object.entries(parsed?.components ?? {})) {
+    const designator = component?.props?.Designator;
+    if (designator) map.set(String(id), String(designator));
+  }
+  return map;
+}
+
+function resolveDesignator(attrs, device, id, designators) {
+  const uniqueId = String(attrs['Unique ID'] ?? '');
+  const candidates = [
+    // 网表组件 key 是 `attrs["Unique ID"]`；旧版本也可能直接用记录 id。
+    designators?.get(uniqueId),
+    designators?.get(String(id)),
+    attrs.Designator,
+    uniqueId,
+    device.name,
+  ];
+  for (const candidate of candidates) {
+    const text = String(candidate ?? '').trim();
+    if (DESIGNATOR_PATTERN.test(text)) return text;
+  }
+  for (const candidate of candidates) {
+    const text = String(candidate ?? '').trim();
+    if (text) return text;
+  }
+  return String(id);
+}
+
+function buildModel(records, designators = new Map()) {
   const components = new Map();
   const pads = new Map();
 
@@ -57,7 +98,7 @@ function buildModel(records) {
       const device = parseJson(attrs.DeviceName, {}) || {};
       components.set(String(record.id), {
         id: String(record.id),
-        designator: attrs['Unique ID'] || attrs.Designator || device.name || String(record.id),
+        designator: resolveDesignator(attrs, device, record.id, designators),
         name: device.name || '',
         x: Number(data.x) || 0,
         y: Number(data.y) || 0,
@@ -118,8 +159,8 @@ function buildModel(records) {
  * 供写回计划复用的模型构建：器件 + 绝对坐标焊盘 + 网络分组。
  * @param {string} text `.epcb2` 文本
  */
-export function buildLayoutModel(text) {
-  return buildModel(parseEpcb2(text));
+export function buildLayoutModel(text, options = {}) {
+  return buildModel(parseEpcb2(text), options.designators ?? new Map());
 }
 
 function mstEdges(pads) {
@@ -253,7 +294,7 @@ function movedNets(model, suggestions) {
  */
 export function auditLayout(text, options = {}) {
   const records = parseEpcb2(text);
-  const model = buildModel(records);
+  const model = buildModel(records, options.designators ?? new Map());
   const rows = netMetrics(model.nets);
   const signalRows = rows.filter(row => !isPowerNet(row.net));
   const beforeLength = rows.reduce((sum, row) => sum + row.length, 0);
