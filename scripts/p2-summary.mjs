@@ -116,7 +116,7 @@ const totals = {
 const summary = {
   generatedAt: new Date().toISOString(),
   method: '同一套 12 条确定性规则（README 默认全集），没有关规则、没有用 reviewScope 缩小范围；每块板只声明图纸/作者能证明的轨。',
-  caveat: 'findings 只统计 12 条规则命中的电气缺陷。三块第三方板 0 个器件命中电气 profile，它们的 0 命中不构成误报率证据；可引用的口径是「在已建模器件上跑完的确定性检查次数里 0 误报」。',
+  caveat: 'findings 只统计 12 条规则命中的电气缺陷。三块第三方板这轮分别只有 1 / 2 / 3 个器件命中电气 profile（CH224K 因 VDD 未声明成电源轨而是 0 次检查），它们的 0 命中只在这些已建模器件上算证据，不构成整板误报率；可引用的口径是「在已建模器件上跑完的确定性检查次数里 0 误报」。',
   source: { registry: boardsPath, note: '每行都由对应报告重算；报告缺失时脚本报错，不做兜底。' },
   totals,
   rows,
