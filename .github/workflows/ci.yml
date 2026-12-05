@@ -1,0 +1,21 @@
+﻿name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  offline:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 离线回归（不需要嘉立创EDA）
+        run: node --test
+      - name: 证据复演（存档样例，不需要 EDA）
+        run: node scripts/verify-demo.mjs
+      - name: 定位命中门
+        run: node scripts/check-detection.mjs

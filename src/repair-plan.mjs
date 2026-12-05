@@ -4,19 +4,25 @@
 // 方案文件是纯数据 + 人读的 Markdown；执行由 agent-run --apply 完成，且会校验工程清单哈希，
 // 工程一变方案即失效，避免拿旧方案去改新板子。
 
+import { findingKey } from './agent-loop.mjs';
+
 const RULE_ADVICE = {
   PULLUP_RAIL_TOO_HIGH: '把上拉电阻接回器件允许的电源轨（如 3V3），或改用允许该电压的器件 / 加电平转换。',
-  ENABLE_PIN_FLOATING: '给使能脚加上拉或下拉到确定电平，或接到控制器 GPIO。',
-  ENABLE_PIN_TIED_OFF: '去掉把使能脚下拉锁死的电阻，或改接有效电平。',
-  TRANSCEIVER_ENABLE_INVALID: '把收发器使能脚改接有效电平，不要硬接无效电平。',
-  LEVEL_SHIFTER_DIRECTION_REVERSED: '把电平转换器的方向脚接成与 A→B 信号方向一致的电平。',
-  MOSFET_GATE_DEFAULT_ON: '栅极增加下拉（或改接），保证上电默认关断。',
+  ENABLE_FLOATING: '给使能脚加上拉或下拉到确定电平，或接到控制器 GPIO。',
+  ENABLE_HELD_LOW: '确认该器件是否允许长期禁用；不允许时去掉把使能脚锁死在无效电平的电阻，改接有效电平。',
+  TRANSCEIVER_ENABLE_STRAPPED: '确认收发器是否必须工作；需要工作时把使能脚改接有效电平，不要硬接禁用电平。',
+  TRANSLATOR_DIRECTION_STRAPPED: '把电平转换器的方向脚接成与 A→B 信号方向一致的电平，或改由控制器驱动。',
+  GATE_DEFAULT_ON: '栅极增加下拉（或改接），保证上电默认关断；同时核对源极电位与驱动状态。',
   I2C_ADDRESS_CONFLICT: '把其中一个器件的地址脚改接另一电平（例如 0x48→0x49），消除总线地址冲突。',
-  I2C_MISSING_PULLUP: '在 SDA/SCL 上补 2.2–10 kΩ 上拉到器件允许的电源轨。',
-  CROSS_DOMAIN_OVER_VOLTAGE: '降低驱动侧电压，或加电平转换 / 分压后再进器件。',
-  INPUT_VIH_VIOLATION: '提高驱动高电平（换电源域或加电平转换），或换用 VIH 更低的器件。',
-  DUAL_RAIL_SUPPLY_UNPOWERED: '把该侧供电脚接到声明供电模式下的电源网络。',
-  RC_DELAY_CAP_NOT_GROUNDED: '把延时电容的另一端接到 0 V（GND）。',
+  I2C_PULLUP_MISSING: '在 SDA/SCL 上补 2.2–10 kΩ 上拉到器件允许的电源轨；若用外接/内部上拉，请在配置里声明。',
+  DRIVER_ABS_MAX: '降低驱动侧电压，或加电平转换 / 分压后再进器件；不要用 VDD 直接当带载 VOH。',
+  DRIVER_VIH_MIN: '提高驱动高电平（换电源域或加电平转换），或换用 VIH 更低的器件。',
+  POWER_RAIL_UNREACHABLE: '把该侧供电脚接到声明供电模式下的电源网络；若该模式不需要工作，请在配置里排除。',
+  ENABLE_DELAY_CAP_MISWIRED: '把延时电容的另一端接到 0 V（GND）；先确认该 RC 确实是上电延时用途。',
+  PCB_COMPONENT_MISSING: '原理图与 PCB 器件不一致：在 EDA 里重新同步封装/更新 PCB，再复查差异。',
+  PCB_NET_MISMATCH: '同一引脚在原理图与 PCB 的网络名不一致：核对是否改过网络名但未同步 PCB。',
+  PCB_PIN_MISSING: 'PCB 缺少该引脚的连接：检查封装焊盘映射并重新同步。',
+  PCB_PIN_EXTRA: 'PCB 多出该引脚的连接：检查误连或封装映射并重新同步。',
 };
 
 function adviceFor(rule) {
@@ -72,7 +78,7 @@ export function buildRepairPlan({ project, config, projectManifestDigest, config
     };
   });
   const needsHuman = findings
-    .filter(finding => !proposed.has(finding.findingKey || `${finding.rule}|${finding.component}|${finding.pin}`))
+    .filter(finding => !proposed.has(findingKey(finding)))
     .map(finding => ({
       rule: finding.rule || null,
       severity: finding.severity || null,
@@ -134,7 +140,16 @@ export function renderRepairPlanMarkdown(plan) {
       lines.push('');
       lines.push(`- 问题：${step.problem || '（见 finding）'}`);
       lines.push(`- 修改建议：${step.suggestion}`);
-      lines.push(`- 依据：${step.evidence?.publisher || '未知厂商'}《${step.evidence?.document || '未知文档'}》${step.evidence?.pinTable ? `，引脚表 ${step.evidence.pinTable.page} 页 ${step.evidence.pinTable.table}` : ''}${step.evidence?.url ? `，${step.evidence.url}` : ''}`);
+      const evidence = step.evidence || {};
+      lines.push(`- 依据：${evidence.publisher || '未知厂商'}《${evidence.document || '未知文档'}》${evidence.version ? `（${evidence.version}）` : ''}${evidence.url ? `，${evidence.url}` : ''}`);
+      const tableLabels = { pinTable: '引脚表', voltageTable: '电压表', addressTable: '地址表', timingTable: '时序表', currentTable: '电流表' };
+      for (const [key, label] of Object.entries(tableLabels)) {
+        const table = evidence[key];
+        if (!table || typeof table !== 'object') continue;
+        const where = [table.page ? `第 ${table.page} 页` : '', table.table || '', table.row ? `行 ${table.row}` : '', table.conditions || ''].filter(Boolean).join(' ');
+        lines.push(`  - ${label}：${where || '（未标注页码）'}`);
+      }
+      if (evidence.interpretation) lines.push(`  - 说明：${evidence.interpretation}`);
       if (step.qualification) lines.push(`- 适用范围：${step.qualification}`);
       lines.push(`- 复检要求：${step.expectedAfterCheck.join('；')}`);
       lines.push('');

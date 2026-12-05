@@ -25,7 +25,7 @@ const candidate = {
 };
 const report = {
   audit: {
-    findings: [finding, { rule: 'I2C_MISSING_PULLUP', severity: 'error', component: 'U2', pin: '3', pinName: 'SDA', message: 'SDA has no pull-up.' }],
+    findings: [finding, { rule: 'I2C_PULLUP_MISSING', severity: 'error', component: 'U2', pin: '3', pinName: 'SDA', message: 'SDA has no pull-up.' }],
     unverified: [{ rule: 'X', component: 'U9', pin: '1' }],
   },
 };
@@ -54,7 +54,7 @@ test('plan summarizes findings, proposals and human-only items', () => {
   assert.equal(built.steps[0].findingKey, 'PULLUP_RAIL_TOO_HIGH|U1|18');
   assert.equal(built.steps[0].action.toNet, '3V3');
   assert.match(built.steps[0].suggestion, /R1\.1/);
-  assert.equal(built.needsHuman[0].rule, 'I2C_MISSING_PULLUP');
+  assert.equal(built.needsHuman[0].rule, 'I2C_PULLUP_MISSING');
   assert.match(built.needsHuman[0].suggestion, /上拉/);
 });
 
@@ -82,5 +82,58 @@ test('rendered plan is human-readable and states the project was not modified', 
   assert.match(markdown, /修改建议/);
   assert.match(markdown, /--apply/);
   assert.match(markdown, /需人工判断/);
-  assert.match(markdown, /I2C_MISSING_PULLUP/);
+  assert.match(markdown, /I2C_PULLUP_MISSING/);
+});
+const RULES = [
+  'PULLUP_RAIL_TOO_HIGH', 'ENABLE_FLOATING', 'ENABLE_HELD_LOW', 'TRANSCEIVER_ENABLE_STRAPPED',
+  'TRANSLATOR_DIRECTION_STRAPPED', 'GATE_DEFAULT_ON', 'I2C_ADDRESS_CONFLICT', 'I2C_PULLUP_MISSING',
+  'DRIVER_ABS_MAX', 'DRIVER_VIH_MIN', 'POWER_RAIL_UNREACHABLE', 'ENABLE_DELAY_CAP_MISWIRED',
+];
+
+test('每条真实规则都有专属修改意见，不落入通用兜底', () => {
+  for (const rule of RULES) {
+    const built = plan({
+      report: { audit: { findings: [{ rule, component: 'U9', pin: '1', message: 'x' }], unverified: [] } },
+      candidates: [],
+    });
+    assert.equal(built.needsHuman.length, 1);
+    assert.doesNotMatch(built.needsHuman[0].suggestion, /没有通用建议/, rule);
+  }
+});
+
+test('多器件发现用统一 findingKey：同一问题不会既算可修又算需人工', () => {
+  const multi = {
+    rule: 'I2C_ADDRESS_CONFLICT',
+    key: 'I2C_ADDRESS_CONFLICT|U2,U3|4,7',
+    component: null,
+    pin: '',
+    message: 'U2 and U3 share address 0x48 on I2C1.',
+    evidence: { publisher: 'X', document: 'Y' },
+  };
+  const built = buildRepairPlan({
+    project: 'p', config: 'c', projectManifestDigest: 'a'.repeat(64), configSha256: 'b'.repeat(64),
+    report: { audit: { findings: [multi], unverified: [] } },
+    candidates: [{ finding: multi, findingKey: multi.key, action: { designator: 'U3', pin: '4', fromNet: 'GND', toNet: 'VCC' } }],
+    generatedAt: '2026-12-05T00:00:00.000Z',
+  });
+  assert.equal(built.summary.autoFixable, 1);
+  assert.equal(built.summary.needsHuman, 0);
+});
+
+test('方案展示真正支撑判定的电压表，而不只有引脚表', () => {
+  const withVoltage = {
+    ...finding,
+    evidence: {
+      ...finding.evidence,
+      voltageTable: { page: 21, table: '6-3', row: 'VIH', conditions: '3.3 V, 25 C' },
+    },
+  };
+  const built = plan({
+    report: { audit: { findings: [withVoltage], unverified: [] } },
+    candidates: [{ ...candidate, finding: withVoltage }],
+  });
+  const markdown = renderRepairPlanMarkdown(built);
+  assert.match(markdown, /电压表/);
+  assert.match(markdown, /第 21 页/);
+  assert.match(markdown, /行 VIH/);
 });

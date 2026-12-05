@@ -137,6 +137,38 @@ export function evaluateGate({ beforeReport, afterReport, candidate, beforeNetli
   checks.noNewFindings = { ok: newFindings.length === 0, newFindings: newFindings.map(finding => findingKey(finding)) };
   if (newFindings.length) reasons.push(`出现 ${newFindings.length} 条新电气发现`);
 
+  // 待确认项不能变多：修复不能以「把不确定藏起来/制造新的不确定」换通过。
+  const beforeUnverified = new Set((beforeReport?.audit?.unverified || []).map(findingKey));
+  const newUnverified = (afterReport?.audit?.unverified || []).filter(finding => !beforeUnverified.has(findingKey(finding)));
+  checks.noNewUnverified = { ok: newUnverified.length === 0, newUnverified: newUnverified.map(findingKey) };
+  if (newUnverified.length) reasons.push(`新增 ${newUnverified.length} 条待确认项`);
+
+  // 检查完整性：修改前有 DRC 数据、修改后却拿不到，视为检查失败，不能当 0 违规通过。
+  const beforePages = Array.isArray(beforeReport?.eda?.pages) ? beforeReport.eda.pages : null;
+  const afterPages = Array.isArray(afterReport?.eda?.pages) ? afterReport.eda.pages : null;
+  const drcDataComplete = !(beforePages && beforePages.length) || !!(afterPages && afterPages.length);
+  const drcKeys = pages => {
+    const keys = [];
+    for (const page of pages || []) {
+      for (const violation of page?.violations || []) {
+        const primitives = (violation?.primitives || [])
+          .map(primitive => primitive?.primitiveId || primitive?.name || '')
+          .sort()
+          .join(',');
+        keys.push([violation?.rule || '', violation?.type || '', primitives].join('|'));
+      }
+    }
+    return keys;
+  };
+  const beforeDrcKeys = drcKeys(beforePages);
+  const afterDrcKeys = drcKeys(afterPages);
+  const beforeDrcSet = new Set(beforeDrcKeys);
+  const newDrcViolations = afterDrcKeys.filter(key => !beforeDrcSet.has(key));
+  checks.drcComplete = { ok: drcDataComplete, beforePages: beforePages?.length ?? null, afterPages: afterPages?.length ?? null };
+  if (!drcDataComplete) reasons.push('修改后缺少 DRC 数据，检查不完整');
+  checks.noNewDrcViolations = { ok: newDrcViolations.length === 0, newViolations: [...new Set(newDrcViolations)] };
+  if (newDrcViolations.length) reasons.push(`出现 ${newDrcViolations.length} 条新 DRC 违规`);
+
   const expectedDelta = [{
     key: `${candidate.action.designator}.${candidate.action.pin}`,
     component: candidate.action.designator,
@@ -158,7 +190,8 @@ export function evaluateGate({ beforeReport, afterReport, candidate, beforeNetli
 
   const drcBefore = beforeReport?.eda ?? {};
   const drcAfter = afterReport?.eda ?? {};
-  const schematicDrcOk = (drcAfter.drcViolations ?? 0) <= (drcBefore.drcViolations ?? 0)
+  const schematicDrcOk = drcDataComplete
+    && (drcAfter.drcViolations ?? 0) <= (drcBefore.drcViolations ?? 0)
     && (drcAfter.drcItems ?? 0) <= (drcBefore.drcItems ?? 0);
   checks.schematicDrcNotWorse = {
     ok: schematicDrcOk,

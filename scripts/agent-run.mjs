@@ -32,9 +32,9 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { changePinNet, closeSessionsFor } from '../src/eda-write.mjs';
 import { evaluateGate, findingKey, findingLocation, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
 import { buildRepairPlan, renderRepairPlanMarkdown, verifyPlan } from '../src/repair-plan.mjs';
@@ -374,6 +374,23 @@ function main() {
     console.log(`[agent-run] 已确认方案：批准 ${plan.steps.length} 条修改`);
   }
 
+  // 输出路径与工程目录不允许互相包含：否则「清理副本」可能删到原工程，
+  // 或把报告/快照写进原工程目录，违背「原工程不动」。
+  const canonical = path => {
+    const normalized = resolve(path);
+    return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
+  };
+  const contains = (parent, child) => {
+    const p = canonical(parent);
+    const c = canonical(child);
+    return c === p || c.startsWith(`${p}${sep}`);
+  };
+  const realProjectRoot = existsSync(projectRoot) ? realpathSync(projectRoot) : projectRoot;
+  if (contains(realProjectRoot, outDir) || contains(outDir, realProjectRoot) || contains(realProjectRoot, projectDir) || contains(projectDir, realProjectRoot)) {
+    console.error(`输出目录与原工程目录重叠，拒绝执行（避免删除/写入原工程）：工程 ${realProjectRoot}，输出 ${resolve(outDir)}`);
+    return EXIT.FAILED;
+  }
+
   rmSync(projectDir, { recursive: true, force: true });
   cpSync(projectRoot, projectDir, { recursive: true });
 
@@ -447,7 +464,18 @@ function main() {
           break;
         }
 
-        const after = runReview(projectCopy, configAbs, join(outDir, `review-${stepIndex}`));
+        let after;
+        try {
+          after = runReview(projectCopy, configAbs, join(outDir, `review-${stepIndex}`));
+        } catch (error) {
+          step.writebackError = String(error?.message || error);
+          step.gate = { passed: false, reasons: ['写回后复检失败'], checks: {} };
+          steps.push(step);
+          restore(projectDir, snapshotPath);
+          console.error(`[agent-run] 写回后复检失败，已回滚该步：${step.writebackError}`);
+          stopReason = 'POST_WRITE_ERROR';
+          break;
+        }
         const gate = evaluateGate({
           beforeReport: report,
           afterReport: after.report,
@@ -552,7 +580,7 @@ function main() {
     else if (stopReason === 'GATE_REJECTED' || stopReason === 'WRITEBACK_FAILED') exitCode = EXIT.REJECTED;
     else if (stopReason === 'PLAN_READY' || stopReason === 'DRY_RUN') exitCode = EXIT.SOLVED;
     else if (stopReason === 'AWAITING_APPROVAL') exitCode = steps.some(step => step.accepted) ? EXIT.PARTIAL : EXIT.REVIEW_REQUIRED;
-    else if (stopReason === 'PLAN_MISMATCH') exitCode = EXIT.REJECTED;
+    else if (stopReason === 'PLAN_MISMATCH' || stopReason === 'POST_WRITE_ERROR') exitCode = EXIT.REJECTED;
 
     result.exitCode = exitCode;
     writeFileSync(join(outDir, 'agent-run.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
