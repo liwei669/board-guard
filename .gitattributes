@@ -10,6 +10,7 @@
 *.ecfg text eol=lf
 *.eprj3 text eol=lf
 *.enet text eol=lf
+docs/datasheets/*.pdf export-ignore
 *.png binary
 .gitattributes text eol=lf
 .gitignore text eol=lf
