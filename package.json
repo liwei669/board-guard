@@ -1,11 +1,13 @@
 {
   "name": "board-guard",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
   "description": "投板前的 AI 电路审查与修复 Agent：当前交付可复验的单场景验证内核",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "quickstart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/quickstart.ps1",
     "quickstart:sh": "bash scripts/quickstart.sh",
