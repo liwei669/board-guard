@@ -38,7 +38,59 @@ const argOf = name => {
 };
 
 try {
-  if (process.argv.includes('--list-providers')) {
+  if (process.argv.includes('--probe')) {
+    // 探针：任何 OpenAI 兼容端点都能用一条命令验证「key/端点/模型名」是否真能说话，
+    // 不跑案例、不写文件；成功退出 0，失败退出 1，未配置退出 2。
+    const providerId = argOf('--provider') || process.env.BOARDGUARD_PROVIDER || 'doubao';
+    const settings = resolveProvider(providerId, process.env, {
+      baseUrl: argOf('--base-url') ?? undefined,
+      model: argOf('--model') ?? undefined,
+    });
+    const providerInfo = {
+      id: settings.id,
+      name: settings.name,
+      vendor: settings.vendor,
+      countsAsVendor: settings.countsAsVendor,
+      baseUrl: settings.baseUrl,
+      model: settings.model,
+      configured: settings.configured,
+    };
+    if (!settings.configured) {
+      console.log(JSON.stringify({ ok: false, provider: providerInfo, missing: settings.missing, setup: setupHint(settings.id) }, null, 2));
+      process.exitCode = 2;
+    } else {
+      const startedAt = Date.now();
+      try {
+        const reply = await callDoubao({
+          messages: [{ role: 'user', content: '只回复严格 JSON：{"ok":true}，不要任何解释或代码围栏。' }],
+          model: settings.model,
+          apiKey: settings.apiKey,
+          baseUrl: settings.baseUrl,
+          maxTokens: 64,
+          disableThinking: settings.disableThinking,
+          timeoutMs: 30000,
+        });
+        console.log(JSON.stringify({
+          ok: true,
+          provider: providerInfo,
+          latencyMs: Date.now() - startedAt,
+          model: reply.model,
+          requestId: reply.requestId,
+          usage: reply.usage,
+          contentPreview: String(reply.content).slice(0, 200),
+        }, null, 2));
+        process.exitCode = 0;
+      } catch (error) {
+        console.log(JSON.stringify({
+          ok: false,
+          provider: providerInfo,
+          latencyMs: Date.now() - startedAt,
+          error: error.message,
+        }, null, 2));
+        process.exitCode = 1;
+      }
+    }
+  } else if (process.argv.includes('--list-providers')) {
     const reports = describeProviders(process.env).map(({ apiKey, ...rest }) => ({
       ...rest,
       setup: setupHint(rest.id),

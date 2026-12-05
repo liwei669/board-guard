@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { createServer } from 'node:http';
+
+import { callDoubao } from '../src/model/doubao.mjs';
 import {
   PROVIDERS,
   describeProviders,
@@ -123,4 +126,96 @@ test('providerReadiness 能区分厂商与兼容层', () => {
   assert.deepEqual(readiness.vendorReady, ['deepseek']);
   assert.deepEqual(readiness.readyIds.sort(), ['deepseek', 'relay']);
   assert.equal(providerIds().length, PROVIDERS.length);
+});
+
+// 下面几项证明「换一家厂商只需要换 baseUrl/model/key」：客户端不认厂商名，
+// 只发标准 OpenAI Chat Completions 请求；用本机 HTTP 服务模拟任意兼容端点。
+
+test('任意 OpenAI 兼容端点：标准请求、标准响应即可，不依赖厂商 SDK', async () => {
+  const seen = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      seen.push({ url: req.url, auth: req.headers.authorization, body: JSON.parse(body) });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'x-request-id': 'req-1' });
+      res.end(JSON.stringify({ model: 'any-model', choices: [{ message: { content: '{"summary":"ok","items":[],"limitations":[]}' } }], usage: { total_tokens: 7 } }));
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    const reply = await callDoubao({
+      messages: [{ role: 'user', content: 'hi' }],
+      model: 'any-model',
+      apiKey: 'sk-any',
+      baseUrl: `http://127.0.0.1:${port}/v1`,
+    });
+    assert.equal(reply.content, '{"summary":"ok","items":[],"limitations":[]}');
+    assert.equal(reply.model, 'any-model');
+    assert.equal(reply.usage.total_tokens, 7);
+    assert.equal(reply.requestId, 'req-1');
+    assert.equal(seen[0].url, '/v1/chat/completions');
+    assert.equal(seen[0].auth, 'Bearer sk-any');
+    assert.equal(seen[0].body.model, 'any-model');
+    assert.equal(seen[0].body.max_tokens, 2000, '默认预算不依赖厂商');
+    assert.equal(seen[0].body.enable_thinking, undefined, '不向不认识的端点塞私有字段');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('厂商私有开关是 opt-in：只有显式打开才带 enable_thinking', async () => {
+  let body;
+  const server = createServer((req, res) => {
+    let raw = '';
+    req.on('data', chunk => { raw += chunk; });
+    req.on('end', () => {
+      body = JSON.parse(raw);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    await callDoubao({ messages: [], model: 'm', apiKey: 'k', baseUrl: `http://127.0.0.1:${port}/v1`, disableThinking: true });
+    assert.equal(body.enable_thinking, false);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('端点报错时把状态码与正文带出来，方便用户自查 key/模型名', async () => {
+  const server = createServer((req, res) => {
+    res.writeHead(401, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: 'invalid api key' } }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    await assert.rejects(
+      () => callDoubao({ messages: [], model: 'm', apiKey: 'bad', baseUrl: `http://127.0.0.1:${port}/v1` }),
+      /HTTP 401.*invalid api key/s,
+    );
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('端点返回非 JSON 时明确报错，不吞掉内容', async () => {
+  const server = createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end('<html>gateway error</html>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    await assert.rejects(
+      () => callDoubao({ messages: [], model: 'm', apiKey: 'k', baseUrl: `http://127.0.0.1:${port}/v1` }),
+      /non-JSON.*gateway error/s,
+    );
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
 });
