@@ -260,9 +260,18 @@ test('a CH224K config pin pulled to 5 V exceeds the VDD+0.5 V input limit', () =
   assert.equal(finding.pullupVoltage, 5);
 });
 
-test('every profile datasheet copy exists and matches its recorded SHA-256', () => {
+test('every profile datasheet copy exists and matches its recorded SHA-256', t => {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const profiles = JSON.parse(readFileSync(new URL('../profiles/parts.json', import.meta.url), 'utf8')).parts;
+  // 精简发布包（网络差的人下载）不含 docs/datasheets/ 的手册 PDF：此时整组归档校验跳过；
+  // 只要有一份存在就必须全部存在且哈希全对，避免“缺一半”的坏包混过去。
+  const archived = profiles.filter(profile => /^docs\/datasheets\/.+\.pdf$/.test(profile.evidence?.localCopy || ''));
+  const missing = archived.filter(profile => !existsSync(fileURLToPath(new URL(`../${profile.evidence.localCopy}`, import.meta.url))));
+  if (archived.length > 0 && missing.length === archived.length) {
+    t.skip('精简包未包含 docs/datasheets/ 手册 PDF，跳过归档副本校验（完整包必须逐份校验）');
+    return;
+  }
+  assert.equal(missing.length, 0, `归档目录不完整，缺少：${missing.map(profile => profile.evidence.localCopy).join('、')}`);
   let checked = 0;
   for (const profile of profiles) {
     const evidence = profile.evidence || {};
