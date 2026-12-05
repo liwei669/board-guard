@@ -12,7 +12,7 @@
     "quickstart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/quickstart.ps1",
     "quickstart:sh": "bash scripts/quickstart.sh",
     "demo": "node scripts/replay-demo.mjs",
-    "test": "node scripts/test.mjs",
+    "test": "node scripts/run-regressions.mjs",
     "diagnose": "node scripts/diagnose.mjs",
     "verify": "node scripts/verify-demo.mjs",
     "case": "node scripts/check-case.mjs",

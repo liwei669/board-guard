@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 明确选择回归目录，避免本地 out/ 探针被 Node 自动发现成正式测试。
+// 明确选择回归目录；入口文件名也避开 Node 自动发现的 test.mjs 模式。
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
