@@ -1,0 +1,14 @@
+{
+  "projects": [
+    {
+      "label": "demo-pullup",
+      "project": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "config": "configs/demo.config.json"
+    },
+    {
+      "label": "intercom",
+      "project": "samples/real-projects/intercom/嘉立创工程.eprj3",
+      "config": "configs/intercom.config.json"
+    }
+  ]
+}
