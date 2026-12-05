@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 22
       - name: 离线回归（不需要嘉立创EDA）
-        run: node --test
+        run: npm test
       - name: 证据复演（存档样例，不需要 EDA）
         run: node scripts/verify-demo.mjs
       - name: 定位命中门

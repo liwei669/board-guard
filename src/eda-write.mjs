@@ -16,8 +16,24 @@ import { resolve } from 'node:path';
 
 const DEFAULT_CLI = 'C:/Program Files/lceda-pro/lceda-pro.exe';
 
+export function normalizeWireLine(line) {
+  const axis = (a, b, c, d) => (a === c || b === d) && (a !== c || b !== d);
+  const result = [];
+  for (const group of typeof line?.[0] === 'number' ? [line] : line || []) {
+    if (!Array.isArray(group) || group.length < 4 || group.length % 2 || !group.every(Number.isFinite)) throw new Error('导线坐标格式未核实');
+    const continuous = group.every((_, i) => i % 2 || i + 3 >= group.length || axis(...group.slice(i, i + 4)));
+    if (continuous) result.push(group);
+    // 某些画布读回为独立线段的扁平串；只在连续折线不成立而逐段成立时解码。
+    else if (group.length % 4 === 0 && group.every((_, i) => i % 4 || axis(...group.slice(i, i + 4)))) {
+      for (let i = 0; i < group.length; i += 4) result.push(group.slice(i, i + 4));
+    } else throw new Error('无法证明导线几何，拒绝先删后猜');
+  }
+  if (!result.length) throw new Error('导线没有有效线段');
+  return result;
+}
+
 export function lcedaCli() {
-  return process.env.LCEDA_CLI || DEFAULT_CLI;
+  return process.env.LCEDA_CLI || process.env.LCEDA_PRO_EXE || DEFAULT_CLI;
 }
 
 function callCli(args, cli = lcedaCli()) {
@@ -63,12 +79,10 @@ export function closeSessionsFor(project, cli = lcedaCli()) {
 const WORK_CODE = String.raw`
 const ck = (r) => { if (!r || r.ok !== true) throw new Error('API failed: ' + JSON.stringify(r && r.error ? r.error : r)); return r.value; };
 const V = (r) => (r && r.ok === true && Object.prototype.hasOwnProperty.call(r, 'value')) ? r.value : r;
-const DESIG = __DESIG__;
-const PIN = __PIN__;
-const TARGET = __TARGET__;
-const EXPECT = __EXPECT__;
+const { DESIG, PIN, TARGET, EXPECT } = __PARAMS__;
 const delay = (ms) => new Promise(r => setTimeout(r, ms));
 const flat = (l) => { if (!Array.isArray(l)) return []; return typeof l[0] === 'number' ? l : l.flat(Infinity); };
+const groups = (l) => typeof l[0] === 'number' ? [l] : l;
 const pts = (l) => { const f = flat(l); const out = []; for (let i = 0; i + 1 < f.length; i += 2) out.push([f[i], f[i + 1]]); return out; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -120,6 +134,8 @@ const touching = wires.map((w) => ({ id: w.getState_PrimitiveId(), net: w.getSta
   .filter((w) => pts(w.line).some((p) => dist(p, pinPoint) < 0.3));
 if (touching.length !== 1) throw new Error('expected exactly 1 wire on ' + DESIG + '.' + PIN + ', got ' + touching.length + ': ' + JSON.stringify(touching));
 const wire = touching[0];
+const normalizeWireLine = __WIRE_NORMALIZE__;
+const normalizedLine = normalizeWireLine(wire.line);
 const vertices = pts(wire.line);
 if (vertices.length < 2) throw new Error('wire has no segment');
 
@@ -141,8 +157,9 @@ const finish = async (mode, added, extra) => {
 // 情况一：导线自己带显式网络名 —— 按同一线段改名
 if (wire.net) {
   if (EXPECT !== null && wire.net !== EXPECT) throw new Error('wire net is ' + wire.net + ', expected ' + EXPECT);
+  if (otherPinsOnWire.some(item => item.type !== 'netflag')) throw new Error('named conductor also contains other component pins; automatic branch splitting is not supported');
   await removeWire();
-  const added = await addWire(wire.line, TARGET);
+  const added = await addWire(normalizedLine, TARGET);
   return await finish('rename', added, { fromNet: wire.net });
 }
 
@@ -154,7 +171,11 @@ if (EXPECT !== null) {
 }
 
 const segments = [];
-for (let i = 0; i + 1 < vertices.length; i += 1) segments.push([vertices[i], vertices[i + 1]]);
+// 每个多段线组独立，不能把两个组之间补成一条不存在的线段。
+for (const group of normalizedLine) {
+  const points = pts(group);
+  for (let i = 0; i + 1 < points.length; i += 1) segments.push([points[i], points[i + 1]]);
+}
 const withPin = segments.filter((seg) => dist(seg[0], pinPoint) < 0.3 || dist(seg[1], pinPoint) < 0.3);
 if (!withPin.length) throw new Error('wire does not contain pin coordinate as a vertex');
 const freeEnd = (seg) => { const other = dist(seg[0], pinPoint) < 0.3 ? seg[1] : seg[0]; return !allPins.some((item) => item.point && dist(item.point, other) < 0.3); };
@@ -171,15 +192,24 @@ if (candidates.length) {
   const other = dist(seg[0], pinPoint) < 0.3 ? seg[1] : seg[0];
   const length = dist(other, pinPoint) || 1;
   let unit = [(other[0] - pinPoint[0]) / length, (other[1] - pinPoint[1]) / length];
-  let size = 25;
+  // API 坐标单位 10 mil；25 mil = 2.5，且不超过原线段的三分之一。
+  let size = Math.min(2.5, length / 3);
   let end = [pinPoint[0] + unit[0] * size, pinPoint[1] + unit[1] * size];
-  while (allPins.some((item) => item.point && dist(item.point, end) < 0.3) && size > 5) { size -= 5; end = [pinPoint[0] + unit[0] * size, pinPoint[1] + unit[1] * size]; }
+  while (allPins.some((item) => item.point && dist(item.point, end) < 0.3) && size > 0.5) { size /= 2; end = [pinPoint[0] + unit[0] * size, pinPoint[1] + unit[1] * size]; }
+  if (size <= 0.3 || allPins.some(item => item.point && dist(item.point, end) < 0.3)) throw new Error('no isolated local wire stub can be proven');
   stub = [pinPoint, end];
 }
 await removeWire();
 const added = await addWire([stub[0][0], stub[0][1], stub[1][0], stub[1][1]], TARGET);
 return await finish('reattach', added, { fromNet: EXPECT, stub });
 `;
+
+export function compileChangeScript({ designator, pin, fromNet = null, toNet }) {
+  // 一次插入全部不可信字符串。参数中的占位符文本不会再参与后续替换。
+  return WORK_CODE.replace('__WIRE_NORMALIZE__', normalizeWireLine.toString()).replace('__PARAMS__', () => JSON.stringify({
+    DESIG: String(designator), PIN: String(pin), TARGET: String(toNet), EXPECT: fromNet == null ? null : String(fromNet),
+  }));
+}
 
 /**
  * 改某个引脚的网络：导线有显式网络名就改名，没有名字（由电源符号决定）就改接到目标网络。
@@ -193,18 +223,15 @@ export function changePinNet(project, { designator, pin, fromNet = null, toNet, 
     throw new Error('changePinNet 需要 designator、pin 与 toNet');
   }
   const cli = lcedaCli();
-  const code = WORK_CODE
-    .replaceAll('__DESIG__', JSON.stringify(String(designator)))
-    .replaceAll('__PIN__', JSON.stringify(String(pin)))
-    .replaceAll('__TARGET__', JSON.stringify(String(toNet)))
-    .replaceAll('__EXPECT__', fromNet === null || fromNet === undefined ? 'null' : JSON.stringify(String(fromNet)));
+  const code = compileChangeScript({ designator, pin, fromNet, toNet });
 
   closeSessionsFor(project, cli);
   const sessionId = callCli(['open', '--path', resolve(project), '--headless', 'true'], cli).sessionId;
   if (!sessionId) throw new Error('open 未返回 sessionId');
   try {
     const result = callCli(['invoke', '--session', sessionId, '--ext-uuid', 'eda', '--code', code, '--timeout', String(timeout)], cli);
-    if (!result || result.saved !== true) throw new Error(`写回没有落盘：${JSON.stringify(result).slice(0, 400)}`);
+    if (!result || result.saved !== true || result.consistent !== true || result.persisted?.ok !== true)
+      throw new Error(`写回未证明一致且落盘：${JSON.stringify(result).slice(0, 400)}`);
     return result;
   } finally {
     try { callCli(['session', 'close', '--session', sessionId, '--destroy'], cli); } catch { /* 忽略 */ }

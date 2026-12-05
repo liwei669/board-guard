@@ -1,0 +1,24 @@
+{
+  "scenario": "real EDA save followed by deliberately injected export exception",
+  "transaction": {
+    "accepted": false,
+    "error": "INTENTIONAL_POST_SAVE_EXPORT_FAILURE",
+    "restored": true,
+    "snapshotDigest": "e8a4ec4cca7db1afbcb548c52f3ac6f11ebfdc6e74ca0bd42253109711c32fc9",
+    "gate": {
+      "passed": false,
+      "reasons": [
+        "写回或复检异常，已恢复并核对摘要"
+      ],
+      "checks": {}
+    }
+  },
+  "restoredByteForByte": true,
+  "originalUnchanged": true,
+  "reopenedPin": {
+    "component": "R1",
+    "pin": "1",
+    "net": "5V"
+  },
+  "fingerprint": "3173a9e40b810c0bda8456a052a65b821c41a37bbbb0fbb651fedee062c02dbb"
+}

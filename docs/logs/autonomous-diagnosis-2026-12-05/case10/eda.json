@@ -1,0 +1,151 @@
+{
+  "project": {
+    "name": "divider-console",
+    "uuid": "def884071f3e33415dcb363877b5ca3a356abab3591e97229feee4a3795f63c6",
+    "file": "divider-console"
+  },
+  "eda": {
+    "pcbEnumerationError": null,
+    "pcbFilesPresent": 1,
+    "manifest": {
+      "pages": [
+        "5e9fb1c8d80116d1"
+      ],
+      "pcbs": [
+        "0471340c0a3dd8dc"
+      ]
+    },
+    "pages": [
+      {
+        "name": "P1",
+        "page": "5e9fb1c8d80116d1",
+        "ready": true,
+        "violations": [],
+        "schematic": "ab51bec76417bbce"
+      }
+    ],
+    "drcViolations": 0,
+    "drcItems": 0,
+    "drcUnique": [],
+    "schematics": [
+      {
+        "schematic": "ab51bec76417bbce",
+        "pageNames": [
+          "P1"
+        ],
+        "name": "sheet-ab51bec76417bbce.enet",
+        "size": 14080,
+        "components": 5,
+        "nets": 3,
+        "error": null
+      }
+    ],
+    "pcbs": [
+      {
+        "uuid": "0471340c0a3dd8dc",
+        "name": "PCB1",
+        "itemType": "PCB",
+        "ready": true,
+        "error": null,
+        "drc": {
+          "state": "failed",
+          "totalCount": 1,
+          "failedItems": 0,
+          "checkedAt": 1796466860377,
+          "groups": [
+            {
+              "name": "Clearance Error",
+              "count": 1
+            },
+            {
+              "name": "Clearance Error in the same footprint",
+              "count": 0
+            },
+            {
+              "name": "Physical Error",
+              "count": 0
+            },
+            {
+              "name": "Differential Pair Error",
+              "count": 0
+            },
+            {
+              "name": "Connection Error",
+              "count": 0
+            },
+            {
+              "name": "Netlist Error",
+              "count": 0
+            },
+            {
+              "name": "Panel Interference",
+              "count": 0
+            },
+            {
+              "name": "Creepage Error",
+              "count": 0
+            }
+          ],
+          "violations": [
+            {
+              "ruleName": "copperThickness1oz",
+              "errorType": "Safe Spacing",
+              "layerIds": [
+                1
+              ],
+              "position": {
+                "x": 1466.0274499999996,
+                "y": 472.4
+              },
+              "obj1": "3f2930b067b02dec",
+              "obj1Type": "Track",
+              "obj2": "a7441ef1ab4c2650e14",
+              "obj2Type": "SMD Pad",
+              "explanation": "copperThickness1oz",
+              "minDistance": 0.19548999999998956,
+              "clearance": 0.59843,
+              "globalIndex": "err0"
+            }
+          ]
+        },
+        "netlist": {
+          "size": 10069,
+          "sha256": "7229614d5477bf1c1a97374221038793df9f2d473a52d4e5b14bc23bd82cdfa7",
+          "components": 5,
+          "nets": 3,
+          "error": null
+        }
+      }
+    ],
+    "pcbDrcViolations": 1,
+    "pcbDrcIncomplete": false
+  },
+  "pcb": {
+    "diffs": [
+      {
+        "uuid": "0471340c0a3dd8dc",
+        "name": "PCB1",
+        "status": "PASSED",
+        "findings": [],
+        "skippedMechanical": [],
+        "coverage": {
+          "schematicComponents": 5,
+          "pcbComponents": 5,
+          "schematicNets": 3,
+          "pcbNets": 3,
+          "comparedPins": 11,
+          "mechanicalInstances": 0
+        }
+      }
+    ],
+    "findings": []
+  },
+  "netlist": {
+    "name": "sheet-ab51bec76417bbce.enet",
+    "size": 14080,
+    "sha256": "c8b6c09b7eca8748eada0bfc579458217de09e3854c669a9b78dc1bcd9111689",
+    "schematic": "ab51bec76417bbce",
+    "components": 5,
+    "nets": 3
+  }
+}

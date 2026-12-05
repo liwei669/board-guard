@@ -12,7 +12,7 @@ const RESISTANCE = /^(\d+(?:\.\d+)?)\s*(k|m|r)?\s*(?:Ω|ohms?)?\s*$/i;
 
 const CAP_SCALE = { p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6 };
 const IND_SCALE = { p: 1e-12, n: 1e-9, u: 1e-6, µ: 1e-6 };
-const RES_SCALE = { k: 1e3, m: 1e-3, r: 1, '': 1 };
+const RES_SCALE = { k: 1e3, K: 1e3, m: 1e-3, M: 1e6, r: 1, R: 1, '': 1 };
 
 export function parsePassiveValue(value) {
   if (typeof value !== 'string') return null;
@@ -27,7 +27,8 @@ export function parsePassiveValue(value) {
 
   const res = text.match(RESISTANCE);
   if (res) {
-    const unit = (res[2] || '').toLowerCase();
+    // 电阻的 M（兆）与 m（毫）不可忽略大小写，否则 10 MΩ 会变成 0.01 Ω。
+    const unit = res[2] || '';
     return { family: 'resistor', ohms: Number(res[1]) * (RES_SCALE[unit] ?? 1) };
   }
   return null;

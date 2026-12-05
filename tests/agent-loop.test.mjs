@@ -48,7 +48,7 @@ const pullupProposal = {
 function beforeReport() {
   return {
     audit: { findings: [pullupFinding], unverified: [], proposals: [pullupProposal] },
-    eda: { drcViolations: 5, drcItems: 53, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    eda: { drcViolations: 5, drcItems: 53, pcbDrcViolations: 0, pcbDrcIncomplete: false, pages: [{ page: 'P1', violations: [] }], pcbs: [] },
     pcb: { findings: [] },
   };
 }
@@ -56,7 +56,7 @@ function beforeReport() {
 function afterReport({ findings = [], pcbFindings = [{ rule: 'PCB_NET_MISMATCH', component: 'R1', pin: '1', schematicNet: '3V3', pcbNet: '5V' }], drcViolations = 5, drcItems = 53 } = {}) {
   return {
     audit: { findings, unverified: [], proposals: [] },
-    eda: { drcViolations, drcItems, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    eda: { drcViolations, drcItems, pcbDrcViolations: 0, pcbDrcIncomplete: false, pages: [{ page: 'P1', violations: [] }], pcbs: [] },
     pcb: { findings: pcbFindings },
   };
 }
@@ -67,6 +67,20 @@ const afterNetlist = makeNetlist({ 'R1.1': '3V3', 'R1.2': 'I2C_SDA', 'U1.18': 'I
 function candidate() {
   return selectCandidates(beforeReport())[0];
 }
+
+test('闸门拒绝同一引脚变更夹带阻值变化、失败图页、图页删除或检查覆盖缩水', () => {
+  const mutated = JSON.parse(afterNetlist); mutated.components.gge1.props.Value = '100k';
+  const evaluate = (after, text = afterNetlist, before = beforeReport()) => evaluateGate({
+    beforeReport: before, afterReport: after, candidate: candidate(), beforeNetlist, afterNetlist: text });
+  assert.equal(evaluate(afterReport(), JSON.stringify(mutated)).checks.componentInvariants.ok, false);
+  const failed = afterReport(); failed.eda.pages[0].error = 'export timeout';
+  assert.equal(evaluate(failed).checks.drcComplete.ok, false);
+  const removed = afterReport(); removed.eda.pages = [];
+  assert.equal(evaluate(removed).passed, false);
+  const before = beforeReport(); before.audit.coverage = { checkedPullups: 1 };
+  const fewer = afterReport(); fewer.audit.coverage = { checkedPullups: 0 };
+  assert.equal(evaluate(fewer, afterNetlist, before).checks.coverageNotReduced.ok, false);
+});
 
 test('候选：提案位置在电阻上、发现位置在 GPIO 上，也能按 resistor/resistorPin 对上', () => {
   const candidates = selectCandidates(beforeReport());
@@ -283,12 +297,12 @@ test('闸门：改接地址脚（VSS → P3V3）也只允许这一个引脚变�
   const afterI2c = makeNetlist({ 'U5.1': 'I2C_SCL', 'U5.4': 'P3V3', 'U5.5': 'P3V3', 'U5.6': 'I2C_SDA', 'U6.4': 'VSS' });
   const report = {
     audit: { findings: [i2cFinding], unverified: [], proposals: [i2cProposal] },
-    eda: { drcViolations: 2, drcItems: 10, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    eda: { drcViolations: 2, drcItems: 10, pcbDrcViolations: 0, pcbDrcIncomplete: false, pages: [{ page: 'P1', violations: [] }], pcbs: [] },
     pcb: { findings: [] },
   };
   const after = {
     audit: { findings: [], unverified: [], proposals: [] },
-    eda: { drcViolations: 2, drcItems: 10, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    eda: { drcViolations: 2, drcItems: 10, pcbDrcViolations: 0, pcbDrcIncomplete: false, pages: [{ page: 'P1', violations: [] }], pcbs: [] },
     pcb: { findings: [] },
   };
   const gate = evaluateGate({

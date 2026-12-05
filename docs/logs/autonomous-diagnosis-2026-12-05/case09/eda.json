@@ -1,0 +1,341 @@
+{
+  "project": {
+    "name": "filter-console",
+    "uuid": "c165cd18bb5150fafb3a3a04678b9d73ecc69bb1c7604243b05c2481656771c2",
+    "file": "filter-console"
+  },
+  "eda": {
+    "pcbEnumerationError": null,
+    "pcbFilesPresent": 1,
+    "manifest": {
+      "pages": [
+        "3fc205882584bcfa"
+      ],
+      "pcbs": [
+        "e3ef9e1d5f4d3451"
+      ]
+    },
+    "pages": [
+      {
+        "name": "P1",
+        "page": "3fc205882584bcfa",
+        "ready": true,
+        "violations": [],
+        "schematic": "2a33a334115b3741"
+      }
+    ],
+    "drcViolations": 0,
+    "drcItems": 0,
+    "drcUnique": [],
+    "schematics": [
+      {
+        "schematic": "2a33a334115b3741",
+        "pageNames": [
+          "P1"
+        ],
+        "name": "sheet-2a33a334115b3741.enet",
+        "size": 14069,
+        "components": 5,
+        "nets": 3,
+        "error": null
+      }
+    ],
+    "pcbs": [
+      {
+        "uuid": "e3ef9e1d5f4d3451",
+        "name": "PCB1",
+        "itemType": "PCB",
+        "ready": true,
+        "error": null,
+        "drc": {
+          "state": "failed",
+          "totalCount": 4,
+          "failedItems": 0,
+          "checkedAt": 1796466831085,
+          "groups": [
+            {
+              "name": "Clearance Error",
+              "count": 1
+            },
+            {
+              "name": "Clearance Error in the same footprint",
+              "count": 0
+            },
+            {
+              "name": "Physical Error",
+              "count": 0
+            },
+            {
+              "name": "Differential Pair Error",
+              "count": 0
+            },
+            {
+              "name": "Connection Error",
+              "count": 1
+            },
+            {
+              "name": "Netlist Error",
+              "count": 1
+            },
+            {
+              "name": "Panel Interference",
+              "count": 0
+            },
+            {
+              "name": "Creepage Error",
+              "count": 0
+            }
+          ],
+          "violations": [
+            {
+              "ruleName": "copperThickness1oz",
+              "errorType": "Safe Spacing",
+              "layerIds": [
+                1
+              ],
+              "position": {
+                "x": 1429.181,
+                "y": 984.29
+              },
+              "obj1": "264dcb59b50611fb",
+              "obj1Type": "Track",
+              "obj2": "28444be0fbd9546ae15",
+              "obj2Type": "SMD Pad",
+              "explanation": "copperThickness1oz",
+              "minDistance": 0,
+              "clearance": 0.59843,
+              "globalIndex": "err0"
+            },
+            {
+              "ruleName": "Common",
+              "errorType": "No Connection",
+              "layerIds": [
+                1
+              ],
+              "position": {
+                "x": 1429.1328999999998,
+                "y": 472.4409
+              },
+              "obj1": "e6f53f54789c0fb6e15",
+              "obj1Type": "SMD Pad",
+              "obj2": null,
+              "obj2Type": null,
+              "explanation": "Common",
+              "minDistance": null,
+              "clearance": null,
+              "globalIndex": "err2"
+            },
+            {
+              "ruleName": "Common",
+              "errorType": "No Connection",
+              "layerIds": [
+                1
+              ],
+              "position": {
+                "x": 1429.1328999999998,
+                "y": 984.252
+              },
+              "obj1": "28444be0fbd9546ae15",
+              "obj1Type": "SMD Pad",
+              "obj2": null,
+              "obj2Type": null,
+              "explanation": "Common",
+              "minDistance": null,
+              "clearance": null,
+              "globalIndex": "err3"
+            },
+            {
+              "ruleName": "Import Changes",
+              "errorType": "Netlist Error",
+              "layerIds": [],
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "obj1": "",
+              "obj1Type": "Schematic Netlist",
+              "obj2": null,
+              "obj2Type": "PCB Netlist",
+              "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+              "minDistance": null,
+              "clearance": null,
+              "globalIndex": "err1"
+            }
+          ]
+        },
+        "netlist": {
+          "size": 10058,
+          "sha256": "1e698b1a0cc47a45464789fdb85ee23be4c9a511ffa5689107e553d7ea39166a",
+          "components": 5,
+          "nets": 3,
+          "error": null
+        }
+      }
+    ],
+    "pcbDrcViolations": 4,
+    "pcbDrcIncomplete": false
+  },
+  "pcb": {
+    "diffs": [
+      {
+        "uuid": "e3ef9e1d5f4d3451",
+        "name": "PCB1",
+        "status": "ISSUES_FOUND",
+        "findings": [
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "C901",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "SUPPLY_5V",
+            "message": "C901.1: schematic net FILTER_IN and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "C902",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "SUPPLY_5V",
+            "pcbNet": "SUPPLY_5V",
+            "message": "C902.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "J901",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "SUPPLY_5V",
+            "pcbNet": "SUPPLY_5V",
+            "message": "J901.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "J901",
+            "pin": "2",
+            "pinName": "2",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "FILTER_IN",
+            "message": "J901.2: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+          },
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "R901",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "SUPPLY_5V",
+            "pcbNet": "SUPPLY_5V",
+            "message": "R901.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "R901",
+            "pin": "2",
+            "pinName": "2",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "FILTER_IN",
+            "message": "R901.2: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+          },
+          {
+            "rule": "PCB_NET_MISMATCH",
+            "component": "R902",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "FILTER_IN",
+            "message": "R902.1: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+          }
+        ],
+        "skippedMechanical": [],
+        "coverage": {
+          "schematicComponents": 5,
+          "pcbComponents": 5,
+          "schematicNets": 3,
+          "pcbNets": 3,
+          "comparedPins": 11,
+          "mechanicalInstances": 0
+        }
+      }
+    ],
+    "findings": [
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "C901",
+        "pin": "1",
+        "pinName": "1",
+        "schematicNet": "FILTER_IN",
+        "pcbNet": "SUPPLY_5V",
+        "message": "C901.1: schematic net FILTER_IN and PCB net SUPPLY_5V do not have the same connected pins."
+      },
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "C902",
+        "pin": "1",
+        "pinName": "1",
+        "schematicNet": "SUPPLY_5V",
+        "pcbNet": "SUPPLY_5V",
+        "message": "C902.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+      },
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "J901",
+        "pin": "1",
+        "pinName": "1",
+        "schematicNet": "SUPPLY_5V",
+        "pcbNet": "SUPPLY_5V",
+        "message": "J901.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+      },
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "J901",
+        "pin": "2",
+        "pinName": "2",
+        "schematicNet": "FILTER_IN",
+        "pcbNet": "FILTER_IN",
+        "message": "J901.2: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+      },
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "R901",
+        "pin": "1",
+        "pinName": "1",
+        "schematicNet": "SUPPLY_5V",
+        "pcbNet": "SUPPLY_5V",
+        "message": "R901.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+      },
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "R901",
+        "pin": "2",
+        "pinName": "2",
+        "schematicNet": "FILTER_IN",
+        "pcbNet": "FILTER_IN",
+        "message": "R901.2: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+      },
+      {
+        "pcb": "PCB1",
+        "rule": "PCB_NET_MISMATCH",
+        "component": "R902",
+        "pin": "1",
+        "pinName": "1",
+        "schematicNet": "FILTER_IN",
+        "pcbNet": "FILTER_IN",
+        "message": "R902.1: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+      }
+    ]
+  },
+  "netlist": {
+    "name": "sheet-2a33a334115b3741.enet",
+    "size": 14069,
+    "sha256": "2e7406110e3a83f4465e4ddb6fd04ae77e0b162571703f2c9e8edf37cef0d845",
+    "schematic": "2a33a334115b3741",
+    "components": 5,
+    "nets": 3
+  }
+}

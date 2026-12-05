@@ -15,7 +15,8 @@
  * - 闸门不过就回滚，回滚后的状态与改之前逐字节一致。
  */
 
-import { normalizeNetlist } from './audit.mjs';
+import { normalizeNetlist, assertExpectedPinChange, netlistFingerprint } from './audit.mjs';
+import { uncertaintyKey, inspectionProblems, drcDelta } from './review-result.mjs';
 
 export const AGENT_STOP_REASONS = [
   'SOLVED',           // 可自动修的都修完，电气发现 0、待确认 0
@@ -138,33 +139,20 @@ export function evaluateGate({ beforeReport, afterReport, candidate, beforeNetli
   if (newFindings.length) reasons.push(`出现 ${newFindings.length} 条新电气发现`);
 
   // 待确认项不能变多：修复不能以「把不确定藏起来/制造新的不确定」换通过。
-  const beforeUnverified = new Set((beforeReport?.audit?.unverified || []).map(findingKey));
-  const newUnverified = (afterReport?.audit?.unverified || []).filter(finding => !beforeUnverified.has(findingKey(finding)));
-  checks.noNewUnverified = { ok: newUnverified.length === 0, newUnverified: newUnverified.map(findingKey) };
+  const beforeUnverified = new Set((beforeReport?.audit?.unverified || []).map(uncertaintyKey));
+  const newUnverified = (afterReport?.audit?.unverified || []).filter(finding => !beforeUnverified.has(uncertaintyKey(finding)));
+  checks.noNewUnverified = { ok: newUnverified.length === 0, newUnverified: newUnverified.map(uncertaintyKey) };
   if (newUnverified.length) reasons.push(`新增 ${newUnverified.length} 条待确认项`);
 
   // 检查完整性：修改前有 DRC 数据、修改后却拿不到，视为检查失败，不能当 0 违规通过。
   const beforePages = Array.isArray(beforeReport?.eda?.pages) ? beforeReport.eda.pages : null;
   const afterPages = Array.isArray(afterReport?.eda?.pages) ? afterReport.eda.pages : null;
-  const drcDataComplete = !(beforePages && beforePages.length) || !!(afterPages && afterPages.length);
-  const drcKeys = pages => {
-    const keys = [];
-    for (const page of pages || []) {
-      for (const violation of page?.violations || []) {
-        const primitives = (violation?.primitives || [])
-          .map(primitive => primitive?.primitiveId || primitive?.name || '')
-          .sort()
-          .join(',');
-        keys.push([violation?.rule || '', violation?.type || '', primitives].join('|'));
-      }
-    }
-    return keys;
-  };
-  const beforeDrcKeys = drcKeys(beforePages);
-  const afterDrcKeys = drcKeys(afterPages);
-  const beforeDrcSet = new Set(beforeDrcKeys);
-  const newDrcViolations = afterDrcKeys.filter(key => !beforeDrcSet.has(key));
-  checks.drcComplete = { ok: drcDataComplete, beforePages: beforePages?.length ?? null, afterPages: afterPages?.length ?? null };
+  const sameDocuments = beforePages && afterPages && beforePages.length === afterPages.length
+    && beforePages.every(page => afterPages.some(next => (next.page || next.name || '') === (page.page || page.name || '')));
+  const integrityProblems = [...inspectionProblems(beforeReport?.eda), ...inspectionProblems(afterReport?.eda)];
+  const drcDataComplete = !!sameDocuments && integrityProblems.length === 0;
+  const newDrcViolations = drcDelta(beforeReport?.eda, afterReport?.eda, 'schematic');
+  checks.drcComplete = { ok: drcDataComplete, beforePages: beforePages?.length ?? null, afterPages: afterPages?.length ?? null, problems: integrityProblems };
   if (!drcDataComplete) reasons.push('修改后缺少 DRC 数据，检查不完整');
   checks.noNewDrcViolations = { ok: newDrcViolations.length === 0, newViolations: [...new Set(newDrcViolations)] };
   if (newDrcViolations.length) reasons.push(`出现 ${newDrcViolations.length} 条新 DRC 违规`);
@@ -187,6 +175,20 @@ export function evaluateGate({ beforeReport, afterReport, candidate, beforeNetli
   const deltaOk = JSON.stringify(normalizedDelta) === JSON.stringify(expectedDelta);
   checks.netlistDelta = { ok: deltaOk, expected: expectedDelta, actual: normalizedDelta };
   if (!deltaOk) reasons.push('网表差异与提案不一致（多改、少改或改了别的引脚）');
+  let invariantError = null;
+  try {
+    const component = normalizeNetlist(beforeNetlist).components.find(c => c.designator === candidate.action.designator);
+    assertExpectedPinChange(beforeNetlist, afterNetlist, { componentId: component?.id,
+      pin: String(candidate.action.pin), fromNet: candidate.action.fromNet, toNet: candidate.action.toNet,
+      expectedFingerprint: netlistFingerprint(beforeNetlist) });
+  } catch (error) { invariantError = String(error.message); }
+  checks.componentInvariants = { ok: !invariantError, error: invariantError };
+  if (invariantError) reasons.push('器件、属性或引脚身份发生未批准变化');
+  const reducedCoverage = Object.entries(beforeReport?.audit?.coverage || {}).filter(([key, value]) =>
+    key.startsWith('checked') && Number.isFinite(value) && (!Number.isFinite(afterReport?.audit?.coverage?.[key])
+      || afterReport.audit.coverage[key] < value)).map(([key]) => key);
+  checks.coverageNotReduced = { ok: reducedCoverage.length === 0, reduced: reducedCoverage };
+  if (reducedCoverage.length) reasons.push('修复后检查覆盖减少');
 
   const drcBefore = beforeReport?.eda ?? {};
   const drcAfter = afterReport?.eda ?? {};
@@ -200,10 +202,12 @@ export function evaluateGate({ beforeReport, afterReport, candidate, beforeNetli
   };
   if (!schematicDrcOk) reasons.push('原理图 DRC 变多');
 
-  const pcbDrcOk = (drcAfter.pcbDrcViolations ?? 0) <= (drcBefore.pcbDrcViolations ?? 0)
+  const pcbAdded = drcDelta(drcBefore, drcAfter, 'pcb');
+  const pcbDrcOk = drcDataComplete && pcbAdded.length === 0 && (drcAfter.pcbDrcViolations ?? 0) <= (drcBefore.pcbDrcViolations ?? 0)
     && !((drcAfter.pcbDrcIncomplete && !drcBefore.pcbDrcIncomplete));
   checks.pcbDrcNotWorse = {
     ok: pcbDrcOk,
+    added: pcbAdded,
     before: { violations: drcBefore.pcbDrcViolations ?? null, incomplete: !!drcBefore.pcbDrcIncomplete },
     after: { violations: drcAfter.pcbDrcViolations ?? null, incomplete: !!drcAfter.pcbDrcIncomplete },
   };

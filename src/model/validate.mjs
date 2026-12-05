@@ -27,6 +27,7 @@ export function validateModelOutput(raw, { report, netlist }) {
   }
 
   const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { data: null, errors: ['model result must be an object'] };
   const findingIds = new Set((report.findings || []).map((_, index) => `F${index + 1}`));
   const components = new Map(netlist.components.map(component => [component.designator, component]));
   const nets = new Set();
@@ -47,6 +48,18 @@ export function validateModelOutput(raw, { report, netlist }) {
       else seen.add(item.findingId);
       if (typeof item.explanation !== 'string' || !item.explanation.trim()) errors.push(`${at}.explanation is empty`);
       if (typeof item.rootCause !== 'string' || !item.rootCause.trim()) errors.push(`${at}.rootCause is empty`);
+      const finding = /^F\d+$/.test(item.findingId || '') ? report.findings?.[Number(item.findingId.slice(1)) - 1] : null;
+      if (finding) {
+        // 仅校验带 V/伏单位的显式数字；自然语言仍不是程序证据，不能驱动写回。
+        const values = ['voltage', 'pullupVoltage', 'supplyVoltage', 'highInputLimit', 'limit', 'biasVoltage', 'threshold', 'sourceVoltage', 'margin']
+          .map(key => finding[key]).filter(Number.isFinite);
+        if (Number.isFinite(finding.highInputLimit) && Number.isFinite(finding.supplyVoltage)) values.push(finding.highInputLimit - finding.supplyVoltage);
+        for (const text of [item.explanation, item.rootCause, item.fix?.note]) {
+          for (const match of String(text || '').matchAll(/([+-]?\d+(?:\.\d+)?)\s*(?:V\b|伏)/gi)) {
+            if (!values.some(value => Math.abs(value - Number(match[1])) < 1e-9)) errors.push(`${at} quotes a voltage absent from this finding: ${match[0]}`);
+          }
+        }
+      }
       if (!CONFIDENCE.has(item.confidence)) errors.push(`${at}.confidence must be high, medium or low`);
 
       if (!Array.isArray(item.evidenceRefs) || item.evidenceRefs.some(ref => !findingIds.has(ref))) {
@@ -62,6 +75,10 @@ export function validateModelOutput(raw, { report, netlist }) {
           errors.push(`${at}.fix.component is not on this board: ${fix.component}`);
         } else if (fix.pin != null && !component.pins.some(pin => pin.number === String(fix.pin))) {
           errors.push(`${at}.fix.pin does not exist on ${fix.component}: ${fix.pin}`);
+        }
+        if (component && fix.fromNet != null) {
+          const pin = component.pins.find(pin => pin.number === String(fix.pin));
+          if (!pin || pin.net !== fix.fromNet) errors.push(`${at}.fix.fromNet does not match the actual pin net`);
         }
         for (const key of ['fromNet', 'toNet']) {
           if (fix[key] != null && !nets.has(fix[key])) errors.push(`${at}.fix.${key} is not a net on this board: ${fix[key]}`);

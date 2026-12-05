@@ -1,0 +1,140 @@
+{
+  "project": {
+    "name": "嘉立创工程",
+    "uuid": "5447fd771c2859615aac9ae1c79fd9b7ae00ab302a39355216521400c72895a1",
+    "file": "嘉立创工程"
+  },
+  "eda": {
+    "pcbEnumerationError": null,
+    "pcbFilesPresent": 1,
+    "manifest": {
+      "pages": [
+        "4a715ec13f624275",
+        "b0565940859f2535"
+      ],
+      "pcbs": [
+        "515df0f17566b6c0"
+      ]
+    },
+    "pages": [
+      {
+        "name": "01_控制与射频接口",
+        "page": "4a715ec13f624275",
+        "ready": true,
+        "violations": [],
+        "schematic": "6604afd98a39f581"
+      },
+      {
+        "name": "02_电源与音频",
+        "page": "b0565940859f2535",
+        "ready": true,
+        "violations": [],
+        "schematic": "6604afd98a39f581"
+      }
+    ],
+    "drcViolations": 0,
+    "drcItems": 0,
+    "drcUnique": [],
+    "schematics": [
+      {
+        "schematic": "6604afd98a39f581",
+        "pageNames": [
+          "01_控制与射频接口",
+          "02_电源与音频"
+        ],
+        "name": "sheet-6604afd98a39f581.enet",
+        "size": 90671,
+        "components": 46,
+        "nets": 34,
+        "error": null
+      }
+    ],
+    "pcbs": [
+      {
+        "uuid": "515df0f17566b6c0",
+        "name": "双机共用载板",
+        "itemType": "PCB",
+        "ready": true,
+        "error": null,
+        "drc": {
+          "state": "passed",
+          "totalCount": 0,
+          "failedItems": 0,
+          "checkedAt": 1796466799869,
+          "groups": [
+            {
+              "name": "Clearance Error",
+              "count": 0
+            },
+            {
+              "name": "Clearance Error in the same footprint",
+              "count": 0
+            },
+            {
+              "name": "Physical Error",
+              "count": 0
+            },
+            {
+              "name": "Differential Pair Error",
+              "count": 0
+            },
+            {
+              "name": "Connection Error",
+              "count": 0
+            },
+            {
+              "name": "Netlist Error",
+              "count": 0
+            },
+            {
+              "name": "Panel Interference",
+              "count": 0
+            },
+            {
+              "name": "Creepage Error",
+              "count": 0
+            }
+          ],
+          "violations": []
+        },
+        "netlist": {
+          "size": 55896,
+          "sha256": "a490fd7eeeb6094955a547fe58759bf29f8fa4107a2e8eb742d6242033999f88",
+          "components": 46,
+          "nets": 34,
+          "error": null
+        }
+      }
+    ],
+    "pcbDrcViolations": 0,
+    "pcbDrcIncomplete": false
+  },
+  "pcb": {
+    "diffs": [
+      {
+        "uuid": "515df0f17566b6c0",
+        "name": "双机共用载板",
+        "status": "PASSED",
+        "findings": [],
+        "skippedMechanical": [],
+        "coverage": {
+          "schematicComponents": 46,
+          "pcbComponents": 46,
+          "schematicNets": 34,
+          "pcbNets": 34,
+          "comparedPins": 114,
+          "mechanicalInstances": 0
+        }
+      }
+    ],
+    "findings": []
+  },
+  "netlist": {
+    "name": "sheet-6604afd98a39f581.enet",
+    "size": 90671,
+    "sha256": "04dfbb25c35fc5a7bac7274ff5a149a93c06ca3b19c132e729da8984eb1a1f25",
+    "schematic": "6604afd98a39f581",
+    "components": 46,
+    "nets": 34
+  }
+}

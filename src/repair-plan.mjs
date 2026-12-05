@@ -5,6 +5,15 @@
 // 工程一变方案即失效，避免拿旧方案去改新板子。
 
 import { findingKey } from './agent-loop.mjs';
+import { sha256 } from './project-snapshot.mjs';
+
+export function sealRepairPlan(plan) {
+  const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  const { planHash, ...content } = plan;
+  plan.planHash = sha256(JSON.stringify(canonical(content)));
+  return plan;
+}
 
 const RULE_ADVICE = {
   PULLUP_RAIL_TOO_HIGH: '把上拉电阻接回器件允许的电源轨（如 3V3），或改用允许该电压的器件 / 加电平转换。',
@@ -39,7 +48,7 @@ function adviceFor(rule) {
  * @param {object} input.report 审查报告（含 audit.findings / audit.unverified）
  * @param {Array} input.candidates 确定性修复候选（selectCandidates 的输出）
  */
-export function buildRepairPlan({ project, config, projectManifestDigest, configSha256, report, candidates, generatedAt = new Date().toISOString() }) {
+export function buildRepairPlan({ project, config, projectManifestDigest, configSha256, profileSha256 = null, runtimeFingerprint = null, report, candidates, generatedAt = new Date().toISOString() }) {
   const findings = report?.audit?.findings || [];
   const unverified = report?.audit?.unverified || [];
   const proposed = new Set((candidates || []).map(candidate => candidate.findingKey));
@@ -92,14 +101,16 @@ export function buildRepairPlan({ project, config, projectManifestDigest, config
       suggestion: adviceFor(finding.rule),
     }));
 
-  return {
-    version: 1,
+  return sealRepairPlan({
+    version: 2,
     mode: 'plan',
     generatedAt,
     project,
     config,
     projectManifestDigest,
     configSha256,
+    profileSha256,
+    runtimeFingerprint,
     approved: false,
     summary: {
       findings: findings.length,
@@ -110,16 +121,27 @@ export function buildRepairPlan({ project, config, projectManifestDigest, config
     steps,
     needsHuman,
     applyHint: '确认无误后执行：node scripts/agent-run.mjs <工程> <配置> --out <同一目录> --apply <本目录>/repair-plan.json',
-  };
+  });
 }
 
 /** 执行前校验方案是否仍对应当前工程与配置；返回不通过原因数组（空数组=通过）。 */
-export function verifyPlan(plan, { projectManifestDigest, configSha256 }) {
+export function verifyPlan(plan, { projectManifestDigest, configSha256, profileSha256, runtimeFingerprint }) {
   const problems = [];
-  if (!plan || plan.version !== 1 || !Array.isArray(plan.steps)) problems.push('方案文件格式不对');
+  if (!plan || plan.version !== 2 || !Array.isArray(plan.steps)) problems.push('方案文件格式不对或为旧版本，请重新生成');
   if (plan?.mode !== 'plan') problems.push('不是修复方案文件');
   if (plan?.projectManifestDigest !== projectManifestDigest) problems.push('工程已变化（清单 SHA-256 不一致），请重新生成方案');
   if (plan?.configSha256 !== configSha256) problems.push('审查配置已变化（SHA-256 不一致），请重新生成方案');
+  if (profileSha256 !== undefined && plan?.profileSha256 !== profileSha256) problems.push('器件 profile 已变化，请重新生成方案');
+  if (runtimeFingerprint !== undefined && plan?.runtimeFingerprint !== runtimeFingerprint) problems.push('运行内核已变化，请重新生成方案');
+  if (plan && typeof plan === 'object' && !Array.isArray(plan) && plan.planHash !== sealRepairPlan(structuredClone(plan)).planHash) problems.push('方案内容摘要不符');
+  const seen = new Set();
+  for (const step of Array.isArray(plan?.steps) ? plan.steps : []) {
+    if (!step || typeof step.findingKey !== 'string' || !step.findingKey || seen.has(step.findingKey)
+      || !step.action || ['designator', 'pin', 'fromNet', 'toNet'].some(key => typeof step.action[key] !== 'string' || !step.action[key])) {
+      problems.push('方案步骤缺少有效动作或存在重复授权'); break;
+    }
+    seen.add(step.findingKey);
+  }
   return problems;
 }
 
@@ -130,6 +152,8 @@ export function renderRepairPlanMarkdown(plan) {
   lines.push(`- 配置：\`${plan.config}\``);
   lines.push(`- 生成时间：${plan.generatedAt}`);
   lines.push(`- 工程清单 SHA-256：\`${plan.projectManifestDigest}\``);
+  lines.push(`- 方案 SHA-256：\`${plan.planHash}\``);
+  lines.push(`- 器件 profile SHA-256：\`${plan.profileSha256 || '未记录'}\``);
   lines.push(`- 结论：发现 ${plan.summary.findings} 条；可自动修 ${plan.summary.autoFixable} 条；需人工判断 ${plan.summary.needsHuman} 条；待确认 ${plan.summary.unverified} 条`);
   lines.push('', '**本文件只是建议，工程一个字节都没有改。** 确认后才执行 `--apply`。', '');
 

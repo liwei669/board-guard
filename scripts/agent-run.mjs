@@ -32,12 +32,14 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { changePinNet, closeSessionsFor } from '../src/eda-write.mjs';
 import { evaluateGate, findingKey, findingLocation, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
-import { buildRepairPlan, renderRepairPlanMarkdown, verifyPlan } from '../src/repair-plan.mjs';
+import { buildRepairPlan, renderRepairPlanMarkdown, verifyPlan, sealRepairPlan } from '../src/repair-plan.mjs';
+import { fileManifest as hashManifest, manifestDigest, assertDisjoint, ownOutput,
+  copyVerified, acquireRunLock, recoverPending, runTransaction, atomicJson } from '../src/project-snapshot.mjs';
 
 const EXIT = { SOLVED: 0, FAILED: 1, PARTIAL: 2, REVIEW_REQUIRED: 3, NO_AUTO_FIX: 3, REJECTED: 4 };
 const REVIEW_SCRIPT = resolve(import.meta.dirname, 'review-project.mjs');
@@ -82,38 +84,6 @@ function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
-function walkFiles(root) {
-  const out = [];
-  const queue = [root];
-  while (queue.length) {
-    const current = queue.pop();
-    for (const name of readdirSync(current).sort()) {
-      const full = join(current, name);
-      const stat = statSync(full);
-      if (stat.isDirectory()) queue.push(full);
-      else if (stat.isFile()) out.push(full);
-    }
-  }
-  return out;
-}
-
-/** 目录的 SHA-256 清单：相对路径 → 哈希，用来证明原工程一个字节都没动。 */
-function hashManifest(root) {
-  const manifest = new Map();
-  for (const file of walkFiles(root)) {
-    manifest.set(resolve(file).slice(resolve(root).length + 1).replace(/\\/g, '/'), sha256(readFileSync(file)));
-  }
-  return manifest;
-}
-
-/** 清单的稳定摘要：按相对路径排序后逐行拼接再哈希，用来写进方案并校验工程未变。 */
-function manifestDigest(manifest) {
-  const lines = [...manifest.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, 'en'))
-    .map(([path, hash]) => `${path}\u0000${hash}`);
-  return sha256(lines.join('\n'));
-}
-
 function manifestsEqual(a, b) {
   if (a.size !== b.size) return false;
   for (const [key, value] of a) if (b.get(key) !== value) return false;
@@ -134,11 +104,13 @@ function changedFiles(beforeDir, afterDir) {
   return changes.sort((a, b) => a.path.localeCompare(b.path, 'en'));
 }
 
-function runReview(projectCopy, configAbs, stepDir) {
+function runReview(projectCopy, configAbs, stepDir, profileFile) {
   const result = spawnSync(process.execPath, [REVIEW_SCRIPT, projectCopy, configAbs, stepDir, '--dump-netlists'], {
     encoding: 'utf8',
     maxBuffer: 128 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, BOARDGUARD_PROFILES: profileFile },
+    timeout: 420000,
   });
   const exitCode = result.status;
   if (![0, 2, 3].includes(exitCode)) {
@@ -151,11 +123,6 @@ function runReview(projectCopy, configAbs, stepDir) {
   const enetPath = join(stepDir, `${name}-sch-0.enet`);
   const enet = existsSync(enetPath) ? readFileSync(enetPath, 'utf8') : null;
   return { report, enet, exitCode, dir: stepDir, stdout: result.stdout || '', stderr: result.stderr || '' };
-}
-
-function restore(projectDir, snapshotDir) {
-  rmSync(projectDir, { recursive: true, force: true });
-  cpSync(snapshotDir, projectDir, { recursive: true });
 }
 
 function summarize(report) {
@@ -340,14 +307,20 @@ function main() {
   }
 
   const outDir = resolve(args.out || join('out', 'agent-run', timestamp()));
-  mkdirSync(outDir, { recursive: true });
   const projectRoot = dirname(projectAbs);
   const projectDir = join(outDir, 'project');
   const projectCopy = join(projectDir, basename(projectAbs));
+  assertDisjoint(projectRoot, outDir);
 
   const originalManifest = hashManifest(projectRoot);
   const originalManifestDigest = manifestDigest(originalManifest);
   const configDigest = sha256(readFileSync(configAbs));
+  const profilePath = resolve(import.meta.dirname, '../profiles/parts.json');
+  const profileBytes = readFileSync(profilePath);
+  const profileDigest = sha256(profileBytes);
+  const runtimeDigest = () => sha256(JSON.stringify([process.version,
+    ...['src', 'scripts'].map(dir => [dir, manifestDigest(hashManifest(resolve(import.meta.dirname, '..', dir)))])]));
+  const runtimeFingerprint = runtimeDigest();
 
   // 人确认过才允许进入写回路径：先校验方案文件本身，再决定是否复制/开工程。
   // 方案与当前工程/配置对不上就立刻失败，连副本都不复制。
@@ -364,7 +337,8 @@ function main() {
       console.error(`方案文件解析失败：${error?.message || error}`);
       return EXIT.FAILED;
     }
-    const problems = verifyPlan(plan, { projectManifestDigest: originalManifestDigest, configSha256: configDigest });
+    const problems = verifyPlan(plan, { projectManifestDigest: originalManifestDigest, configSha256: configDigest,
+      profileSha256: profileDigest, runtimeFingerprint });
     if (problems.length) { console.error(`方案不可用（未执行任何修改）：${problems.join('；')}`); return EXIT.FAILED; }
     if (!plan.steps.length) { console.error('方案里没有可执行的修改，未执行'); return EXIT.FAILED; }
     for (const step of plan.steps) {
@@ -374,26 +348,6 @@ function main() {
     console.log(`[agent-run] 已确认方案：批准 ${plan.steps.length} 条修改`);
   }
 
-  // 输出路径与工程目录不允许互相包含：否则「清理副本」可能删到原工程，
-  // 或把报告/快照写进原工程目录，违背「原工程不动」。
-  const canonical = path => {
-    const normalized = resolve(path);
-    return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
-  };
-  const contains = (parent, child) => {
-    const p = canonical(parent);
-    const c = canonical(child);
-    return c === p || c.startsWith(`${p}${sep}`);
-  };
-  const realProjectRoot = existsSync(projectRoot) ? realpathSync(projectRoot) : projectRoot;
-  if (contains(realProjectRoot, outDir) || contains(outDir, realProjectRoot) || contains(realProjectRoot, projectDir) || contains(projectDir, realProjectRoot)) {
-    console.error(`输出目录与原工程目录重叠，拒绝执行（避免删除/写入原工程）：工程 ${realProjectRoot}，输出 ${resolve(outDir)}`);
-    return EXIT.FAILED;
-  }
-
-  rmSync(projectDir, { recursive: true, force: true });
-  cpSync(projectRoot, projectDir, { recursive: true });
-
   const steps = [];
   const allowedPins = [];
   let report = null;
@@ -401,10 +355,32 @@ function main() {
   let stopReason = null;
   let exitCode = EXIT.FAILED;
   let candidates = [];
+  let unlock = null;
+  let workspace = null;
+  let recovery = null;
+  let configSnapshot = null;
+  let profileSnapshot = null;
 
   try {
+    workspace = ownOutput(projectRoot, outDir);
+    unlock = acquireRunLock(workspace);
     closeSessionsFor(projectCopy);
-    const first = runReview(projectCopy, configAbs, join(outDir, 'review-0'));
+    recovery = recoverPending(workspace);
+    workspace.clear('project');
+    copyVerified(projectRoot, projectDir, originalManifestDigest);
+    configSnapshot = workspace.child('context', 'config.json');
+    profileSnapshot = workspace.child('context', 'parts.json');
+    mkdirSync(dirname(configSnapshot), { recursive: true });
+    writeFileSync(configSnapshot, readFileSync(configAbs));
+    writeFileSync(profileSnapshot, profileBytes);
+    const contextValid = () => {
+      if (sha256(readFileSync(configSnapshot)) !== configDigest || sha256(readFileSync(profileSnapshot)) !== profileDigest)
+        throw new Error('运行配置或 profile 快照已变化');
+      if (runtimeDigest() !== runtimeFingerprint) throw new Error('执行期间运行内核发生变化，停止写回');
+    };
+    contextValid();
+    workspace.clear('review-0');
+    const first = runReview(projectCopy, configSnapshot, join(outDir, 'review-0'), profileSnapshot);
     report = first.report;
     netlist = first.enet;
     candidates = selectCandidates(report);
@@ -418,11 +394,14 @@ function main() {
         config: configAbs,
         projectManifestDigest: originalManifestDigest,
         configSha256: configDigest,
+        profileSha256: profileDigest,
+        runtimeFingerprint,
         report,
         candidates,
       });
       planPath = join(outDir, 'repair-plan.json');
       plan.applyHint = `node scripts/agent-run.mjs "${projectAbs}" "${configAbs}" --out "${outDir}" --apply "${planPath}"`;
+      sealRepairPlan(plan);
       writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`, 'utf8');
       writeFileSync(join(outDir, 'repair-plan.md'), renderRepairPlanMarkdown(plan), 'utf8');
       console.log(`[agent-run] 方案已生成：可自动修 ${plan.summary.autoFixable} 条，需人工 ${plan.summary.needsHuman} 条；工程未修改`);
@@ -430,6 +409,9 @@ function main() {
       stopReason = 'PLAN_READY';
     } else {
       console.log('[agent-run] 方案校验通过，开始执行');
+      atomicJson(workspace.child('approval.json'), { planHash: plan.planHash, method: 'explicit-cli-apply',
+        approvedAt: new Date().toISOString(), steps: [...approved], projectManifestDigest: originalManifestDigest,
+        configSha256: configDigest, profileSha256: profileDigest, runtimeFingerprint });
 
       for (let index = 0; index < args.maxSteps; index += 1) {
         candidates = selectCandidates(report).filter(candidate => approved.has(candidate.findingKey));
@@ -448,50 +430,23 @@ function main() {
         }
         const stepIndex = index + 1;
         const snapshotPath = join(outDir, 'snapshots', `step-${stepIndex}`);
-        rmSync(snapshotPath, { recursive: true, force: true });
-        cpSync(projectDir, snapshotPath, { recursive: true });
-
-        const step = { index: stepIndex, candidate, snapshotPath, accepted: false, writeback: null, gate: null };
-        try {
-          step.writeback = changePinNet(projectCopy, candidate.action);
-        } catch (error) {
-          step.writebackError = String(error?.message || error);
-          step.gate = { passed: false, reasons: ['写回失败'], checks: {} };
-          steps.push(step);
-          console.error(`[agent-run] 写回失败：${step.writebackError}`);
-          restore(projectDir, snapshotPath);
-          stopReason = 'WRITEBACK_FAILED';
-          break;
-        }
-
-        let after;
-        try {
-          after = runReview(projectCopy, configAbs, join(outDir, `review-${stepIndex}`));
-        } catch (error) {
-          step.writebackError = String(error?.message || error);
-          step.gate = { passed: false, reasons: ['写回后复检失败'], checks: {} };
-          steps.push(step);
-          restore(projectDir, snapshotPath);
-          console.error(`[agent-run] 写回后复检失败，已回滚该步：${step.writebackError}`);
-          stopReason = 'POST_WRITE_ERROR';
-          break;
-        }
-        const gate = evaluateGate({
-          beforeReport: report,
-          afterReport: after.report,
-          candidate,
-          beforeNetlist: netlist,
-          afterNetlist: after.enet,
-          allowedPins,
+        workspace.clear('snapshots', `step-${stepIndex}`);
+        workspace.clear(`review-${stepIndex}`);
+        const transaction = runTransaction({ workspace, projectDir, snapshotDir: snapshotPath, index: stepIndex,
+          write: () => { contextValid(); return changePinNet(projectCopy, candidate.action); },
+          review: () => { contextValid(); return runReview(projectCopy, configSnapshot, join(outDir, `review-${stepIndex}`), profileSnapshot); },
+          validate: after => evaluateGate({ beforeReport: report, afterReport: after.report, candidate,
+            beforeNetlist: netlist, afterNetlist: after.enet, allowedPins }),
         });
-        step.gate = gate;
-        step.after = summarize(after.report);
-        step.netlistDelta = netlist && after.enet ? pinNetDelta(netlist, after.enet) : [];
+        const after = transaction.after;
+        const step = { index: stepIndex, candidate, snapshotPath, accepted: transaction.accepted,
+          writeback: transaction.writeback || null, gate: transaction.gate, writebackError: transaction.error || null,
+          after: after ? summarize(after.report) : null,
+          netlistDelta: after?.enet && netlist ? pinNetDelta(netlist, after.enet) : [], snapshotDigest: transaction.snapshotDigest };
         steps.push(step);
 
-        if (!gate.passed) {
-          restore(projectDir, snapshotPath);
-          stopReason = 'GATE_REJECTED';
+        if (!transaction.accepted) {
+          stopReason = transaction.error ? 'POST_WRITE_ERROR' : 'GATE_REJECTED';
           break;
         }
 
@@ -506,7 +461,8 @@ function main() {
       const remainingAll = selectCandidates(report);
       candidates = remainingAll.filter(candidate => approved.has(candidate.findingKey));
       if (!stopReason) {
-        if (report.audit.findings.length === 0) stopReason = (report.audit.unverified || []).length ? 'REVIEW_REQUIRED' : 'SOLVED';
+        if (report.audit.findings.length === 0) stopReason = report.status === 'ISSUES_FOUND' ? 'BOARD_ISSUES_REMAIN'
+          : report.status !== 'SUPPORTED_RULE_PASSED' || (report.audit.unverified || []).length ? 'REVIEW_REQUIRED' : 'SOLVED';
         else if (candidates.length) stopReason = 'LIMIT_REACHED';
         else if (remainingAll.length) stopReason = 'AWAITING_APPROVAL';
         else stopReason = 'NO_AUTO_FIX';
@@ -544,6 +500,10 @@ function main() {
       stopReason,
       exitCode: null,
       originalUnchanged,
+      recovery,
+      planHash: plan?.planHash || null,
+      profileSha256: profileDigest,
+      runtimeFingerprint,
       autonomy: { goal: '把这块板上确定性内核能自动修的发现修完并逐项复检', maxSteps: args.maxSteps, stepsTaken: steps.length, stepsAccepted: steps.filter(step => step.accepted).length },
       initial: summarize(first.report),
       candidates: candidates.map(candidate => ({
@@ -577,6 +537,7 @@ function main() {
     else if (stopReason === 'REVIEW_REQUIRED') exitCode = EXIT.REVIEW_REQUIRED;
     else if (stopReason === 'NO_AUTO_FIX') exitCode = steps.some(step => step.accepted) ? EXIT.PARTIAL : EXIT.NO_AUTO_FIX;
     else if (stopReason === 'LIMIT_REACHED') exitCode = EXIT.PARTIAL;
+    else if (stopReason === 'BOARD_ISSUES_REMAIN') exitCode = EXIT.PARTIAL;
     else if (stopReason === 'GATE_REJECTED' || stopReason === 'WRITEBACK_FAILED') exitCode = EXIT.REJECTED;
     else if (stopReason === 'PLAN_READY' || stopReason === 'DRY_RUN') exitCode = EXIT.SOLVED;
     else if (stopReason === 'AWAITING_APPROVAL') exitCode = steps.some(step => step.accepted) ? EXIT.PARTIAL : EXIT.REVIEW_REQUIRED;
@@ -605,7 +566,9 @@ function main() {
     return EXIT.FAILED;
   } finally {
     try { closeSessionsFor(projectCopy); } catch { /* 忽略 */ }
+    if (unlock) unlock();
   }
 }
 
-process.exitCode = main();
+try { process.exitCode = main(); }
+catch (error) { console.error(`[agent-run] 失败：${error.message}`); process.exitCode = EXIT.FAILED; }

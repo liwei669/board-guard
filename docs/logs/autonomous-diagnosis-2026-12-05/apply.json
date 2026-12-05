@@ -1,0 +1,227 @@
+{
+  "initial": {
+    "status": "ISSUES_FOUND",
+    "limitation": "Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.",
+    "findings": 1,
+    "unverified": 0,
+    "proposals": 1,
+    "drc": {
+      "violations": 5,
+      "items": 53
+    },
+    "pcbDrc": {
+      "violations": 0,
+      "incomplete": false
+    },
+    "pcbFindings": 0,
+    "pcbDiffs": [
+      {
+        "name": "PCB1",
+        "status": "ERROR",
+        "error": "Error: Expected a nonempty JLCEDA 2.0.0 netlist with a components object."
+      }
+    ],
+    "findingKeys": [
+      "PULLUP_RAIL_TOO_HIGH|U1|18"
+    ]
+  },
+  "final": {
+    "status": "REVIEW_REQUIRED",
+    "limitation": "Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.",
+    "findings": 0,
+    "unverified": 0,
+    "proposals": 0,
+    "drc": {
+      "violations": 3,
+      "items": 51
+    },
+    "pcbDrc": {
+      "violations": 0,
+      "incomplete": false
+    },
+    "pcbFindings": 0,
+    "pcbDiffs": [
+      {
+        "name": "PCB1",
+        "status": "ERROR",
+        "error": "Error: Expected a nonempty JLCEDA 2.0.0 netlist with a components object."
+      }
+    ],
+    "findingKeys": [],
+    "pcbPendingSync": [],
+    "pcbPreExisting": 0
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": {
+        "designator": "R1",
+        "pin": "1",
+        "fromNet": "5V",
+        "toNet": "3V3"
+      },
+      "writeback": {
+        "mode": "reattach",
+        "page": "P1",
+        "identity": {
+          "projectId": "eb4aee53dd63bc609d2404dfcb9c0754e3c52281ab9bd32e2f70401744026cff",
+          "schematicName": "Schematic1",
+          "pageName": "P1"
+        },
+        "component": "R1",
+        "componentId": "b32f6dd355db7f2c",
+        "pinNumber": "1",
+        "pin": [
+          330,
+          650
+        ],
+        "wire": {
+          "id": "43f2141975695556",
+          "net": "",
+          "line": [
+            280,
+            650,
+            330,
+            650,
+            280,
+            700,
+            280,
+            650
+          ]
+        },
+        "removed": "43f2141975695556",
+        "added": {
+          "primitiveId": "709a51c7d40fabc9",
+          "net": "3V3"
+        },
+        "consistent": true,
+        "saved": true,
+        "persisted": {
+          "ok": true,
+          "value": {
+            "waitedMs": 1,
+            "pendingDocs": []
+          }
+        },
+        "fromNet": "5V",
+        "stub": [
+          [
+            280,
+            650
+          ],
+          [
+            330,
+            650
+          ]
+        ]
+      },
+      "netlistDelta": [
+        {
+          "key": "R1.1",
+          "component": "R1",
+          "pin": "1",
+          "fromNet": "5V",
+          "toNet": "3V3"
+        }
+      ],
+      "gate": {
+        "passed": true,
+        "checks": {
+          "targetFindingRemoved": {
+            "ok": true,
+            "target": "PULLUP_RAIL_TOO_HIGH|U1|18",
+            "afterFindings": []
+          },
+          "noNewFindings": {
+            "ok": true,
+            "newFindings": []
+          },
+          "noNewUnverified": {
+            "ok": true,
+            "newUnverified": []
+          },
+          "drcComplete": {
+            "ok": true,
+            "beforePages": 2,
+            "afterPages": 2,
+            "problems": []
+          },
+          "noNewDrcViolations": {
+            "ok": true,
+            "newViolations": []
+          },
+          "netlistDelta": {
+            "ok": true,
+            "expected": [
+              {
+                "key": "R1.1",
+                "component": "R1",
+                "pin": "1",
+                "fromNet": "5V",
+                "toNet": "3V3"
+              }
+            ],
+            "actual": [
+              {
+                "key": "R1.1",
+                "component": "R1",
+                "pin": "1",
+                "fromNet": "5V",
+                "toNet": "3V3"
+              }
+            ]
+          },
+          "componentInvariants": {
+            "ok": true,
+            "error": null
+          },
+          "coverageNotReduced": {
+            "ok": true,
+            "reduced": []
+          },
+          "schematicDrcNotWorse": {
+            "ok": true,
+            "before": {
+              "violations": 5,
+              "items": 53
+            },
+            "after": {
+              "violations": 3,
+              "items": 51
+            }
+          },
+          "pcbDrcNotWorse": {
+            "ok": true,
+            "added": [],
+            "before": {
+              "violations": 0,
+              "incomplete": false
+            },
+            "after": {
+              "violations": 0,
+              "incomplete": false
+            }
+          },
+          "pcbDiffOnlyExpectedPins": {
+            "ok": true,
+            "expectedPins": [
+              {
+                "component": "R1",
+                "pin": "1"
+              }
+            ],
+            "newPcbFindings": [],
+            "unexpectedPcb": []
+          }
+        },
+        "reasons": []
+      },
+      "accepted": true
+    }
+  ],
+  "originalUnchanged": true,
+  "stopReason": "REVIEW_REQUIRED",
+  "exitCode": 3,
+  "profileSha256": "8854c2455811cea7c2d7e023c1d77da182c8c9bf17bcc83780eb4da0053240d0",
+  "runtimeFingerprint": "1d9273c1b24fe331d6c320a977efbe500b5749d4ad4300234eaf89789b89092d"
+}

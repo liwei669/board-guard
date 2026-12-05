@@ -45,7 +45,7 @@ async function handle(message) {
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
           instructions:
-            'BoardGuard exposes deterministic EDA review tools. Use boardguard_check_case for fixed cases, boardguard_print_prompt to get a model prompt, and boardguard_review_project for real .eprj3 projects.',
+            '使用 boardguard_start_diagnosis 加载工程，再用 boardguard_diagnosis_query 查器件、追网络、取手册依据、verify_constraint 核实疑点。允许提出规则之外的候选；只有工具核验证据才能确认。所有工具只读，没有 apply。旧工具保留兼容。',
         });
       }
       return;
@@ -104,6 +104,7 @@ async function handle(message) {
 const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
 rl.on('line', line => {
   if (!line.trim()) return;
+  if (Buffer.byteLength(line, 'utf8') > 2 * 1024 * 1024) { replyError(null, -32600, 'Request exceeds 2 MiB'); return; }
   let message;
   try {
     message = JSON.parse(line);

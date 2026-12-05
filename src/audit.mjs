@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { classifyComponent, parseResistorOhms, summarizeFamilies } from './families.mjs';
 
-const defaultProfiles = JSON.parse(readFileSync(new URL('../profiles/parts.json', import.meta.url), 'utf8')).parts;
+const defaultProfiles = JSON.parse(readFileSync(process.env.BOARDGUARD_PROFILES || new URL('../profiles/parts.json', import.meta.url), 'utf8')).parts;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const canonical = value => Array.isArray(value) ? value.map(canonical) : object(value)
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
@@ -125,6 +125,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     ? netlist.components.filter(component => reviewedDesignators.has(component.designator))
     : netlist.components;
   const skippedComponents = netlist.components.length - reviewed.length;
+  const inScope = component => !reviewedDesignators || reviewedDesignators.has(component.designator);
   const profileFor = component => profiles.find(profile => {
     if (profile.deviceName) {
       return profile.deviceName === component.props.DeviceName
@@ -138,6 +139,13 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   const findings = [], unverified = [], proposals = [];
   const familyOnly = [];
   const connections = new Map();
+  // 物理连接不能随报告范围缩小。范围外器件仍会加载总线、占用地址或驱动节点。
+  for (const component of netlist.components) {
+    for (const pin of component.pins) if (pin.net) {
+      if (!connections.has(pin.net)) connections.set(pin.net, []);
+      connections.get(pin.net).push({ component, pin });
+    }
+  }
   for (const component of reviewed) {
     if (!profileFor(component)) {
       const { family, basis } = classifyComponent(component);
@@ -147,10 +155,6 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       } else {
         familyOnly.push({ component: component.designator, family, basis });
       }
-    }
-    for (const pin of component.pins) if (pin.net) {
-      if (!connections.has(pin.net)) connections.set(pin.net, []);
-      connections.get(pin.net).push({ component, pin });
     }
   }
   if (!reviewed.some(component => profileFor(component))) {
@@ -484,12 +488,20 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         }
         continue;
       }
-      if (pullHigh && !pullLow && !unknown && pullHigh.voltage > profile.gateThresholdMax) {
+      const source = component.pins.find(pin => pin.number === profile.sourcePin && pin.name === profile.sourcePinName);
+      const sourceVoltage = source && rails[source.net];
+      if (pullHigh && !pullLow && !unknown && !Number.isFinite(sourceVoltage)) {
+        unverified.push({ code: 'UNVERIFIED_GATE_SOURCE', component: component.designator, pin: gate.number,
+          net: gate.net, message: 'Gate bias is known but the source potential is not; VGS cannot be established.' });
+      }
+      if (pullHigh && !pullLow && !unknown && Number.isFinite(sourceVoltage)
+        && pullHigh.voltage - sourceVoltage > profile.gateThresholdMax) {
         findings.push({
           rule: 'GATE_DEFAULT_ON', severity: 'error',
           component: component.designator, pin: profile.gatePin, pinName: profile.gatePinName, net: gate.net,
           resistor: pullHigh.resistor, biasNet: pullHigh.net, biasVoltage: pullHigh.voltage,
           threshold: profile.gateThresholdMax,
+            sourceVoltage, gateSourceVoltage: pullHigh.voltage - sourceVoltage,
           message: `${component.designator}.${profile.gatePinName} is pulled to ${pullHigh.net} (${pullHigh.voltage} V) through ${pullHigh.resistor} with no pull-down; the MOSFET conducts whenever the control net is undriven.`,
           qualification: 'Judges only the exported gate bias network. A series resistor to a modelled driver is treated as the control path, not as a bias.',
           evidence: profile.evidence,
@@ -580,13 +592,16 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
   let checkedI2cTargets = 0;
   if (enabled.has('I2C_ADDRESS_CONFLICT')) {
     const targets = [];
-    for (const component of reviewed) {
+    const unresolvedTargets = [];
+    for (const component of netlist.components) {
       const profile = profileFor(component);
       if (profile?.kind !== 'i2c-target') continue;
+      const scoped = inScope(component);
+      const unknown = item => { if (scoped) unverified.push(item); unresolvedTargets.push(component); };
       const pinOf = (number, name) => {
         const pin = component.pins.find(candidate => candidate.number === number);
         if (!pin || pin.name !== name) {
-          unverified.push({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: number,
+          unknown({ code: 'PIN_PROFILE_MISMATCH', component: component.designator, pin: number,
             message: `Profile expects pin ${number} to be ${name}.` });
           return null;
         }
@@ -599,12 +614,12 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       if (!sda || !scl || !supply || !address) continue;
       const vdd = rails[supply.net];
       if (!Number.isFinite(vdd) || vdd < profile.supplyMin || vdd > profile.supplyMax) {
-        unverified.push({ code: 'UNVERIFIED_SUPPLY', component: component.designator,
+        unknown({ code: 'UNVERIFIED_SUPPLY', component: component.designator,
           message: 'Declared supply for this I2C target is missing or outside the datasheet range.' });
         continue;
       }
       if (!sda.net || !scl.net || !address.net) {
-        unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
+        unknown({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
           message: 'SDA, SCL or the address pin is unconnected; the target address cannot be resolved.' });
         continue;
       }
@@ -624,7 +639,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         const lowAddress = profile.addressOptions?.gnd;
         const highAddress = profile.addressOptions?.vplus;
         if (signalPeers.length && lowAddress && highAddress) {
-          checkedI2cTargets++;
+          if (scoped) checkedI2cTargets++;
           targets.push({
             component, sda: sda.net, scl: scl.net, addresses: [lowAddress, highAddress], ambiguous: true,
             addressNet: address.net, addressPin: address.number, addressOptions: profile.addressOptions,
@@ -632,11 +647,11 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           });
           continue;
         }
-        unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
+        unknown({ code: 'I2C_ADDRESS_UNRESOLVED', component: component.designator, net: address.net,
           message: 'The address pin net is not a declared 0 V rail, the supply net, or this device\'s own SDA/SCL net.' });
         continue;
       }
-      checkedI2cTargets++;
+      if (scoped) checkedI2cTargets++;
       targets.push({
         component, sda: sda.net, scl: scl.net, addresses: [resolved], address: resolved, ambiguous: false,
         addressNet: address.net, addressPin: address.number, addressOptions: profile.addressOptions,
@@ -657,7 +672,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       .filter(rail => rail.pins > 0)
       .sort((a, b) => b.pins - a.pins || a.net.localeCompare(b.net));
     for (const group of groups.values()) {
-      if (group.length < 2) continue;
+      if (group.length < 2 || !group.some(target => inScope(target.component))) continue;
       const components = group.map(target => target.component.designator).sort();
       findings.push({
         rule: 'I2C_ADDRESS_CONFLICT', severity: 'error',
@@ -673,10 +688,24 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       // other target on the bus uses. Only one such proposal per bus is emitted.
       if (group.length !== 2) continue;
       const busTargets = targets.filter(target => target.sda === group[0].sda && target.scl === group[0].scl);
+      const busNets = new Set([group[0].sda, group[0].scl]);
+      const busPeers = [...connections.get(group[0].sda) || [], ...connections.get(group[0].scl) || []];
+      const unknownPeer = busPeers.some(({ component }) => {
+        if (targets.some(target => target.component === component)) return false;
+        const family = classifyComponent(component).family;
+        return ['ic', 'transistor', 'connector', 'unknown'].includes(family)
+          && profileFor(component)?.kind !== 'digital-module';
+      });
+      if (unknownPeer || unresolvedTargets.some(component => component.pins.some(pin => busNets.has(pin.net)))) {
+        unverified.push({ code: 'REPAIR_REQUIRES_REVIEW', net: group[0].sda,
+          message: 'Unresolved or off-board bus participants prevent proving a spare address.' });
+        continue;
+      }
       const usedAddresses = new Set();
       for (const target of busTargets) for (const address of target.addresses) usedAddresses.add(address);
       const ordered = [...group].sort((a, b) => a.component.designator.localeCompare(b.component.designator));
       for (const target of ordered) {
+        if (!inScope(target.component)) continue;
         if (target.role !== 'gnd' && target.role !== 'vplus') continue;
         if (!target.addressOptions || !target.addressPin) continue;
         const altRole = target.role === 'gnd' ? 'vplus' : 'gnd';
@@ -701,6 +730,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
     for (const target of ambiguousTargets) {
       for (const other of targets) {
         if (other === target) continue;
+        if (!inScope(target.component) && !inScope(other.component)) continue;
         if (other.sda !== target.sda || other.scl !== target.scl) continue;
         for (const address of target.addresses) {
           if (!other.addresses.includes(address)) continue;
@@ -721,6 +751,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       }
     }
     for (const target of ambiguousTargets) {
+      if (!inScope(target.component)) continue;
       if (resolvedAmbiguous.has(target.component.designator)) continue;
       unverified.push({ code: 'I2C_ADDRESS_UNRESOLVED', component: target.component.designator, net: target.addressNet,
         message: `The address pin net ${target.addressNet} carries IC pins but is neither a declared rail nor a bus line; the target can answer ${target.addresses.join(' or ')}, which does not collide with any other resolved target.` });
@@ -789,7 +820,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       let self = null;
       for (const { component, pin } of connections.get(net) || []) {
         const candidate = profileFor(component);
-        if (!candidate?.outputPins?.[pin.number]) continue;
+        if (!candidate?.outputPins?.[pin.number] || candidate.outputPins[pin.number] !== pin.name) continue;
         const supplyPin = candidate.outputSupplyPin || candidate.supplyPin;
         const supply = component.pins.find(item => item.number === supplyPin);
         const voltage = supply && rails[supply.net];
@@ -798,7 +829,8 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         if (exclude && component === exclude.component && pin === exclude.pin) { self = entry; continue; }
         return entry;
       }
-      return self;
+      // 双向 GPIO 的输出能力不是当前引脚实际高电平的证据，禁止自驱动证明自身通过。
+      return null;
     };
     const highZ = peer => ['capacitor', 'testpoint', 'switch'].includes(classifyComponent(peer.component).family);
 
@@ -833,8 +865,6 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           continue;
         }
         if (!pin.net) continue;
-        if (absLimit !== null) checkedInterfacePins++;
-        if (vihLimit !== null) checkedInputHighPins++;
         const peers = (connections.get(pin.net) || []).filter(peer => peer.pin !== pin);
         const record = { component: module.designator, pin: number, pinName: name, net: pin.net, vcc };
         if (absLimit !== null) { record.limit = absLimit; record.absLimit = absLimit; }
@@ -876,9 +906,13 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         }
         if (voltage === null) {
           record.method = 'not-evaluated';
+          unverified.push({ code: 'UNVERIFIED_INPUT_VOLTAGE', component: module.designator, pin: number, net: pin.net,
+            message: 'The input limit is known, but the full exported topology does not establish a driver high level.' });
           interfaceChecks.push(record);
           continue;
         }
+        if (absLimit !== null) checkedInterfacePins++;
+        if (vihLimit !== null) checkedInputHighPins++;
         let verdict = 'WITHIN';
         if (absLimit !== null) {
           record.margin = Number((absLimit - voltage).toFixed(9));
@@ -937,7 +971,6 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
             continue;
           }
           if (!pin.net) continue;
-          checkedInterfacePins++;
           const declared = rails[pin.net];
           const direct = Number.isFinite(declared) ? null : driverOnNet(pin.net, { component: module, pin });
           const record = { component: module.designator, pin: number, pinName: name, net: pin.net, limit,
@@ -950,6 +983,7 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
             continue;
           }
           record.voltage = voltage;
+          checkedInterfacePins++;
           record.margin = Number((voltage - limit).toFixed(9));
           if (direct) record.driver = { component: direct.component.designator, pin: direct.pin.number, rail: direct.rail };
           if (voltage > limit) {

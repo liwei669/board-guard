@@ -75,6 +75,16 @@ test('verifyPlan refuses a stale plan or a malformed file', () => {
   assert.ok(verifyPlan({}, { projectManifestDigest: 'a'.repeat(64), configSha256: 'b'.repeat(64) }).length >= 1);
 });
 
+test('方案全部内容、profile 与执行代码都绑定批准上下文', () => {
+  const built = plan({ profileSha256: 'c'.repeat(64), runtimeFingerprint: 'd'.repeat(64) });
+  const context = { projectManifestDigest: 'a'.repeat(64), configSha256: 'b'.repeat(64), profileSha256: 'c'.repeat(64), runtimeFingerprint: 'd'.repeat(64) };
+  assert.deepEqual(verifyPlan(built, context), []);
+  built.steps[0].action.toNet = '5V';
+  assert.ok(verifyPlan(built, context).some(e => /摘要|hash/i.test(e)));
+  assert.ok(verifyPlan(plan({ profileSha256: 'e'.repeat(64) }), context).length);
+  assert.ok(verifyPlan(null, context).length);
+});
+
 test('rendered plan is human-readable and states the project was not modified', () => {
   const markdown = renderRepairPlanMarkdown(plan());
   assert.match(markdown, /BoardGuard 修复方案（未执行）/);

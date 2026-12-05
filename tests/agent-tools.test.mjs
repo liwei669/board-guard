@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { callTool, listCases } from '../src/agent-tools.mjs';
 
@@ -91,6 +94,21 @@ test('MCP stdio server initializes, lists tools, and calls one', async () => {
     assert.equal(checked.result.isError, false);
     const checkedResult = JSON.parse(checked.result.content[0].text);
     assert.equal(checkedResult.status, 'PASSED');
+    const folder = mkdtempSync(join(tmpdir(), 'boardguard-mcp-'));
+    try {
+      const opened = await request('tools/call', { name: 'boardguard_start_diagnosis', arguments: {
+        input: join(root, 'docs/demo/before.netlist.json'), config: join(root, 'configs/demo.config.json'), outputDir: join(folder, 'run') } });
+      assert.equal(opened.result.isError, false);
+      const { sessionId } = JSON.parse(opened.result.content[0].text);
+      const query = await request('tools/call', { name: 'boardguard_diagnosis_query', arguments: {
+        sessionId, tool: 'verify_constraint', arguments: { kind: 'input-limit', component: 'U1', pin: '18' } } });
+      assert.equal(JSON.parse(query.result.content[0].text).verdict, 'VIOLATED');
+      const invalid = await request('tools/call', { name: 'boardguard_diagnosis_query', arguments: { sessionId, tool: 'write_file', arguments: {} } });
+      assert.equal(invalid.result.isError, true);
+      assert.ok(listed.result.tools.every(tool => !/apply|write/i.test(tool.name)));
+      const closed = await request('tools/call', { name: 'boardguard_close_diagnosis', arguments: { sessionId } });
+      assert.equal(JSON.parse(closed.result.content[0].text).closed, true);
+    } finally { rmSync(folder, { recursive: true, force: true }); }
   } finally {
     child.stdin.end();
     child.kill();

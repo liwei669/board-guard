@@ -18,6 +18,7 @@
 // away: if the mapping cannot be proven, the difference stays in the report.
 
 import { normalizeNetlist } from './audit.mjs';
+import { classifyComponent } from './families.mjs';
 
 function index(netlist) {
   const byDesignator = new Map();
@@ -115,6 +116,12 @@ export function classifyNetlistDiff(schematicText, pcbText, options = {}) {
     const sp = connectedPins(sc);
     const pp = connectedPins(pc);
     if (sp.length !== 2 || pp.length !== 2) continue;
+    // 只有无极性电阻允许任意 1/2 交换。电容还需明确的无极性证据，不能靠 C 位号猜。
+    const nonPolar = component => classifyComponent(component).family === 'resistor'
+      || (classifyComponent(component).family === 'capacitor'
+        && /\b(?:C0G|NP0|X[578][RS]|film|ceramic)\b/i.test([component.props.Value, component.props.DeviceName, component.props.Name].join(' '))
+        && !/electroly|tantal|polar/i.test([component.props.Value, component.props.DeviceName, component.props.Name].join(' ')));
+    if (!nonPolar(sc) || !nonPolar(pc)) continue;
     twoPin.push({ designator, schematicPins: sp, pcbPins: pp });
   }
   for (let round = 0; round < 100; round += 1) {

@@ -40,6 +40,13 @@ test('the validator rejects invented components and nets', () => {
   assert.ok(validateModelOutput(badNet, { report, netlist }).errors.some(message => /not a net/.test(message)));
 });
 
+test('解释层不能篡改带单位电压或用已有的别处网络冒充 fromNet', () => {
+  const badVoltage = structuredClone(answer); badVoltage.items[0].explanation = '实际输入为 9 V。';
+  assert.ok(validateModelOutput(badVoltage, { report, netlist }).errors.some(message => /voltage/.test(message)));
+  const wrongFrom = structuredClone(answer); wrongFrom.items[0].fix.fromNet = 'I2C_SDA';
+  assert.ok(validateModelOutput(wrongFrom, { report, netlist }).errors.some(message => /actual pin/.test(message)));
+});
+
 test('the validator requires every finding to be explained exactly once', () => {
   const missing = structuredClone(answer);
   missing.items = [];

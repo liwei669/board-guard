@@ -7,15 +7,16 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { resolve, dirname, basename, join } from 'node:path';
 import { SUPPORTED_RULES } from './audit.mjs';
+import { DIAGNOSIS_MCP_TOOLS, diagnosisStore } from './diagnosis-tools.mjs';
+import { ownOutput, acquireRunLock, copyVerified, directoryDigest } from './project-snapshot.mjs';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const CASE_ID_PATTERN = /^case-\d{2}$/;
 
 const MAX_BUFFER = 64 * 1024 * 1024;
 const DEFAULT_TIMEOUT = 120000;
-const PROJECT_TIMEOUT = 300000;
 
 function runNode(args, { timeout = DEFAULT_TIMEOUT } = {}) {
   const result = spawnSync(process.execPath, args, {
@@ -79,14 +80,16 @@ export function printPrompt(caseId) {
 
 export function reviewProject(project, config, outputDir = 'out/agent-review') {
   if (!project || !config) throw new Error('project 和 config 必填');
-  const result = runNode(
-    ['scripts/review-project.mjs', project, config, outputDir],
-    { timeout: PROJECT_TIMEOUT },
-  );
-  if (![0, 2, 3].includes(result.status)) {
-    throw new Error(result.stderr.trim() || `review-project 退出码 ${result.status}`);
-  }
-  return { exitCode: result.status, ...parseJson(result.stdout, 'review-project') };
+  const source = resolve(ROOT, project); const sourceDir = dirname(source); const expected = directoryDigest(sourceDir);
+  const workspace = ownOutput(sourceDir, resolve(ROOT, outputDir)); const unlock = acquireRunLock(workspace);
+  try {
+    workspace.clear('project'); copyVerified(sourceDir, workspace.child('project'), expected);
+    const result = runNode(['scripts/review-project.mjs', join(workspace.child('project'), basename(source)), resolve(ROOT, config), workspace.child('review')],
+      { timeout: 420000 });
+    if (directoryDigest(sourceDir) !== expected) throw new Error('原件在审查期间变化，本次结果不可绑定');
+    if (![0, 2, 3].includes(result.status)) throw new Error(result.stderr.trim() || `review-project 退出码 ${result.status}`);
+    return { exitCode: result.status, ...parseJson(result.stdout, 'review-project'), originalUnchanged: true };
+  } finally { unlock(); }
 }
 
 export function listRules() {
@@ -106,6 +109,7 @@ export function info() {
 }
 
 export const TOOLS = [
+  ...DIAGNOSIS_MCP_TOOLS,
   {
     name: 'boardguard_info',
     description: '返回 BoardGuard 版本、案例数、规则数和支持的接入方式。',
@@ -159,10 +163,25 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
-];
+].map(tool => ({ ...tool, annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false } }));
 
 export async function callTool(name, args = {}) {
+  const definition = TOOLS.find(tool => tool.name === name)?.inputSchema;
+  if (definition) {
+    if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('工具参数必须为对象');
+    if (Object.keys(args).some(key => !Object.hasOwn(definition.properties, key))) throw new Error('工具参数有未授权字段');
+    for (const field of definition.required || []) if (typeof args[field] !== 'string' || !args[field]) throw new Error(`缺少参数：${field}`);
+    for (const [field, value] of Object.entries(args)) {
+      const spec = definition.properties[field];
+      if (spec.type === 'string' && (typeof value !== 'string' || value.length > 4096)) throw new Error(`字符串参数无效：${field}`);
+      if (spec.type === 'object' && (!value || typeof value !== 'object' || Array.isArray(value))) throw new Error(`对象参数无效：${field}`);
+      if (spec.enum && !spec.enum.includes(value)) throw new Error(`枚举参数无效：${field}`);
+    }
+  }
   switch (name) {
+    case 'boardguard_start_diagnosis': return diagnosisStore.start(args);
+    case 'boardguard_diagnosis_query': return diagnosisStore.query(args);
+    case 'boardguard_close_diagnosis': return diagnosisStore.close(args);
     case 'boardguard_info':
       return info();
     case 'boardguard_list_cases':

@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-12-05",
+  "policy": "厂家手册不属于本仓库 Apache-2.0 授权范围。再分发许可未核实，新发布包不打入 PDF；保留来源、版本、页表和摘要索引。",
+  "documents": [
+    {
+      "part": "ESP32-C3-MINI-1",
+      "publisher": "Espressif Systems",
+      "document": "ESP32-C3-MINI-1 & MINI-1U Datasheet",
+      "revision": "2.2",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+      "sha256": "b53790a43866afb431ecc121d1b73d514aea1bf4934906f2eab630310528b1e0",
+      "localCopy": null,
+      "redistribution": "unverified"
+    },
+    {
+      "part": "0603WAF4701T5E",
+      "publisher": null,
+      "document": null,
+      "revision": null,
+      "url": null,
+      "sha256": null,
+      "localCopy": null,
+      "redistribution": "unverified"
+    },
+    {
+      "part": "TMP102",
+      "publisher": "Texas Instruments",
+      "document": "TMP102 Low-Power Digital Temperature Sensor With SMBus and Two-Wire Serial Interface in SOT563",
+      "revision": "SBOS397I",
+      "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf",
+      "sha256": "c9da6620ef95f75ce94372f670a84d168e05922dd32cebfaa6517083f15ebfaf",
+      "localCopy": null,
+      "redistribution": "unverified"
+    },
+    {
+      "part": "Arduino Nano V3 5V / ATmega328P",
+      "publisher": "Arduino",
+      "document": "Arduino Nano pinout (store.arduino.cc/nano), last update 2021-06-30",
+      "revision": null,
+      "url": null,
+      "sha256": null,
+      "localCopy": "Project reference folder: Arduino_Nano_官方引脚.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "RF SIGNAL / DRA818U",
+      "publisher": "DORJI Applied Technologies",
+      "document": "DRA818U UHF Band Voice Transceiver Module",
+      "revision": "V1.14 (Revision 1.13, May 2017)",
+      "url": null,
+      "sha256": "e946cdbc21a7d87c672aeac58c1107a7e6f8204dfb13e5ceb0d904c632068db0",
+      "localCopy": null,
+      "redistribution": "unverified"
+    },
+    {
+      "part": "SP3485EN-L/TR",
+      "publisher": "MaxLinear",
+      "document": "SP3485 +3.3V Low Power Half-Duplex RS-485 Transceiver",
+      "revision": "Rev. 2.0.2",
+      "url": "https://www.maxlinear.com/ds/SP3485.pdf",
+      "sha256": "e3f71227b89ae4ba0a925dec9138f2ea2746c5651ec593b52bce275cb67dbc70",
+      "localCopy": "docs/datasheets/SP3485.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "SN74LVC1T45DBVR",
+      "publisher": "Texas Instruments",
+      "document": "SN74LVC1T45 Single-Bit Dual-Supply Bus Transceiver with Configurable Voltage Translation",
+      "revision": "SCES515N, December 2003, revised June 2024",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf",
+      "sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+      "localCopy": "docs/datasheets/SN74LVC1T45.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "WS2812B-2020",
+      "publisher": "Worldsemi",
+      "document": "WS2812B Intelligent control LED integrated light source",
+      "revision": null,
+      "url": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
+      "sha256": "670517e400d01f76e91187e173c9bb105e5470741604f81243364c5f13d37448",
+      "localCopy": "docs/datasheets/WS2812B.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "AO3400A",
+      "publisher": "Alpha & Omega Semiconductor",
+      "document": "AO3400A 30V N-Channel MOSFET",
+      "revision": "Rev 3.1, July 2023",
+      "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
+      "sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "localCopy": "docs/datasheets/AO3400A.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "AP63200",
+      "publisher": "Diodes Incorporated",
+      "document": "AP63200/AP63201/AP63203/AP63205 3.8V TO 32V INPUT, 2A LOW IQ SYNCHRONOUS BUCK WITH ENHANCED EMI REDUCTION",
+      "revision": "Document number DS41326 Rev. 2 - 2, January 2019",
+      "url": null,
+      "sha256": "3f606ef76fcdea9c2ae1400bfa50567c8dabfc0d83b7ba2f6545d820adfdef1e",
+      "localCopy": "docs/datasheets/AP63200.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "AP2112",
+      "publisher": "Diodes Incorporated",
+      "document": "AP2112 600mA CMOS LDO REGULATOR WITH ENABLE",
+      "revision": "Document number DS39724 Rev. 2 - 2, June 2017",
+      "url": null,
+      "sha256": "ef8d376f2ec356e29172eb9e053819a0ebdcc576dba7fc9ab0505c568427920f",
+      "localCopy": "docs/datasheets/AP2112.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "AO3401A",
+      "publisher": "BORN (博恩)",
+      "document": "AO3401A P-Channel Enhancement-Mode MOSFET, SOT-23",
+      "revision": "Rev 8: Nov 2014",
+      "url": null,
+      "sha256": "73ad0a84af65761786ad5a16451ef1e42996257aac7ba3b7d7ba0a7194dd3112",
+      "localCopy": "docs/datasheets/AO3401A.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "LM386",
+      "publisher": "Texas Instruments",
+      "document": "LM386 Low Voltage Audio Power Amplifier",
+      "revision": "SNAS545C – MAY 2004 – REVISED MAY 2017",
+      "url": null,
+      "sha256": "d1d8a33f6f4fcab7575ed8b125e2350442965aedcccae6eef4c6703f2890ead8",
+      "localCopy": "docs/datasheets/LM386.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "CH224K",
+      "publisher": "WCH（南京沁恒微电子）",
+      "document": "CH224 手册",
+      "revision": "V2.1",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/4f12eebccb4eda2c0038806df0155265.pdf?productCode=C970725",
+      "sha256": "df4f8a9f305df715b1c3617e89505faaa2223a0e4053b44373c5deb565b63c0d",
+      "localCopy": "docs/datasheets/CH224K-datasheet-wch-lcsc.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "MPQ4576",
+      "publisher": "Monolithic Power Systems (MPS)",
+      "document": "MPQ4576 – 60V, 600mA, Synchronous Step-Down Converter, AEC-Q100",
+      "revision": "Rev. 1.0（2021-06-03）",
+      "url": "https://www.mouser.cn/datasheet/2/277/MPQ4576GQBE_AEC1-2946650.pdf",
+      "sha256": "e57d42b7263080171be4cbbb72c4cbe6bbdedbd44ed6bb70c23f69e96ee4e024",
+      "localCopy": "docs/datasheets/MPQ4576-datasheet-mps.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "MP20051DQ-LF-Z",
+      "publisher": "Monolithic Power Systems (MPS)",
+      "document": "MP20051 – Low Noise, High PSRR, 1A Linear Regulator",
+      "revision": "Rev. 1.2（2017-03-17）",
+      "url": "https://www.ickey.cn/static-pf/datasheet/17/79/9cb6/17/a1356bfbe6c829b9a1d5eede4ba19b26.pdf",
+      "sha256": "e6ab045226d7900ebd26a352a386d11a10a7acb8b45427c1293c844188f12932",
+      "localCopy": "docs/datasheets/MP20051DQ-LF-Z-datasheet-ickey.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "SPX3819M5-L-3-3/TR",
+      "publisher": "MaxLinear",
+      "document": "SPX3819 500mA Low-Noise LDO Voltage Regulator",
+      "revision": "Rev. 2.0.5（2019-12）",
+      "url": "https://www.ickey.cn/static-pf/datasheet/2a/80/793f/2a80793f934ea89532387685d3a6b25b.pdf",
+      "sha256": "43b63129331150a20339623920ea9f7be758d93e700a3459beb190d483ad35a2",
+      "localCopy": "docs/datasheets/SPX3819M5-L-3-3-datasheet-ickey.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "LM2596S-5.0",
+      "publisher": "Texas Instruments",
+      "document": "LM2596 SIMPLE SWITCHER Power Converter 150-kHz 3-A Step-Down Voltage Regulator",
+      "revision": "SNVS124G（2023-03 修订）",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+      "sha256": "2eec90879908cf711b84d4f0c5d534c3cd12c576d25254b7019247435af4ab0f",
+      "localCopy": "docs/datasheets/LM2596-datasheet-ti-snvs124.pdf",
+      "redistribution": "unverified"
+    },
+    {
+      "part": "esp32-wrover-IE-N8R8",
+      "publisher": "Espressif Systems",
+      "document": "ESP32-WROVER-E & ESP32-WROVER-IE 技术规格书",
+      "revision": "v2.4（2023）",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wrover-e_esp32-wrover-ie_datasheet_cn.pdf",
+      "sha256": "2542f05cea05da2b81320b130728799b955ffe1bd4216b4c3e4c3939cf87313c",
+      "localCopy": "docs/datasheets/ESP32-WROVER-E-IE-datasheet-v2.4-cn-espressif.pdf",
+      "redistribution": "unverified"
+    }
+  ]
+}

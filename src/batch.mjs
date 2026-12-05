@@ -25,13 +25,14 @@ export function summarizeReview(review) {
   const proposals = Array.isArray(audit.proposals) ? audit.proposals.length : 0;
   const pcbFindings = Array.isArray(review?.pcb?.findings) ? review.pcb.findings.length : 0;
   const status = typeof review?.status === 'string' ? review.status : 'UNKNOWN';
-  return { status, findings, unverified, proposals, pcbFindings };
+  return { status, findings, unverified, proposals, pcbFindings,
+    pcbDrcViolations: review?.eda?.pcbDrcViolations ?? 0 };
 }
 
 /** 单块工程在批量汇总里的结论分类。 */
 export function classifyRow(row) {
   if (row.error) return 'error';
-  if (row.findings > 0) return 'findings';
+  if (row.findings > 0 || row.pcbFindings > 0 || row.pcbDrcViolations > 0 || row.status === 'ISSUES_FOUND') return 'findings';
   if (row.unverified > 0 || row.status === 'REVIEW_REQUIRED') return 'review';
   if (row.status === 'SUPPORTED_RULE_PASSED' || row.status === 'PASSED') return 'pass';
   // UNKNOWN / 其他状态按「需要人看」处理，绝不默认通过。

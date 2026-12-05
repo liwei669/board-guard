@@ -1,0 +1,2790 @@
+{
+    "version": "2.0.0",
+    "projectId": "5447fd771c2859615aac9ae1c79fd9b7ae00ab302a39355216521400c72895a1",
+    "components": {
+        "ic_U1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "U1",
+                "Device": "7343077d651ab379",
+                "Footprint": "4715578809212b0f",
+                "PCB Layer": "Default",
+                "Symbol": "035784ae6962ad5b",
+                "Name": "Arduino Nano V3 5V / ATmega328P",
+                "Value": "Arduino Nano V3 5V / ATmega328P",
+                "Unique ID": "ic_U1",
+                "Description": "2x15排母；600mil排距；USB朝板边，ATmega328P经典版",
+                "Group ID": "",
+                "Channel ID": "$1I1",
+                "Reuse Block": "",
+                "DeviceName": "Arduino Nano V3 5V / ATmega328P",
+                "FootprintName": "Nano_V3_2x15_600mil"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "D1/TX",
+                    "number": "1",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "D0/RX",
+                    "number": "2",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "RESET",
+                    "number": "3",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "GND",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "D2/PTT",
+                    "number": "5",
+                    "net": "PTT_BTN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "D3/TX_CTL",
+                    "number": "6",
+                    "net": "TX_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "D4/MUTE",
+                    "number": "7",
+                    "net": "MUTE_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "D5/PD_CTL",
+                    "number": "8",
+                    "net": "PD_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                },
+                "9": {
+                    "name": "D6/SQ",
+                    "number": "9",
+                    "net": "SQ_IN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "9"
+                    }
+                },
+                "10": {
+                    "name": "D7",
+                    "number": "10",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "10"
+                    }
+                },
+                "11": {
+                    "name": "D8",
+                    "number": "11",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "11"
+                    }
+                },
+                "12": {
+                    "name": "D9",
+                    "number": "12",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "12"
+                    }
+                },
+                "13": {
+                    "name": "D10/RX",
+                    "number": "13",
+                    "net": "UART_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "13"
+                    }
+                },
+                "14": {
+                    "name": "D11/TX",
+                    "number": "14",
+                    "net": "UART_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "14"
+                    }
+                },
+                "15": {
+                    "name": "D12",
+                    "number": "15",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "15"
+                    }
+                },
+                "16": {
+                    "name": "D13/LED",
+                    "number": "16",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "16"
+                    }
+                },
+                "17": {
+                    "name": "3V3",
+                    "number": "17",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "17"
+                    }
+                },
+                "18": {
+                    "name": "AREF",
+                    "number": "18",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "18"
+                    }
+                },
+                "19": {
+                    "name": "A0",
+                    "number": "19",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "19"
+                    }
+                },
+                "20": {
+                    "name": "A1",
+                    "number": "20",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "20"
+                    }
+                },
+                "21": {
+                    "name": "A2",
+                    "number": "21",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "21"
+                    }
+                },
+                "22": {
+                    "name": "A3",
+                    "number": "22",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "22"
+                    }
+                },
+                "23": {
+                    "name": "A4",
+                    "number": "23",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "23"
+                    }
+                },
+                "24": {
+                    "name": "A5",
+                    "number": "24",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "24"
+                    }
+                },
+                "25": {
+                    "name": "A6",
+                    "number": "25",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "25"
+                    }
+                },
+                "26": {
+                    "name": "A7",
+                    "number": "26",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "26"
+                    }
+                },
+                "27": {
+                    "name": "5V",
+                    "number": "27",
+                    "net": "+5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "27"
+                    }
+                },
+                "28": {
+                    "name": "RESET",
+                    "number": "28",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "28"
+                    }
+                },
+                "29": {
+                    "name": "GND",
+                    "number": "29",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "29"
+                    }
+                },
+                "30": {
+                    "name": "VIN",
+                    "number": "30",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "30"
+                    }
+                }
+            }
+        },
+        "ic_J5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J5",
+                "Device": "d58afbb46a57f59c",
+                "Footprint": "bd603f27b0d9be1f",
+                "PCB Layer": "Default",
+                "Symbol": "7ca53320d9a6a565",
+                "Name": "RF SIGNAL / DRA818U",
+                "Value": "RF SIGNAL / DRA818U",
+                "Unique ID": "ic_J5",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I2",
+                "Reuse Block": "",
+                "DeviceName": "RF SIGNAL / DRA818U",
+                "FootprintName": "HDR_8"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "AF OUT (3)",
+                    "number": "1",
+                    "net": "AF_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "MIC IN (18)",
+                    "number": "2",
+                    "net": "MIC_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "PTT (5)",
+                    "number": "3",
+                    "net": "PTT_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "PD (6)",
+                    "number": "4",
+                    "net": "PD_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "H/L (7)",
+                    "number": "5",
+                    "net": "POWER_SEL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "RXD (16)",
+                    "number": "6",
+                    "net": "RF_RXD",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "TXD (17)",
+                    "number": "7",
+                    "net": "RF_TXD",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "SQ (1)",
+                    "number": "8",
+                    "net": "SQ_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                }
+            }
+        },
+        "ic_J4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J4",
+                "Device": "af428f0b2d687f32",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "2b88c075d27016e9",
+                "Name": "RF POWER 3.8V",
+                "Value": "RF POWER 3.8V",
+                "Unique ID": "ic_J4",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I3",
+                "Reuse Block": "",
+                "DeviceName": "RF POWER 3.8V",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+RF3V8",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R1",
+                "Device": "43b3396e8f69d430",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "22729e1ef0d2609b",
+                "Name": "4.7k",
+                "Value": "4.7k",
+                "Unique ID": "ic_R1",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I4",
+                "Reuse Block": "",
+                "DeviceName": "4.7k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "TX_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "TX_BASE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R2",
+                "Device": "31c5e4d7c33a9786",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "c508ebb1e3f7aeb6",
+                "Name": "100k",
+                "Value": "100k",
+                "Unique ID": "ic_R2",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I5",
+                "Reuse Block": "",
+                "DeviceName": "100k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "TX_BASE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_Q1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "Q1",
+                "Device": "f6c7d90654d169f9",
+                "Footprint": "dc5e3925cd829ca8",
+                "PCB Layer": "Default",
+                "Symbol": "a2e186b9cbe2d624",
+                "Name": "2N3904 / E B C",
+                "Value": "2N3904 / E B C",
+                "Unique ID": "ic_Q1",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I6",
+                "Reuse Block": "",
+                "DeviceName": "2N3904 / E B C",
+                "FootprintName": "TO92_EBC_100mil"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "E",
+                    "number": "1",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "B",
+                    "number": "2",
+                    "net": "TX_BASE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "C",
+                    "number": "3",
+                    "net": "PTT_SW",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                }
+            }
+        },
+        "ic_JP1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "JP1",
+                "Device": "b4d169f7b5824f50",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "a57afce30aff9525",
+                "Name": "TX ENABLE (OPEN)",
+                "Value": "TX ENABLE (OPEN)",
+                "Unique ID": "ic_JP1",
+                "Description": "初次装配不装短路帽；接好负载并配置后再使能发射",
+                "Group ID": "",
+                "Channel ID": "$1I7",
+                "Reuse Block": "",
+                "DeviceName": "TX ENABLE (OPEN)",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "PTT_SW",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "PTT_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R3",
+                "Device": "bf5e837074f781b2",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "bdd8d2a551739a59",
+                "Name": "10k",
+                "Value": "10k",
+                "Unique ID": "ic_R3",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I8",
+                "Reuse Block": "",
+                "DeviceName": "10k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "PTT_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R4",
+                "Device": "50a2513a19d68157",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "f94c81b327ccb43f",
+                "Name": "10k",
+                "Value": "10k",
+                "Unique ID": "ic_R4",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I9",
+                "Reuse Block": "",
+                "DeviceName": "10k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "UART_TX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "RF_RXD",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R5",
+                "Device": "620827e07d5df40b",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "c7cd65635cd762b3",
+                "Name": "20k",
+                "Value": "20k",
+                "Unique ID": "ic_R5",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I10",
+                "Reuse Block": "",
+                "DeviceName": "20k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "RF_RXD",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R6": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R6",
+                "Device": "56cbeabdb9ef282d",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "02647a2867af3c59",
+                "Name": "1k",
+                "Value": "1k",
+                "Unique ID": "ic_R6",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I11",
+                "Reuse Block": "",
+                "DeviceName": "1k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "RF_TXD",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "UART_RX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R7": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R7",
+                "Device": "84af31fa175d0782",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "77a43dd0fd73a770",
+                "Name": "10k",
+                "Value": "10k",
+                "Unique ID": "ic_R7",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I12",
+                "Reuse Block": "",
+                "DeviceName": "10k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "PD_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "PD_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R8": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R8",
+                "Device": "447828209dc55f13",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "6b030fcf4f1b22d4",
+                "Name": "20k",
+                "Value": "20k",
+                "Unique ID": "ic_R8",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I13",
+                "Reuse Block": "",
+                "DeviceName": "20k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "PD_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R17": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R17",
+                "Device": "bc5a6857862b5fce",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "1a0f902d04ddba32",
+                "Name": "1k",
+                "Value": "1k",
+                "Unique ID": "ic_R17",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I14",
+                "Reuse Block": "",
+                "DeviceName": "1k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SQ_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "SQ_IN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J6": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J6",
+                "Device": "302b9784c7499ed0",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "96d528cd6697866f",
+                "Name": "PTT BUTTON (NO)",
+                "Value": "PTT BUTTON (NO)",
+                "Unique ID": "ic_J6",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I15",
+                "Reuse Block": "",
+                "DeviceName": "PTT BUTTON (NO)",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "PTT_BTN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R9": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R9",
+                "Device": "4f664719e1f544ed",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "04bccc100f948b12",
+                "Name": "10k",
+                "Value": "10k",
+                "Unique ID": "ic_R9",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I16",
+                "Reuse Block": "",
+                "DeviceName": "10k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "PTT_BTN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_JP2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "JP2",
+                "Device": "54aa3e634635fec4",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "e8614e78d517efff",
+                "Name": "LOW POWER (FIT)",
+                "Value": "LOW POWER (FIT)",
+                "Unique ID": "ic_JP2",
+                "Description": "装帽0.5W；拔帽1W，仅功率选择，不代表合法免执照",
+                "Group ID": "",
+                "Channel ID": "$1I17",
+                "Reuse Block": "",
+                "DeviceName": "LOW POWER (FIT)",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "POWER_SEL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R10": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R10",
+                "Device": "961e676d2405dd3a",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "afa25c73cfe00ac1",
+                "Name": "1k",
+                "Value": "1k",
+                "Unique ID": "ic_R10",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I18",
+                "Reuse Block": "",
+                "DeviceName": "1k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "TX_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "LED_A",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_D1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "D1",
+                "Device": "e0e76f3301d75df3",
+                "Footprint": "914f465cb81bb9a8",
+                "PCB Layer": "Default",
+                "Symbol": "5712ec5ae4f91772",
+                "Name": "RED LED / A K",
+                "Value": "RED LED / A K",
+                "Unique ID": "ic_D1",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$1I19",
+                "Reuse Block": "",
+                "DeviceName": "RED LED / A K",
+                "FootprintName": "AXIAL_100"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "LED_A",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J1",
+                "Device": "5120304c7273c0cc",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "8df9488b16491530",
+                "Name": "5V INPUT 2A",
+                "Value": "5V INPUT 2A",
+                "Unique ID": "ic_J1",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I1",
+                "Reuse Block": "",
+                "DeviceName": "5V INPUT 2A",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5VIN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_F1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "F1",
+                "Device": "c8e7f37fcd05647b",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "bf36d3e356755350",
+                "Name": "PTC 1.5A hold",
+                "Value": "PTC 1.5A hold",
+                "Unique ID": "ic_F1",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I2",
+                "Reuse Block": "",
+                "DeviceName": "PTC 1.5A hold",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5VIN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "+5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J2",
+                "Device": "59f1ae4636585579",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "215a75255a144067",
+                "Name": "BUCK INPUT",
+                "Value": "BUCK INPUT",
+                "Unique ID": "ic_J2",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I3",
+                "Reuse Block": "",
+                "DeviceName": "BUCK INPUT",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J3",
+                "Device": "0e8187cbbd50d102",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "f44955d26b4750f3",
+                "Name": "BUCK OUTPUT 3.8V",
+                "Value": "BUCK OUTPUT 3.8V",
+                "Unique ID": "ic_J3",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I4",
+                "Reuse Block": "",
+                "DeviceName": "BUCK OUTPUT 3.8V",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+RF3V8",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C1",
+                "Device": "8bdc2563e8a8b35a",
+                "Footprint": "ebd3be44708f6000",
+                "PCB Layer": "Default",
+                "Symbol": "e21120b3149ad75a",
+                "Name": "470uF / 10V",
+                "Value": "470uF / 10V",
+                "Unique ID": "ic_C1",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I5",
+                "Reuse Block": "",
+                "DeviceName": "470uF / 10V",
+                "FootprintName": "RADIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+RF3V8",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C2",
+                "Device": "027d8fb9c3f21847",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "9032932734c4a19f",
+                "Name": "100nF",
+                "Value": "100nF",
+                "Unique ID": "ic_C2",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I6",
+                "Reuse Block": "",
+                "DeviceName": "100nF",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+RF3V8",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_FB1": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "FB1",
+                "Device": "7dae4e2906df2da0",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "2b78eb2790a47a2d",
+                "Name": "AXIAL FERRITE 1A",
+                "Value": "AXIAL FERRITE 1A",
+                "Unique ID": "ic_FB1",
+                "Description": "直流电阻<0.1Ω；可临时用导线替代排查音频供电",
+                "Group ID": "",
+                "Channel ID": "$2I7",
+                "Reuse Block": "",
+                "DeviceName": "AXIAL FERRITE 1A",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5V",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "+5VA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C4",
+                "Device": "b494b05e216d1177",
+                "Footprint": "ebd3be44708f6000",
+                "PCB Layer": "Default",
+                "Symbol": "cb74f7ed1fed5634",
+                "Name": "470uF / 10V",
+                "Value": "470uF / 10V",
+                "Unique ID": "ic_C4",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I8",
+                "Reuse Block": "",
+                "DeviceName": "470uF / 10V",
+                "FootprintName": "RADIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5VA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C5",
+                "Device": "c1d8f1c2a6377363",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "c1e1b4a14eed3990",
+                "Name": "100nF",
+                "Value": "100nF",
+                "Unique ID": "ic_C5",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I9",
+                "Reuse Block": "",
+                "DeviceName": "100nF",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+5VA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_U2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "U2",
+                "Device": "cfa0be3bf6621ec0",
+                "Footprint": "9202f05d7440a77a",
+                "PCB Layer": "Default",
+                "Symbol": "e724fa97656d176d",
+                "Name": "LM386N-1 / DIP8",
+                "Value": "LM386N-1 / DIP8",
+                "Unique ID": "ic_U2",
+                "Description": "使用4V起供电的N-1或N-3；1/8开路增益20",
+                "Group ID": "",
+                "Channel ID": "$2I10",
+                "Reuse Block": "",
+                "DeviceName": "LM386N-1 / DIP8",
+                "FootprintName": "DIP8_300mil"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "GAIN NC",
+                    "number": "1",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "IN -",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "IN +",
+                    "number": "3",
+                    "net": "AMP_IN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "GND",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "OUT",
+                    "number": "5",
+                    "net": "AMP_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "5V",
+                    "number": "6",
+                    "net": "+5VA",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "BYPASS",
+                    "number": "7",
+                    "net": "BYPASS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "GAIN NC",
+                    "number": "8",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                }
+            }
+        },
+        "ic_C6": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C6",
+                "Device": "1a89787147ef3433",
+                "Footprint": "d3d3628170fe6716",
+                "PCB Layer": "Default",
+                "Symbol": "aefa33dc54062897",
+                "Name": "10uF / 16V",
+                "Value": "10uF / 16V",
+                "Unique ID": "ic_C6",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I11",
+                "Reuse Block": "",
+                "DeviceName": "10uF / 16V",
+                "FootprintName": "RADIAL_100"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "BYPASS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C7": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C7",
+                "Device": "e8275e443b8e84cc",
+                "Footprint": "d3d3628170fe6716",
+                "PCB Layer": "Default",
+                "Symbol": "b0ee824f0f20927e",
+                "Name": "220uF / 16V",
+                "Value": "220uF / 16V",
+                "Unique ID": "ic_C7",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I12",
+                "Reuse Block": "",
+                "DeviceName": "220uF / 16V",
+                "FootprintName": "RADIAL_100"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "AMP_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "SPK_PLUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J8": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J8",
+                "Device": "5eb5a68a38f32689",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "a2a2697b7867a2c1",
+                "Name": "SPEAKER 8R 1W",
+                "Value": "SPEAKER 8R 1W",
+                "Unique ID": "ic_J8",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I13",
+                "Reuse Block": "",
+                "DeviceName": "SPEAKER 8R 1W",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SPK_PLUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R14": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R14",
+                "Device": "71f271ea07b61319",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "eae11049f030e86e",
+                "Name": "10R",
+                "Value": "10R",
+                "Unique ID": "ic_R14",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I14",
+                "Reuse Block": "",
+                "DeviceName": "10R",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "AMP_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "ZOBEL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C8": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C8",
+                "Device": "bbffbce1381eb630",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "bfaf0a0e51a388e9",
+                "Name": "47nF",
+                "Value": "47nF",
+                "Unique ID": "ic_C8",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I15",
+                "Reuse Block": "",
+                "DeviceName": "47nF",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "ZOBEL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C3": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C3",
+                "Device": "52814fd30a3faa18",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "d4947a5d7435357e",
+                "Name": "1uF film",
+                "Value": "1uF film",
+                "Unique ID": "ic_C3",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I16",
+                "Reuse Block": "",
+                "DeviceName": "1uF film",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "AF_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "AF_AC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J7": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J7",
+                "Device": "af81611e49edd3f6",
+                "Footprint": "49840fcec7981734",
+                "PCB Layer": "Default",
+                "Symbol": "b86a36db55f90bc0",
+                "Name": "B10K VOLUME / H W L",
+                "Value": "B10K VOLUME / H W L",
+                "Unique ID": "ic_J7",
+                "Description": "外接B10K电位器；两端1/3，中间滑臂2，首次调到最小",
+                "Group ID": "",
+                "Channel ID": "$2I17",
+                "Reuse Block": "",
+                "DeviceName": "B10K VOLUME / H W L",
+                "FootprintName": "HDR_3"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "HOT",
+                    "number": "1",
+                    "net": "AF_AC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "WIPER",
+                    "number": "2",
+                    "net": "AF_WIPER",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "GND",
+                    "number": "3",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                }
+            }
+        },
+        "ic_R11": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R11",
+                "Device": "fd657d7b48e09428",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "eec2541b45161a8f",
+                "Name": "1k",
+                "Value": "1k",
+                "Unique ID": "ic_R11",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I18",
+                "Reuse Block": "",
+                "DeviceName": "1k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "AF_WIPER",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "AMP_IN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R12": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R12",
+                "Device": "bc75ebec588a14df",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "e8bd5f0338403089",
+                "Name": "4.7k",
+                "Value": "4.7k",
+                "Unique ID": "ic_R12",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I19",
+                "Reuse Block": "",
+                "DeviceName": "4.7k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MUTE_CTL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "MUTE_BASE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R13": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R13",
+                "Device": "58ef42311eb7df27",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "3c3b69705b2b570f",
+                "Name": "100k",
+                "Value": "100k",
+                "Unique ID": "ic_R13",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I20",
+                "Reuse Block": "",
+                "DeviceName": "100k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MUTE_BASE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_Q2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "Q2",
+                "Device": "840effc593dce361",
+                "Footprint": "dc5e3925cd829ca8",
+                "PCB Layer": "Default",
+                "Symbol": "919c49df88b802b3",
+                "Name": "2N3904 / E B C",
+                "Value": "2N3904 / E B C",
+                "Unique ID": "ic_Q2",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I21",
+                "Reuse Block": "",
+                "DeviceName": "2N3904 / E B C",
+                "FootprintName": "TO92_EBC_100mil"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "E",
+                    "number": "1",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "B",
+                    "number": "2",
+                    "net": "MUTE_BASE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "C",
+                    "number": "3",
+                    "net": "AMP_IN",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                }
+            }
+        },
+        "ic_R15": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R15",
+                "Device": "9d0c11727356d256",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "ff4514f1699ee5c0",
+                "Name": "100R",
+                "Value": "100R",
+                "Unique ID": "ic_R15",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I22",
+                "Reuse Block": "",
+                "DeviceName": "100R",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "+3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "MIC_VCC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C9": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C9",
+                "Device": "b8a1e0c59d9de61f",
+                "Footprint": "d3d3628170fe6716",
+                "PCB Layer": "Default",
+                "Symbol": "aa7ee2ee5808452d",
+                "Name": "10uF / 16V",
+                "Value": "10uF / 16V",
+                "Unique ID": "ic_C9",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I23",
+                "Reuse Block": "",
+                "DeviceName": "10uF / 16V",
+                "FootprintName": "RADIAL_100"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MIC_VCC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C10": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C10",
+                "Device": "1a191940453b4e89",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "354acbbea87ecdd1",
+                "Name": "100nF",
+                "Value": "100nF",
+                "Unique ID": "ic_C10",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I24",
+                "Reuse Block": "",
+                "DeviceName": "100nF",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MIC_VCC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_R16": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "R16",
+                "Device": "ba241be53d34779b",
+                "Footprint": "307b24b95860be96",
+                "PCB Layer": "Default",
+                "Symbol": "518776614019ea77",
+                "Name": "2.2k",
+                "Value": "2.2k",
+                "Unique ID": "ic_R16",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I25",
+                "Reuse Block": "",
+                "DeviceName": "2.2k",
+                "FootprintName": "AXIAL_400"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MIC_VCC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "MIC_PLUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_J9": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "J9",
+                "Device": "47eb7dc7fb423027",
+                "Footprint": "a90f4fba660b2478",
+                "PCB Layer": "Default",
+                "Symbol": "41f2a28a8deeb5a7",
+                "Name": "ELECTRET MIC / + -",
+                "Value": "ELECTRET MIC / + -",
+                "Unique ID": "ic_J9",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I26",
+                "Reuse Block": "",
+                "DeviceName": "ELECTRET MIC / + -",
+                "FootprintName": "HDR_2"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MIC_PLUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ic_C11": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Designator": "C11",
+                "Device": "f1b50519f625167c",
+                "Footprint": "42109595124329d1",
+                "PCB Layer": "Default",
+                "Symbol": "2cdc13f90ac5b421",
+                "Name": "1uF film",
+                "Value": "1uF film",
+                "Unique ID": "ic_C11",
+                "Description": "",
+                "Group ID": "",
+                "Channel ID": "$2I27",
+                "Reuse Block": "",
+                "DeviceName": "1uF film",
+                "FootprintName": "AXIAL_200"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "MIC_PLUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "MIC_RF",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "GND": {
+                "net": "GND",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PTT_BTN": {
+                "net": "PTT_BTN",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "TX_CTL": {
+                "net": "TX_CTL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "MUTE_CTL": {
+                "net": "MUTE_CTL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PD_CTL": {
+                "net": "PD_CTL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SQ_IN": {
+                "net": "SQ_IN",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "UART_RX": {
+                "net": "UART_RX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "UART_TX": {
+                "net": "UART_TX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "+3V3": {
+                "net": "+3V3",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "+5V": {
+                "net": "+5V",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "AF_RF": {
+                "net": "AF_RF",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "MIC_RF": {
+                "net": "MIC_RF",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PTT_RF": {
+                "net": "PTT_RF",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PD_RF": {
+                "net": "PD_RF",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "POWER_SEL": {
+                "net": "POWER_SEL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RF_RXD": {
+                "net": "RF_RXD",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RF_TXD": {
+                "net": "RF_TXD",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SQ_RF": {
+                "net": "SQ_RF",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "+RF3V8": {
+                "net": "+RF3V8",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "TX_BASE": {
+                "net": "TX_BASE",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PTT_SW": {
+                "net": "PTT_SW",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "LED_A": {
+                "net": "LED_A",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "+5VIN": {
+                "net": "+5VIN",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "+5VA": {
+                "net": "+5VA",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "AMP_IN": {
+                "net": "AMP_IN",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "AMP_OUT": {
+                "net": "AMP_OUT",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "BYPASS": {
+                "net": "BYPASS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SPK_PLUS": {
+                "net": "SPK_PLUS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "ZOBEL": {
+                "net": "ZOBEL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "AF_AC": {
+                "net": "AF_AC",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "AF_WIPER": {
+                "net": "AF_WIPER",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "MUTE_BASE": {
+                "net": "MUTE_BASE",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "MIC_VCC": {
+                "net": "MIC_VCC",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "MIC_PLUS": {
+                "net": "MIC_PLUS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}

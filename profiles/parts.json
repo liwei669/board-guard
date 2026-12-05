@@ -41,8 +41,8 @@
         "23": "IO9",
         "26": "IO18",
         "27": "IO19",
-        "30": "TXD0",
-        "31": "RXD0"
+        "30": "RXD0",
+        "31": "TXD0"
       },
       "notFloatingPins": {
         "8": "EN"
@@ -894,10 +894,6 @@
         "37": "SPI_MOSI GPIO23"
       },
       "outputPins": {
-        "3": "VP GPIO36 ADC_IN",
-        "4": "VN GPIO39 ADC_IN",
-        "5": "GPIO34 ADC_IN",
-        "6": "GPIO35 ADC_IN",
         "7": "GPIO32 ADC_IN",
         "8": "GPIO33 ADC_IN",
         "9": "GPIO25 DAC1",

@@ -40,6 +40,17 @@ function classify(schematic, pcb, options) {
   return classifyNetlistDiff(schematic, pcb, options);
 }
 
+for (const [ref, device] of [['D1', 'Schottky diode'], ['C9', 'polar electrolytic'], ['J8', 'connector']]) {
+  test(`${device} 的引脚反转不能归因为无极性等价`, () => {
+    const original = part(ref, { 1: 'SIG', 2: 'GND' }); original.props.DeviceName = device;
+    const reversed = structuredClone(original); reversed.pinInfoMap['1'].net = 'GND'; reversed.pinInfoMap['2'].net = 'SIG';
+    const anchors = schematicParts();
+    const result = classify(netlist([...anchors, original]), netlist([...anchors, reversed]));
+    assert.equal(result.status, 'DIFFERENCES');
+    assert.ok(!result.pinSwaps.some(p => p.component === ref));
+  });
+}
+
 test('identical netlists are equivalent and report no category', () => {
   const text = netlist(schematicParts());
   const result = classify(text, text);

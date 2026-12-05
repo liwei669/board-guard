@@ -1,0 +1,279 @@
+{
+  "scenario": "explicitly injected variant",
+  "initial": {
+    "status": "ISSUES_FOUND",
+    "limitation": "Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.",
+    "findings": 2,
+    "unverified": 0,
+    "proposals": 2,
+    "drc": {
+      "violations": 6,
+      "items": 53
+    },
+    "pcbDrc": {
+      "violations": 0,
+      "incomplete": false
+    },
+    "pcbFindings": 0,
+    "pcbDiffs": [
+      {
+        "name": "PCB1",
+        "status": "ERROR",
+        "error": "Error: Expected a nonempty JLCEDA 2.0.0 netlist with a components object."
+      }
+    ],
+    "findingKeys": [
+      "PULLUP_RAIL_TOO_HIGH|U1|18",
+      "PULLUP_RAIL_TOO_HIGH|U1|19"
+    ]
+  },
+  "final": {
+    "status": "ISSUES_FOUND",
+    "limitation": "Only the declared rule set is checked. A passing result does not establish whole-board correctness or safety. Profiles are manually curated; no model was used in this proof.",
+    "findings": 1,
+    "unverified": 0,
+    "proposals": 1,
+    "drc": {
+      "violations": 5,
+      "items": 52
+    },
+    "pcbDrc": {
+      "violations": 0,
+      "incomplete": false
+    },
+    "pcbFindings": 0,
+    "pcbDiffs": [
+      {
+        "name": "PCB1",
+        "status": "ERROR",
+        "error": "Error: Expected a nonempty JLCEDA 2.0.0 netlist with a components object."
+      }
+    ],
+    "findingKeys": [
+      "PULLUP_RAIL_TOO_HIGH|U1|19"
+    ],
+    "pcbPendingSync": [],
+    "pcbPreExisting": 0
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": {
+        "designator": "R1",
+        "pin": "1",
+        "fromNet": "5V",
+        "toNet": "3V3"
+      },
+      "accepted": true,
+      "gate": {
+        "passed": true,
+        "checks": {
+          "targetFindingRemoved": {
+            "ok": true,
+            "target": "PULLUP_RAIL_TOO_HIGH|U1|18",
+            "afterFindings": [
+              "PULLUP_RAIL_TOO_HIGH|U1|19"
+            ]
+          },
+          "noNewFindings": {
+            "ok": true,
+            "newFindings": []
+          },
+          "noNewUnverified": {
+            "ok": true,
+            "newUnverified": []
+          },
+          "drcComplete": {
+            "ok": true,
+            "beforePages": 2,
+            "afterPages": 2,
+            "problems": []
+          },
+          "noNewDrcViolations": {
+            "ok": true,
+            "newViolations": []
+          },
+          "netlistDelta": {
+            "ok": true,
+            "expected": [
+              {
+                "key": "R1.1",
+                "component": "R1",
+                "pin": "1",
+                "fromNet": "5V",
+                "toNet": "3V3"
+              }
+            ],
+            "actual": [
+              {
+                "key": "R1.1",
+                "component": "R1",
+                "pin": "1",
+                "fromNet": "5V",
+                "toNet": "3V3"
+              }
+            ]
+          },
+          "componentInvariants": {
+            "ok": true,
+            "error": null
+          },
+          "coverageNotReduced": {
+            "ok": true,
+            "reduced": []
+          },
+          "schematicDrcNotWorse": {
+            "ok": true,
+            "before": {
+              "violations": 6,
+              "items": 53
+            },
+            "after": {
+              "violations": 5,
+              "items": 52
+            }
+          },
+          "pcbDrcNotWorse": {
+            "ok": true,
+            "added": [],
+            "before": {
+              "violations": 0,
+              "incomplete": false
+            },
+            "after": {
+              "violations": 0,
+              "incomplete": false
+            }
+          },
+          "pcbDiffOnlyExpectedPins": {
+            "ok": true,
+            "expectedPins": [
+              {
+                "component": "R1",
+                "pin": "1"
+              }
+            ],
+            "newPcbFindings": [],
+            "unexpectedPcb": []
+          }
+        },
+        "reasons": []
+      }
+    },
+    {
+      "index": 2,
+      "action": {
+        "designator": "R2",
+        "pin": "1",
+        "fromNet": "5V",
+        "toNet": "3V3"
+      },
+      "accepted": false,
+      "gate": {
+        "passed": false,
+        "checks": {
+          "targetFindingRemoved": {
+            "ok": true,
+            "target": "PULLUP_RAIL_TOO_HIGH|U1|19",
+            "afterFindings": []
+          },
+          "noNewFindings": {
+            "ok": true,
+            "newFindings": []
+          },
+          "noNewUnverified": {
+            "ok": true,
+            "newUnverified": []
+          },
+          "drcComplete": {
+            "ok": true,
+            "beforePages": 2,
+            "afterPages": 2,
+            "problems": []
+          },
+          "noNewDrcViolations": {
+            "ok": false,
+            "newViolations": [
+              {
+                "key": "{\"document\":\"06e761e4013db58c\",\"rule\":\"OBJECTOUTSIDESHEET\",\"type\":\"warn\",\"objects\":[\"99aa614d2d24e5de\"]}",
+                "count": 1
+              }
+            ]
+          },
+          "netlistDelta": {
+            "ok": true,
+            "expected": [
+              {
+                "key": "R2.1",
+                "component": "R2",
+                "pin": "1",
+                "fromNet": "5V",
+                "toNet": "3V3"
+              }
+            ],
+            "actual": [
+              {
+                "key": "R2.1",
+                "component": "R2",
+                "pin": "1",
+                "fromNet": "5V",
+                "toNet": "3V3"
+              }
+            ]
+          },
+          "componentInvariants": {
+            "ok": true,
+            "error": null
+          },
+          "coverageNotReduced": {
+            "ok": true,
+            "reduced": []
+          },
+          "schematicDrcNotWorse": {
+            "ok": true,
+            "before": {
+              "violations": 5,
+              "items": 52
+            },
+            "after": {
+              "violations": 5,
+              "items": 52
+            }
+          },
+          "pcbDrcNotWorse": {
+            "ok": true,
+            "added": [],
+            "before": {
+              "violations": 0,
+              "incomplete": false
+            },
+            "after": {
+              "violations": 0,
+              "incomplete": false
+            }
+          },
+          "pcbDiffOnlyExpectedPins": {
+            "ok": true,
+            "expectedPins": [
+              {
+                "component": "R1",
+                "pin": "1"
+              },
+              {
+                "component": "R2",
+                "pin": "1"
+              }
+            ],
+            "newPcbFindings": [],
+            "unexpectedPcb": []
+          }
+        },
+        "reasons": [
+          "出现 1 条新 DRC 违规"
+        ]
+      }
+    }
+  ],
+  "stopReason": "GATE_REJECTED",
+  "originalUnchanged": true
+}

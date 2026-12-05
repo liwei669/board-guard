@@ -216,9 +216,10 @@ test('a part declared in scope still needs a profile', () => {
   assert.equal(report.coverage.skippedComponents, 0);
 });
 
-test('rules only evaluate the declared scope', () => {
+test('范围内目标仍受范围外同总线地址约束', () => {
   const report = auditNetlist(case03, { ...case03Config, reviewScope: { components: ['U2'] } });
-  assert.equal(report.findings.length, 0);
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.findings[0].rule, 'I2C_ADDRESS_CONFLICT');
   assert.equal(report.coverage.checkedI2cTargets, 1);
   assert.equal(report.coverage.reviewedComponents, 1);
 });

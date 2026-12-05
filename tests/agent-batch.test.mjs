@@ -8,12 +8,12 @@ test('summarizeReview：从审查报告里取发现/待确认/提案/PCB 差异�
     audit: { findings: [{}, {}], unverified: [{}], proposals: [{}] },
     pcb: { findings: [{}, {}, {}] },
   });
-  assert.deepEqual(summary, { status: 'ISSUES_FOUND', findings: 2, unverified: 1, proposals: 1, pcbFindings: 3 });
+  assert.deepEqual(summary, { status: 'ISSUES_FOUND', findings: 2, unverified: 1, proposals: 1, pcbFindings: 3, pcbDrcViolations: 0 });
 });
 
 test('summarizeReview：字段缺失时按 0 计，状态缺失记 UNKNOWN 而不是猜通过', () => {
-  assert.deepEqual(summarizeReview({}), { status: 'UNKNOWN', findings: 0, unverified: 0, proposals: 0, pcbFindings: 0 });
-  assert.deepEqual(summarizeReview(null), { status: 'UNKNOWN', findings: 0, unverified: 0, proposals: 0, pcbFindings: 0 });
+  assert.deepEqual(summarizeReview({}), { status: 'UNKNOWN', findings: 0, unverified: 0, proposals: 0, pcbFindings: 0, pcbDrcViolations: 0 });
+  assert.deepEqual(summarizeReview(null), { status: 'UNKNOWN', findings: 0, unverified: 0, proposals: 0, pcbFindings: 0, pcbDrcViolations: 0 });
 });
 
 test('classifyRow：按「执行失败 > 有发现 > 需人工 > 通过」的优先级分类', () => {

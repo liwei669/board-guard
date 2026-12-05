@@ -1,0 +1,418 @@
+{
+  "generatedAt": "2026-12-05T10:38:18.131Z",
+  "version": "0.4.0",
+  "environment": {
+    "node": "v24.22.0",
+    "eda": "4.1.126",
+    "platform": "win32"
+  },
+  "source": "real EDA CLI exports on verified copies; no model used",
+  "rows": [
+    {
+      "id": "demo",
+      "input": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "config": "configs/demo.config.json",
+      "status": "ISSUES_FOUND",
+      "exitCode": 2,
+      "mode": "LOCAL_ONLY",
+      "constraints": 1,
+      "ruleRisks": 2,
+      "unverified": 2,
+      "components": 2,
+      "nets": 4,
+      "originalUnchanged": true,
+      "sourceSha256": "e8a4ec4cca7db1afbcb548c52f3ac6f11ebfdc6e74ca0bd42253109711c32fc9",
+      "fingerprint": "cb415140d9f0dea64db9cbadba982ff1747bae62da85b1bc86a88e3c61de3cda",
+      "native": {
+        "schematicDrc": 5,
+        "pcbDrc": 0,
+        "pcbViolations": [],
+        "connectivity": []
+      },
+      "inspection": {
+        "status": "ISSUES_FOUND",
+        "exitCode": 2,
+        "complete": true,
+        "inspectionProblems": [],
+        "layers": {
+          "electrical": "ISSUES_FOUND",
+          "schematicDrc": "ISSUES_FOUND",
+          "pcbDrc": "PASSED",
+          "connectivity": "REVIEW_REQUIRED"
+        }
+      }
+    },
+    {
+      "id": "intercom",
+      "input": "samples/real-projects/intercom/嘉立创工程.eprj3",
+      "config": "configs/intercom.config.json",
+      "status": "REVIEW_REQUIRED",
+      "exitCode": 3,
+      "mode": "LOCAL_ONLY",
+      "constraints": 0,
+      "ruleRisks": 0,
+      "unverified": 19,
+      "components": 46,
+      "nets": 34,
+      "originalUnchanged": true,
+      "sourceSha256": "454a2ecd7e6e692d69375d6a7e1bc8d7a897084bad3daa10f26d07dc7efb0ad6",
+      "fingerprint": "4e1527f392c56becdec325837a36daed16243ef2a0e73e65b91a6cf62f22d272",
+      "native": {
+        "schematicDrc": 0,
+        "pcbDrc": 0,
+        "pcbViolations": [],
+        "connectivity": []
+      },
+      "inspection": {
+        "status": "REVIEW_REQUIRED",
+        "exitCode": 3,
+        "complete": true,
+        "inspectionProblems": [],
+        "layers": {
+          "electrical": "REVIEW_REQUIRED",
+          "schematicDrc": "PASSED",
+          "pcbDrc": "PASSED",
+          "connectivity": "PASSED"
+        }
+      }
+    },
+    {
+      "id": "case09",
+      "input": "samples/case-09/input/filter-console.eprj3",
+      "config": "samples/case-09/config.json",
+      "status": "ISSUES_FOUND",
+      "exitCode": 2,
+      "mode": "LOCAL_ONLY",
+      "constraints": 0,
+      "ruleRisks": 0,
+      "unverified": 1,
+      "components": 5,
+      "nets": 3,
+      "originalUnchanged": true,
+      "sourceSha256": "c8384c7d140b2603ad78846a7487ae0a1f4176870f9f33f510ca3df956f5568a",
+      "fingerprint": "c73ffcf6ee89a2bc0196dce6538204154b6803a40c57e7b60c19d841c2bb15e9",
+      "native": {
+        "schematicDrc": 0,
+        "pcbDrc": 4,
+        "pcbViolations": [
+          {
+            "pcb": "PCB1",
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 1429.181,
+              "y": 984.29
+            },
+            "obj1": "264dcb59b50611fb",
+            "obj1Type": "Track",
+            "obj2": "28444be0fbd9546ae15",
+            "obj2Type": "SMD Pad",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 0.59843,
+            "globalIndex": "err0"
+          },
+          {
+            "pcb": "PCB1",
+            "ruleName": "Common",
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 1429.1328999999998,
+              "y": 472.4409
+            },
+            "obj1": "e6f53f54789c0fb6e15",
+            "obj1Type": "SMD Pad",
+            "obj2": null,
+            "obj2Type": null,
+            "explanation": "Common",
+            "minDistance": null,
+            "clearance": null,
+            "globalIndex": "err2"
+          },
+          {
+            "pcb": "PCB1",
+            "ruleName": "Common",
+            "errorType": "No Connection",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 1429.1328999999998,
+              "y": 984.252
+            },
+            "obj1": "28444be0fbd9546ae15",
+            "obj1Type": "SMD Pad",
+            "obj2": null,
+            "obj2Type": null,
+            "explanation": "Common",
+            "minDistance": null,
+            "clearance": null,
+            "globalIndex": "err3"
+          },
+          {
+            "pcb": "PCB1",
+            "ruleName": "Import Changes",
+            "errorType": "Netlist Error",
+            "layerIds": [],
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "obj1": "",
+            "obj1Type": "Schematic Netlist",
+            "obj2": null,
+            "obj2Type": "PCB Netlist",
+            "explanation": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
+            "minDistance": null,
+            "clearance": null,
+            "globalIndex": "err1"
+          }
+        ],
+        "connectivity": [
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "C901",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "SUPPLY_5V",
+            "message": "C901.1: schematic net FILTER_IN and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "C902",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "SUPPLY_5V",
+            "pcbNet": "SUPPLY_5V",
+            "message": "C902.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "J901",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "SUPPLY_5V",
+            "pcbNet": "SUPPLY_5V",
+            "message": "J901.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "J901",
+            "pin": "2",
+            "pinName": "2",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "FILTER_IN",
+            "message": "J901.2: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+          },
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "R901",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "SUPPLY_5V",
+            "pcbNet": "SUPPLY_5V",
+            "message": "R901.1: schematic net SUPPLY_5V and PCB net SUPPLY_5V do not have the same connected pins."
+          },
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "R901",
+            "pin": "2",
+            "pinName": "2",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "FILTER_IN",
+            "message": "R901.2: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+          },
+          {
+            "pcb": "PCB1",
+            "rule": "PCB_NET_MISMATCH",
+            "component": "R902",
+            "pin": "1",
+            "pinName": "1",
+            "schematicNet": "FILTER_IN",
+            "pcbNet": "FILTER_IN",
+            "message": "R902.1: schematic net FILTER_IN and PCB net FILTER_IN do not have the same connected pins."
+          }
+        ]
+      },
+      "inspection": {
+        "status": "ISSUES_FOUND",
+        "exitCode": 2,
+        "complete": true,
+        "inspectionProblems": [],
+        "layers": {
+          "electrical": "REVIEW_REQUIRED",
+          "schematicDrc": "PASSED",
+          "pcbDrc": "ISSUES_FOUND",
+          "connectivity": "ISSUES_FOUND"
+        }
+      }
+    },
+    {
+      "id": "case10",
+      "input": "samples/case-10/input/divider-console.eprj3",
+      "config": "samples/case-10/config.json",
+      "status": "ISSUES_FOUND",
+      "exitCode": 2,
+      "mode": "LOCAL_ONLY",
+      "constraints": 0,
+      "ruleRisks": 0,
+      "unverified": 1,
+      "components": 5,
+      "nets": 3,
+      "originalUnchanged": true,
+      "sourceSha256": "ce4743284100eaad46db840d40d5a991e49d9c51025d2613d391d8408048eb80",
+      "fingerprint": "744bbc39d316caf2fc18779d3c201894c8c30d4077ca6d78ab0cfbe8f37d278e",
+      "native": {
+        "schematicDrc": 0,
+        "pcbDrc": 1,
+        "pcbViolations": [
+          {
+            "pcb": "PCB1",
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              1
+            ],
+            "position": {
+              "x": 1466.0274499999996,
+              "y": 472.4
+            },
+            "obj1": "3f2930b067b02dec",
+            "obj1Type": "Track",
+            "obj2": "a7441ef1ab4c2650e14",
+            "obj2Type": "SMD Pad",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0.19548999999998956,
+            "clearance": 0.59843,
+            "globalIndex": "err0"
+          }
+        ],
+        "connectivity": []
+      },
+      "inspection": {
+        "status": "ISSUES_FOUND",
+        "exitCode": 2,
+        "complete": true,
+        "inspectionProblems": [],
+        "layers": {
+          "electrical": "REVIEW_REQUIRED",
+          "schematicDrc": "PASSED",
+          "pcbDrc": "ISSUES_FOUND",
+          "connectivity": "PASSED"
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "not an independent holdout",
+    "real model investigation unavailable: MISSING_CREDENTIAL",
+    "second machine untested",
+    "two accepted repair steps not achieved"
+  ],
+  "files": [
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/apply-0.enet",
+      "bytes": 23780,
+      "sha256": "994ea4e58382ef7fd9f43660741f8fe0962a064d16245bf73f27fcf02902a254"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/apply-1.enet",
+      "bytes": 23631,
+      "sha256": "ac48d6911e485d052618bf7ca4a44143cf4037eb621850de7ed5405228202b7d"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/apply.json",
+      "bytes": 5511,
+      "sha256": "399b9c1433fff6e80113565596a256b27cb885550bc92a26b137030bb254f503"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case09/eda.json",
+      "bytes": 10102,
+      "sha256": "fe1a9c627a3b887d46451d67c3ccbab338acefd202f241d3da8ac0bf1307d75b"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case09/filter-console-pcb-0.enet",
+      "bytes": 10168,
+      "sha256": "1e698b1a0cc47a45464789fdb85ee23be4c9a511ffa5689107e553d7ea39166a"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case09/filter-console-sch-0.enet",
+      "bytes": 14069,
+      "sha256": "2e7406110e3a83f4465e4ddb6fd04ae77e0b162571703f2c9e8edf37cef0d845"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case10/divider-console-pcb-0.enet",
+      "bytes": 10179,
+      "sha256": "7229614d5477bf1c1a97374221038793df9f2d473a52d4e5b14bc23bd82cdfa7"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case10/divider-console-sch-0.enet",
+      "bytes": 14080,
+      "sha256": "c8b6c09b7eca8748eada0bfc579458217de09e3854c669a9b78dc1bcd9111689"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case10/eda.json",
+      "bytes": 3638,
+      "sha256": "27bb1857534699e731941d73594479be48ced1ed534ff57406e0afea2f35dab4"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/demo/boardguard-pullup-demo-20261203-pcb-0.enet",
+      "bytes": 847,
+      "sha256": "afbfaa0ce31dd93f7ad07ffa7c18542a676be42622cdc40dc16928cab196a1f5"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/demo/boardguard-pullup-demo-20261203-sch-0.enet",
+      "bytes": 23780,
+      "sha256": "b68f8e87324a18b15b01c0f307b48c72b7238e7a4f294ba94afa25f3cd8ae1f9"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/demo/eda.json",
+      "bytes": 24069,
+      "sha256": "39679cd7237067a27de3cc5f5800d8403bdd7d0a163c1da68f553e4b902aa99c"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/intercom/eda.json",
+      "bytes": 3323,
+      "sha256": "dadd0fac44bb83577c0aa9bc78395e0568345ddc48f82a80cca0881ea66fc708"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/intercom/嘉立创工程-pcb-0.enet",
+      "bytes": 56111,
+      "sha256": "a490fd7eeeb6094955a547fe58759bf29f8fa4107a2e8eb742d6242033999f88"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/intercom/嘉立创工程-sch-0.enet",
+      "bytes": 90671,
+      "sha256": "04dfbb25c35fc5a7bac7274ff5a149a93c06ca3b19c132e729da8984eb1a1f25"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/multistep.json",
+      "bytes": 6936,
+      "sha256": "9ae8bfe10f41274c3ba2a9e4aa0ba212f7c0f52015b83f8834a1eeff72738bb3"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/recovery.json",
+      "bytes": 669,
+      "sha256": "c9966ad303f4b1893ab4e4aa499c71fb76cae49b885fefe4a28d8aa58a3444f2"
+    }
+  ],
+  "hostAttempt": {
+    "host": "DeepSeek Harness",
+    "version": "0.2.1-rc.2",
+    "result": "MISSING_CREDENTIAL: llm-deepseek",
+    "modelCalled": false
+  }
+}

@@ -23,8 +23,9 @@ import { auditNetlist } from '../src/audit.mjs';
 import { summarizeNetlist, pickPrimarySheet } from '../src/netlist-set.mjs';
 import { diffNetlists } from '../src/pcb-diff.mjs';
 import { auditLayout, designatorsFromNetlist } from '../src/layout-audit.mjs';
+import { assessReview } from '../src/review-result.mjs';
 
-const CLI = process.env.LCEDA_CLI || 'C:/Program Files/lceda-pro/lceda-pro.exe';
+const CLI = process.env.LCEDA_CLI || process.env.LCEDA_PRO_EXE || 'C:/Program Files/lceda-pro/lceda-pro.exe';
 const rawArgs = process.argv.slice(2);
 const flags = new Set(rawArgs.filter(arg => arg.startsWith('--')));
 const positional = rawArgs.filter(arg => !arg.startsWith('--'));
@@ -77,10 +78,11 @@ for (const page of pages) {
   try {
     const tabId = await eda.dmt_EditorControl.openDocument(page.uuid);
     if (!tabId) throw new Error('openDocument 返回 undefined');
-    await eda.dmt_EditorControl.activateDocument(tabId);
+    if (!await eda.dmt_EditorControl.activateDocument(tabId)) throw new Error('activateDocument 返回 false');
     item.ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
     if (!item.ready) throw new Error('文档在 60 秒内未就绪');
-    await eda.sch_Document.waitForAllDocsConsistent().catch(() => {});
+    const consistent = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 });
+    if (consistent?.ok !== true) throw new Error('原理图一致性屏障未通过');
     item.violations = await eda.sch_Drc.check(true, false, true);
   } catch (error) {
     item.error = String(error);
@@ -94,10 +96,11 @@ for (const group of groups) {
   try {
     const tabId = await eda.dmt_EditorControl.openDocument(group.pages[0].uuid);
     if (!tabId) throw new Error('openDocument 返回 undefined');
-    await eda.dmt_EditorControl.activateDocument(tabId);
+    if (!await eda.dmt_EditorControl.activateDocument(tabId)) throw new Error('activateDocument 返回 false');
     const ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
     if (!ready) throw new Error('文档在 60 秒内未就绪');
-    await eda.sch_Document.waitForAllDocsConsistent().catch(() => {});
+    const consistent = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 });
+    if (consistent?.ok !== true) throw new Error('导出前原理图一致性屏障未通过');
     const file = await eda.sch_ManufactureData.getNetlistFile('sheet-' + group.schematic, 'JLCEDA');
     if (!file) throw new Error('getNetlistFile 未返回文件');
     const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
@@ -111,13 +114,14 @@ for (const group of groups) {
 // PCB 层：打开每块 PCB，跑真实 PCB DRC，并导出 PCB 网表。
 // 这是“原理图连对了但板子做错了”的那一层，不能只看原理图。
 const pcbs = [];
-const pcbItems = await eda.dmt_Pcb.getAllPcbsInfo().catch(() => []);
+let pcbEnumerationError = null;
+const pcbItems = await eda.dmt_Pcb.getAllPcbsInfo().catch(error => { pcbEnumerationError = String(error); return []; });
 for (const pcb of pcbItems) {
   const item = { uuid: pcb.uuid, name: pcb.name, itemType: pcb.itemType };
   try {
     const tabId = await eda.dmt_EditorControl.openDocument(pcb.uuid);
     if (!tabId) throw new Error('openDocument 返回 undefined');
-    await eda.dmt_EditorControl.activateDocument(tabId);
+    if (!await eda.dmt_EditorControl.activateDocument(tabId)) throw new Error('PCB activateDocument 返回 false');
     item.ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
     if (!item.ready) throw new Error('PCB 文档在 60 秒内未就绪');
     const result = await eda.pcb_Drc.checkDetailed({ includeGroups: true });
@@ -150,7 +154,7 @@ for (const pcb of pcbItems) {
 }
 
 const info = await eda.dmt_Project.getCurrentProjectInfo().catch(() => null);
-return { project: info && info.friendlyName, uuid: info && info.uuid, pages: drc, sheets, pcbs };
+return { project: info && info.friendlyName, uuid: info && info.uuid, pages: drc, sheets, pcbs, pcbEnumerationError };
 `;
 
 function callCli(args) {
@@ -266,7 +270,7 @@ const pcbReports = (work.pcbs || []).map(item => {
       sha256: text ? createHash('sha256').update(text).digest('hex') : null,
       components: summary.components,
       nets: summary.nets,
-      error: summary.error,
+      error: summary.error || (!text ? 'PCB 网表导出为空' : null),
     },
   };
 });
@@ -367,6 +371,9 @@ const report = {
   source: { cli: CLI, projectPath: resolve(project), configPath: resolve(configPath) },
   project: { name: work.project, uuid: work.uuid, file: projectName },
   eda: {
+    pcbEnumerationError: work.pcbEnumerationError || null,
+    pcbFilesPresent: findPcbFiles(project).length,
+    manifest: { pages: work.pages.map(p => p.page), pcbs: (work.pcbs || []).map(p => p.uuid) },
     pages: work.pages.map(({ name, page, ready, violations, error, schematic }) => ({ name, page, ready, violations, error, schematic })),
     drcViolations,
     drcItems,
@@ -388,6 +395,9 @@ const report = {
   netlist: { name: primary.name, size: primary.size, sha256: createHash('sha256').update(netlistText).digest('hex'), schematic: primary.schematic, components: primary.components, nets: primary.nets },
   audit,
 };
+report.verdict = assessReview({ ...report, partialSchematic: outlet.length > 0 });
+overallStatus = report.verdict.status;
+report.status = overallStatus;
 mkdirSync(dirname(resolve(outDir, `${projectName}.review.json`)), { recursive: true });
 writeFileSync(resolve(outDir, `${projectName}.review.json`), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 if (dumpNetlists) {
