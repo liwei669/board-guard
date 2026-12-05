@@ -9,8 +9,8 @@
     {
       "path": "docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
       "sourcePath": "artifacts/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
-      "bytes": 3017,
-      "sha256": "0ff87ae8a4de43c97ad0923284d91cbe44efc20563f4cbe7323469f95fc5c0c9"
+      "bytes": 3018,
+      "sha256": "cb4675c5426e6f82707c046c164032eda45a8bc987ca9b131863c2f5de86fcf3"
     },
     {
       "path": "docs/demo/after-project/panel/panel1.epan2",
@@ -69,8 +69,8 @@
     {
       "path": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
       "sourcePath": "artifacts/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
-      "bytes": 3017,
-      "sha256": "9a5511e35bf22f9a17bf5a57c86de331bb6da53b625db804331e66eee5f3802b"
+      "bytes": 3018,
+      "sha256": "f148e20fcbcfb2e34142e884d97b2e1f2f884d51ced4d4bb2eb916ad886cc9d1"
     },
     {
       "path": "docs/demo/before-project/panel/panel1.epan2",
@@ -153,8 +153,8 @@
     {
       "path": "docs/demo/verification.json",
       "sourcePath": "artifacts/demo/verification.json",
-      "bytes": 2604,
-      "sha256": "b75f894135b156281f7a4ea242254de2911fcb8773f6e2e05d081c2667c94b9d"
+      "bytes": 2389,
+      "sha256": "7c943a8cfd7a0f2b2e3021b17508d229a0fb682ace7268d53721f31485efd387"
     }
   ],
   "amendments": [
@@ -162,6 +162,105 @@
       "file": "docs/demo/verification.json",
       "amendedAt": "2026-12-04",
       "reason": "该文件在 commit a150f94（修正 DSH 首轮验证发现的计数不一致）中被更新，但归档清单没有同步重记，导致 scripts/verify-demo.mjs 自那时起一直失败（bytes 2360 vs 2604）。这里只同步记录实际归档字节与哈希，不改动证据内容本身。"
+    },
+    {
+      "file": "docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
+      "previousSha256": "0ff87ae8a4de43c97ad0923284d91cbe44efc20563f4cbe7323469f95fc5c0c9",
+      "reason": "Public-distribution privacy redaction: account ownership metadata and local machine paths removed; electrical primitives and pin-to-net connections were not changed. Original bytes are archived privately."
+    },
+    {
+      "file": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "previousSha256": "9a5511e35bf22f9a17bf5a57c86de331bb6da53b625db804331e66eee5f3802b",
+      "reason": "Public-distribution privacy redaction: account ownership metadata and local machine paths removed; electrical primitives and pin-to-net connections were not changed. Original bytes are archived privately."
+    },
+    {
+      "file": "docs/demo/verification.json",
+      "previousSha256": "b75f894135b156281f7a4ea242254de2911fcb8773f6e2e05d081c2667c94b9d",
+      "reason": "Public-distribution privacy redaction: account ownership metadata and local machine paths removed; electrical primitives and pin-to-net connections were not changed. Original bytes are archived privately."
+    },
+    {
+      "file": "docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
+      "previousSha256": "6bb2b064d2077191776619244c7642ece530439f0b6118404e71de0236c3166e",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/after-project/sch/Schematic1/p1.esch2",
+      "previousSha256": "91d3c73868cf6864defc1604969fb5b583260507512989269f4dd2a8ca106a1f",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/after-project/sch/Schematic1_1/p1.esch2",
+      "previousSha256": "7485fac0ed1ff166bcce296e610521a18a4607aaf6de2464fe6d1a6269baf99e",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/after.netlist.json",
+      "previousSha256": "06e4d6443d7c1052cea6fb0bd8ce953c6faefde86afc4af9f70c54bb7e17f937",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "previousSha256": "e90ad99a0767724a2b4121190bc77de40726a51ef340314b3339109fbfd31dda",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/before-project/sch/Schematic1/p1.esch2",
+      "previousSha256": "bbb2e3453d73bc1526da61d9f025a82792a8f9922bbcb8179d897dde59209190",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/before-project/sch/Schematic1_1/p1.esch2",
+      "previousSha256": "7485fac0ed1ff166bcce296e610521a18a4607aaf6de2464fe6d1a6269baf99e",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/before.netlist.json",
+      "previousSha256": "19e38daefad138fa3d54f1fece8e6fd238ac5419e13ffaf1379b6f5412ab1021",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/reopened.netlist.json",
+      "previousSha256": "3748913f4813d3193590a284ac358db36bb2ee1ca69b54a0e5f47bf306858ddf",
+      "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+    },
+    {
+      "file": "docs/demo/after-project/sch/Schematic1/p1.esch2",
+      "previousSha256": "c4f9f141b84bd628899458f1f3ed6dfdb2d71afd3e8324a14fea7f970c726994",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+    },
+    {
+      "file": "docs/demo/after-project/sch/Schematic1_1/p1.esch2",
+      "previousSha256": "14372380dddc39330121ff40044bb571fc21725039264e5384d491db0c2cf666",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+    },
+    {
+      "file": "docs/demo/after.netlist.json",
+      "previousSha256": "7b3c148bd44c3a5cab167e17230c4326d121eef5eb38273a001fe78d9aef6450",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+    },
+    {
+      "file": "docs/demo/before-project/sch/Schematic1/p1.esch2",
+      "previousSha256": "6e539ac5eff5faaf7d2f58c1935b31f7cfcd80c2a4f85cc54669cd7539070ebd",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+    },
+    {
+      "file": "docs/demo/before-project/sch/Schematic1_1/p1.esch2",
+      "previousSha256": "14372380dddc39330121ff40044bb571fc21725039264e5384d491db0c2cf666",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+    },
+    {
+      "file": "docs/demo/before.netlist.json",
+      "previousSha256": "d7f04d8eea45d7fbbf51e31dce00096c1e293e81c33c4ff38218abceb874293a",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+    },
+    {
+      "file": "docs/demo/reopened.netlist.json",
+      "previousSha256": "4b3fcc023fe86d572c77c1dafba6d7956ee39adc669e6c419daabe58e382cbcd",
+      "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
     }
-  ]
+  ],
+  "privacy": {
+    "date": "2026-12-05",
+    "policy": "Public-distribution privacy redaction: account ownership metadata and local machine paths removed; electrical primitives and pin-to-net connections were not changed. Original bytes are archived privately."
+  }
 }

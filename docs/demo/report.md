@@ -1,3 +1,65 @@
-# BoardGuard historical documentation
+# BoardGuard 首次实测记录
 
-Historical narrative was removed during privacy cleanup. Consult the current public documentation at https://github.com/liwei669/board-guard for deployment, evidence and limitations. Original source chronology is retained; historical text is not redistributed.
+2026 年 12 月 3 日，本机嘉立创 EDA 专业版 4.1.123.e61f456f。
+
+**已完成：真实工程 → 真实网表 → 定位过压上拉风险 → 修改工程 → 再导出复验。**
+
+| 项目 | 修改前 | 修改后 |
+|---|---|---|
+| 上拉电阻 | R1，4.7 kΩ | R1，4.7 kΩ |
+| 电阻电源端 | 5V 网络 | 3V3 网络 |
+| 受影响信号 | I2C_SDA → U1.IO4（模块引脚 18） | 保持不变 |
+| 声明的模块供电 | 3.3 V | 3.3 V |
+| 本规则发现的问题 | 1 项 | 0 项 |
+| 网表改动范围 | — | 仅 R1 一个引脚的网络发生变化 |
+
+电压来自明确的演示输入，未从网络名推断。以上不是实测引脚波形。
+
+## 判断依据
+
+器件：ESP32-C3-MINI-1。
+
+乐鑫官方器件手册 v2.2 第 11 页表 3-1 核实 IO4 的模块引脚编号；
+第 21 页表 6-3 中 VIH 参数给出本案例 3.3 V 供电、25 °C 条件下的输入高电平范围。
+本例上限计算为 3.3 + 0.3 = 3.6 V，5 V 上拉存在电压兼容风险。
+该值不是本程序测得的引脚电压，也不用于宣称芯片必然损坏。
+
+手册来源、版本、表号与文件摘要保存在 [器件规则](../../profiles/parts.json) 中。
+当前资料由人工核实，尚未自动读取任意 PDF。
+
+## 原始证据
+
+- [修复前原理图图片](before.png) / [修复后原理图图片](after.png)
+- [修复前 EDA 网表](before.netlist.json) / [修复后重新导出的 EDA 网表](after.netlist.json)
+- [修复前报告](before.report.json) / [修复后报告](after.report.json)
+- [工程修改与复验结果](verification.json)
+- [故障工程快照](before-project/boardguard-pullup-demo-20261203.eprj3)
+- [修复后工程快照](after-project/boardguard-pullup-demo-20261203.eprj3)
+
+工程文件必须和同目录的 `sch/`、`pcb/` 等文件夹一起保留。
+
+## 复现与测试
+
+在项目根目录运行 `node scripts/replay-demo.mjs`，可从保存的真实导出文件复现：
+
+1. 故障上拉：发现问题并定位到器件与引脚。
+2. 实际修复后的上拉：本条过压规则通过。
+3. 移除电压声明的边界案例：要求人工复核，拒绝猜测。
+
+运行 `node --test`，覆盖真实前后工程数据、未知器件、缺失电压、网络改名、
+电阻方向、资料不一致、过期补丁，以及修改引入额外变化等情况。
+
+本轮结果：3 个复现案例、17 项测试通过。4 份原理图源文件格式校验无错误；
+存在编辑器生成数据使用缺省 CANVAS 的警告，以及单文件无法验证跨文件引用的提示。
+原始结果保存在 [源文件校验记录](source-validation.json)。
+
+## 当前边界
+
+这是只有两个实体器件的受控原理图片段，包含未连接引脚与空白 PCB。
+当前仅实现确定性的上拉过压规则、一个受限的真实工程修复案例；
+没有接入模型，也没有完成通用 AI 诊断、PCB 修改或全板安全审查。
+
+本次验证说明工程读写和可复验修复链路可行，尚不能据此声称完成竞赛产品。
+
+保存验证通过显式工程 UUID 重新打开本地工程完成。此版本 CLI 的 `--path` 无头打开未进入工程，
+复制快照的一键打开尚未验证，已记录为后续兼容性工作。

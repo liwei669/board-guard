@@ -1,0 +1,1549 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-05",
+  "policy": "docs/privacy.md",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": ".gitignore",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "INSTALL.md",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "LICENSE",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "README.en.md",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "README.md",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "configs/batch.manifest.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/demo.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/intercom.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/samples/ch224k-pd.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/samples/mps-4573-20051.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/samples/smart-home.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/samples/water-monitor-rev-a.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "configs/water-monitor.config.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "docs/autonomous-diagnosis.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/datasheets/P2-BOARDS-DATASHEETS.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/datasheets/README.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/datasheets/sources.json",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after-project/panel/panel1.epan2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after-project/pcb/pcb1.epcb2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1/p1.esch2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1/schematic1.ecfg",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1_1/p1.esch2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after-project/sch/Schematic1_1/schematic1_1.ecfg",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after.netlist.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/after.png",
+      "purpose": "redacted-validation-evidence",
+      "reviewedBinarySha256": "d0aae90ed0a1d966427c2578deb823dc59855c89fea9dff4ff7caef0f0d2a4b4"
+    },
+    {
+      "path": "docs/demo/after.report.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/panel/panel1.epan2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/pcb/pcb1.epcb2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1/p1.esch2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1/schematic1.ecfg",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1_1/p1.esch2",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before-project/sch/Schematic1_1/schematic1_1.ecfg",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before.netlist.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/before.png",
+      "purpose": "redacted-validation-evidence",
+      "reviewedBinarySha256": "771afc6fde9336e3c548438740c74527553b99916d6efe13cc92b04ef0722e1a"
+    },
+    {
+      "path": "docs/demo/before.report.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/business-cases-2026-12-03.jsonl",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/business-cases-2026-12-04.jsonl",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/provenance.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/reopened.netlist.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/replay-results.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/report.md",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/repository-source-validation-2026-12-03.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/repository-validation-2026-12-03.jsonl",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/source-validation.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/verification.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/demo/video-runbook.md",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/deployment.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/erc/README.md",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/erc/erc-after.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/erc/erc-before.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/erc/erc-diff.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/integration/2026-12-04-intercom.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/2026-12-04-mps-netlist-diff.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/2026-12-05-autonomous-diagnosis.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/agent-hosts.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/agent-loop.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/batch-review.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/field-test.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/layout-apply.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/pcb-review.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/integration/一键接入.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/logs/.gitkeep",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/DeepSeek-2026-12-04.jsonl",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/Doubao-2026-12-04.jsonl",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/apply-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/apply-1.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/apply.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case09/eda.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case09/filter-console-pcb-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case09/filter-console-sch-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case10/divider-console-pcb-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case10/divider-console-sch-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/case10/eda.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/demo/boardguard-pullup-demo-20261203-pcb-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/demo/boardguard-pullup-demo-20261203-sch-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/demo/eda.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/intercom/eda.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/intercom/嘉立创工程-pcb-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/intercom/嘉立创工程-sch-0.enet",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/multistep.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/logs/autonomous-diagnosis-2026-12-05/recovery.json",
+      "purpose": "redacted-validation-evidence"
+    },
+    {
+      "path": "docs/model/deepseek.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/model/doubao.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/model/providers.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/privacy.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/profiles-pin-capabilities.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/publication-manifest.json",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/releases/v0.4.0.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/samples/independent-validation-2026-12-04.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/samples/p2-boards.json",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/samples/provenance.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/validation.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "docs/兼容性验证.md",
+      "purpose": "public-documentation"
+    },
+    {
+      "path": "hosts/dsh/README.md",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "hosts/dsh/dsh-mcp-patch.yml",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "package-lock.json",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "package.json",
+      "purpose": "distribution-metadata"
+    },
+    {
+      "path": "profiles/parts.json",
+      "purpose": "public-configuration"
+    },
+    {
+      "path": "samples/.gitkeep",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-01/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-01/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-01/input.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-01/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-02/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-02/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-02/input.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-02/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-03/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-03/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-03/input.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-03/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-04/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-04/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-04/input.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-04/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/expected.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/connection-change.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/final.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/final.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/sch/circuit/circuit.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/sch/circuit/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/input/supply-console.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-05/review.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/expected.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/connection-change.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/final.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/final.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/remote-console.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/sch/circuit/circuit.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/input/sch/circuit/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-06/review.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/expected.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/connection-change.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/final.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/final.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/sch/circuit/circuit.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/sch/circuit/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/input/thermal-console.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-07/review.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/expected.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/connection-change.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/final.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/final.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/panel/panel1.epan2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/pixel-console.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/sch/Schematic1_1/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/input/sch/Schematic1_1/schematic1_1.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-08/review.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/expected.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/baseline.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/baseline.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/filter-console.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/final.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/final.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/final.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/final.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/pcb-change.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/pcb/pcb1.epcb2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/reopened.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/reopened.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/sch/Schematic1_1/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/input/sch/Schematic1_1/schematic1_1.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-09/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/config.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/expected.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/baseline.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/baseline.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/divider-console.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/final.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/final.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/final.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/final.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/panel/panel1.epan2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/pcb-change.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/pcb/pcb1.epcb2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/reopened.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/reopened.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/sch/Schematic1/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/input/sch/Schematic1/schematic1.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/case-10/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/exhibit-dimmer.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/airwire-length-estimates.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/baseline.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/baseline.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/connectivity-verification.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/format-validation.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/placement.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/reopen.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/reopened.pcb.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/reopened.pcb.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/reopened.schematic.drc.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/input/reopened.schematic.netlist.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/manifest.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/pcb/pcb1.epcb2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/provenance.json",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/provenance.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/sch/Schematic1_1/p1.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/layout-optimizable/sch/Schematic1_1/schematic1_1.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/real-projects/intercom/README.md",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/real-projects/intercom/pcb/双机共用载板.epcb2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/real-projects/intercom/sch/双机共用电路/01_控制与射频接口.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/real-projects/intercom/sch/双机共用电路/02_电源与音频.esch2",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/real-projects/intercom/sch/双机共用电路/双机共用电路.ecfg",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "samples/real-projects/intercom/嘉立创工程.eprj3",
+      "purpose": "approved-demonstration"
+    },
+    {
+      "path": "scripts/agent-batch.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/agent-bridge.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/agent-run.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/apply-layout.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/audit-netlist.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/audit.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/check-case.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/check-detection.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/collect-report.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/diagnose.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/diff-netlists.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/eda-sessions.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/erc-check.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/erc-diff.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/host-check.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/mcp-server.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/model-check.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/model-review.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/netlist-diff-classify.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/p2-summary.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/preflight.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/privacy-check.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/quickstart-summary.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/quickstart.ps1",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/quickstart.sh",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/replay-demo.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/review-project.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/run-regressions.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/validate-source.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/verify-demo.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "scripts/verify-samples.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/agent-loop.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/agent-tools.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/audit.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/batch.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/circuit-graph.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/detection.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/diagnose-project.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/diagnosis-config.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/diagnosis-session.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/diagnosis-tools.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/eda-sessions.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/eda-write.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/families.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/host-registry.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/investigation.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/layout-audit.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/layout-plan.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/model/doubao.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/model/prompt.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/model/providers.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/model/validate.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/netlist-diff-classify.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/netlist-set.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/pcb-diff.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/project-snapshot.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/repair-plan.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/report-summary.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "src/review-result.mjs",
+      "purpose": "product-code"
+    },
+    {
+      "path": "tests/README.md",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/agent-batch.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/agent-loop.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/agent-tools.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/audit-integrity.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/audit.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-01.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-02.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-03.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-04.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-06.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-07.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/cases/case-08.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/detection/cases.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/diagnose-product.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/diagnosis.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/eda-sessions.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/evidence-integrity.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-01.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-02.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-03.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-04.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-06.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-07.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/expected/case-08.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/fixtures/model/case-01.answer.json",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/gate-integrity.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/host-registry.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/independent-samples.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/investigation.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/layout-audit.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/layout-plan.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/model-providers.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/model.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/native-evidence.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/netlist-diff-classify.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/part-profiles.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/passive-units.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/pcb-diff.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/power-and-reset.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/profile-semantics.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/project-snapshot.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/repair-plan.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/report-summary.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/review-result.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/translator-direction.test.mjs",
+      "purpose": "public-regression"
+    },
+    {
+      "path": "tests/wire-geometry.test.mjs",
+      "purpose": "public-regression"
+    }
+  ]
+}

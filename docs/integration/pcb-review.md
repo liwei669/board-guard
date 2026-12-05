@@ -1,3 +1,111 @@
-# BoardGuard historical documentation
+# PCB 层审查：不至于“原理图对了，板子还是错的”
 
-Historical narrative was removed during privacy cleanup. Consult the current public documentation at https://github.com/liwei669/board-guard for deployment, evidence and limitations. Original source chronology is retained; historical text is not redistributed.
+日期：2026-12-04
+范围：在原有原理图网表审查之外，增加 **PCB DRC**、**原理图/PCB 网表一致性**，以及 **离线布局审查与器件位移建议**。本轮不包含 PCB 自动修改，也不把布局建议写回工程。
+
+## 1. 为什么要加
+
+只查原理图，能回答“这张图连得对不对”，不能回答两件事：
+
+1. PCB 是否真的按这张图做：原理图改了、PCB 没 `importChanges`，DRC 可能全绿，板子却是旧连接；
+2. PCB 自身是否有物理违规：间距、连接、网表错误等，需要 PCB DRC。
+
+所以 `review-project.mjs` 现在按下面顺序跑：
+
+```text
+打开 .eprj3
+  → 原理图 DRC
+  → 导出原理图网表
+  → 枚举并打开 PCB
+  → PCB DRC（checkDetailed）
+  → 导出 PCB 网表
+  → 原理图/PCB 连通性比对
+  → 十二条原理图规则
+  → 输出 JSON + Markdown
+```
+
+## 2. PCB 检查项
+
+| 检查 | 接口 | 能发现什么 |
+|---|---|---|
+| PCB DRC | `pcb_Drc.checkDetailed({ includeGroups: true })` | 间距、连接、物理、差分对、网表等 PCB 规则违规；返回层、坐标、对象和说明 |
+| PCB 网表 | `pcb_Net.getNetlist('JLCEDA')` | 从 PCB 导出实际连接关系，不依赖原理图缓存 |
+| 连通性比对 | `src/pcb-diff.mjs` | 同一个引脚在原理图和 PCB 上是否属于同一组连接 |
+
+连通性比对的四条 finding：
+
+- `PCB_PIN_MISSING`：原理图有连接，PCB 网表里没有这个引脚；
+- `PCB_PIN_EXTRA`：PCB 网表多出原理图没有的连接引脚；
+- `PCB_NET_MISMATCH`：同一引脚在两边属于不同的连通组，典型是改图后 PCB 没更新、网络被拆开或短接；
+- `PCB_COMPONENT_MISSING`：原理图有连接器件，PCB 上完全没有。
+
+比对用的是“同一网络的引脚集合”，不是网络名。这样 PCB 侧网络改名不会造成假阳性；真正变的是连接关系才会报。
+
+## 3. 对讲机真实工程实测
+
+对象：`samples/real-projects/intercom/嘉立创工程.eprj3`（从作者本地 `[LOCAL_PATH]` 复制入库），真实工程，含 2 页原理图、`pcb/双机共用载板.epcb2`（560 KB）和 Gerber。
+
+```bash
+node scripts/review-project.mjs "samples/real-projects/intercom/嘉立创工程.eprj3" "out\probe\intercom.config.json" out\pcb-intercom2
+```
+
+结果：
+
+| 项目 | 结果 |
+|---|---|
+| 原理图 DRC | 0 条违规 / 0 个图元 |
+| PCB | 1 块：双机共用载板 |
+| PCB DRC | `passed`，0 条违规，0 条失败规则 |
+| PCB 网表 | 55,896 字节，46 个器件 / 34 个网络 |
+| 原理图/PCB 一致性 | 114 个连接引脚比对，0 条差异 |
+| 原理图规则 | 46 个器件，2 个有电气 profile，0 条发现，4 个接口引脚检查 |
+| 总退出码 | 0 |
+
+同一命令在仓库演示工程上：PCB DRC 0 条、网表一致性 0 条；原理图规则仍命中 1 条上拉过压，退出 2。说明 PCB 层不会把原理图问题掩盖掉。
+
+## 4. 离线布局审查
+
+在 PCB DRC / 网表一致性之后，`review-project.mjs` 还会直接读工程目录下每个 `.epcb2` 文本，不启动 EDA，做一次可复现的几何审查。实现是 `src/layout-audit.mjs`。
+
+它能给出：
+
+| 指标 | 含义 |
+|---|---|
+| 器件 / 焊盘 / 网络 | 与 PCB 网表交叉核对，数不对说明 `.epcb2` 解析或工程文件有问题 |
+| 信号网络 MST 长度 | 按同一网络全部焊盘位置算最小生成树，作为“连接骨架”长度；GND/电源单列，不混进优化指标 |
+| 最长连接网络 | 按网络列出焊盘数和 MST 长度，先看哪里最远 |
+| 器件位移建议 | 按 MST 连接关系把器件往相邻焊盘方向拉，输出 `dx/dy`，只给建议，不写回 |
+
+对讲机真实工程实测：
+
+- 46 个器件 / 135 个焊盘 / 34 个网络，与 PCB 网表的 46 器件 / 34 网络一致；
+- 全部网络 MST 总长 51,597 mil，其中 GND 12,495 mil、+5V 2,864 mil、+3V3 2,781 mil；
+- 信号网络 MST 总长 30,062 mil；按建议位移估算可降到 27,357 mil，估算减少 2,705 mil（约 9.0%）；
+- 给出 20 条位移建议，例如 `ic_U1`（Arduino Nano）`+201,-36 mil`、`ic_R17` `-190,+50 mil`、`ic_C6` `-150,-30 mil`；
+- 连接器、按键、跳线、测试点不做位移建议，避免给“把接口挪走”这种不可执行建议。
+
+这些数字是**几何估算**，不是自动布线结果。它回答“器件摆得远不远、哪些网络最绕”，不回答“移动后 DRC 一定过、走线一定更短”。
+
+### 自动布局 API 为什么没接
+
+本轮试过 `pcb_Document.startAutoLayout()`：
+
+- 演示工程：返回 `自动布局作业启动失败（引擎拒绝或画布未就绪，详见 PCB 画布控制台）`；
+- 对讲机工程副本：EDA 进程直接崩溃，Node 退出码 `-1073741819`（`0xC0000005`，访问冲突）；
+- 当前 EDA 运行在 `HALF_OFFLINE` 模式，自动布局引擎可能依赖在线服务；不做“换个参数再试”式的假通过。
+
+所以交付的是**离线布局审查 + 位移建议**，不是“自动布局已跑通”。这比拿一个没跑完的 `startAutoLayout` 结果冒充优化更可靠。
+
+## 5. 边界
+
+- **不是 PCB 物理通断测试。** 如果 PCB 实际铜箔断了，但网表仍按原理图连接，网表比对看不出来；需要 PCB DRC、飞针或 X-ray。
+- **布局审查是几何估算，不是自动布局。** 位移建议没有检查碰撞、keepout、安装孔、连接器方向、天线净空和布线；应用前必须在 EDA 里逐项确认。
+- **不自动改 PCB。** 本文只做离线审查与建议；写回已在副本上另行实现并复检，见 [layout-apply.md](layout-apply.md)。原工程一律不改。
+- **PCB DRC 基线违规不直接等同新问题。** 报告会列出违规；写回闭环里改用「同会话基线 → 每步 DRC 闸门 → 新会话重开复检」的增量口径（见 [layout-apply.md](layout-apply.md)）。
+- **自动布局未跑通。** `startAutoLayout` 在当前 EDA 4.1.123 / HALF_OFFLINE 下失败或崩溃，未纳入交付能力。
+
+## 6. 下一步
+
+1. ~~把位移建议做成副本写回，移动后重跑 PCB DRC / 网表一致性 / 布局审查~~ —— 已完成，见 [layout-apply.md](layout-apply.md)（对讲机真实板判定 `NO_WORSE`，`raw` 策略留 `WORSE` 反例）；
+2. 增加碰撞、keepout、板边、连接器方向、去耦电容到电源脚距离等布局规则；
+3. 继续排查 `startAutoLayout` 的在线模式前置条件；跑通前不把它写进验收项。

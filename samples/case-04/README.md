@@ -1,3 +1,35 @@
-# BoardGuard historical documentation
+# case-04：5 V 驱动超出 3.8 V 模块输入上限
 
-Historical narrative was removed during privacy cleanup. Consult the current public documentation at https://github.com/liwei669/board-guard for deployment, evidence and limitations. Original source chronology is retained; historical text is not redistributed.
+这份样例来自一块**真实的 46 器件对讲机工程**（Arduino Nano + DRA818U + LM386，两页原理图）。
+只抽取其中的 PD 接口片段：U1 的 D5/PD_CTL、+5V、GND 三个引脚，J5 的四个输入引脚，以及分压电阻 R7、R8。
+完整网表和工程未公开，抽取方式与假设写在 `provenance.json`。
+
+## 电路
+
+- U1.D5 是 5 V 推挽输出，经 R7=10k 串到 `PD_RF`
+- R8=100k 从 `PD_RF` 下拉到 GND
+- `PD_RF` 接 J5 的第 4 脚（DRA818U 的 PD，即省电控制输入）
+- 模块由独立的 3.8 V 轨供电，J5 只是接口排针，不含电源脚
+
+## 依据
+
+DRA818U 手册 V1.14（Revision 1.13, 2017-05）：
+
+- 第 2 页表 1：引脚 5 = PTT、6 = PD、7 = H/L、16 = RXD，均为输入。
+- 第 4 页表 4：绝对最大额定值，输入电压 `Vin` 为 **-0.3 V 至 VCC+0.3 V**。
+
+3.8 V 供电时上限为 4.1 V。分压节点空载电压：
+
+\[ V = 5 \times \frac{100}{10 + 100} = 4.545\ \text{V} \]
+
+超出上限 0.445 V，判定为 `DRIVER_ABS_MAX`。
+
+对照：真实工程里 R8 是 20k，节点 3.333 V，裕量 0.767 V，规则不报。本样例把 R8 改成 100k，
+模拟“分压比算错”这一类人工不易发现的问题。
+
+```bash
+node scripts/check-case.mjs case-04
+```
+
+**当前已通过**：退出 0，定位到 `J5.PD (6)` / `PD_RF`，电压 4.545 V、限值 4.1 V、裕量 -0.445 V。
+节点电压按声明轨与两颗电阻计算，不模拟瞬态、负载与模块内部输入结构。

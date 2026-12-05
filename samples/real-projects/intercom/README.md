@@ -1,3 +1,50 @@
-# BoardGuard historical documentation
+# 双机无线对讲机 Rev A（真实工程）
 
-Historical narrative was removed during privacy cleanup. Consult the current public documentation at https://github.com/liwei669/board-guard for deployment, evidence and limitations. Original source chronology is retained; historical text is not redistributed.
+这是 BoardGuard 的第一个**完整真实工程**样本，不是网表片段。工程来自本地已完成的双机无线对讲机设计，原文件在作者机器上；本目录保留可编辑的嘉立创EDA专业版工程，用于打开、导网表、原理图 DRC、PCB DRC 和原理图/PCB 一致性复核。
+
+## 工程内容
+
+| 项目 | 内容 |
+|---|---|
+| 工程文件 | `嘉立创工程.eprj3` |
+| 原理图 | 2 页：`01_控制与射频接口`、`02_电源与音频` |
+| PCB | `pcb/双机共用载板.epcb2`，560,589 字节 |
+| 板子 | 88.90 × 83.82 mm，2 层，46 器件，135 器件焊盘，4 个布线过孔 |
+| 主要器件 | Arduino Nano V3、DRA818U 射频模块、LM386 音频功放 |
+| 设计状态 | 实验样机，尚未制作实物；射频距离与性能未实测 |
+
+`sch/` 与 `pcb/` 必须和 `.eprj3` 保持同级目录，不能只拷贝 `.eprj3`。
+
+## 打开与复核
+
+需要本机安装嘉立创EDA专业版（`lceda-pro` CLI）。在仓库根目录：
+
+```bash
+node scripts/review-project.mjs "samples/real-projects/intercom/嘉立创工程.eprj3" "configs/intercom.config.json" out/intercom-repo
+```
+
+本次实测结果：
+
+| 检查 | 结果 |
+|---|---|
+| 打开工程 | 2 页原理图全部就绪 |
+| 原理图 DRC | 0 条违规 / 0 个图元 |
+| 原理图网表 | 46 器件 / 34 网络 |
+| PCB | 1 块：`双机共用载板` |
+| PCB DRC | `passed`，0 条违规，0 条失败规则 |
+| PCB 网表 | 46 器件 / 34 网络 |
+| 原理图/PCB 一致性 | 114 个连接引脚比对，0 条差异 |
+| 原理图规则 | 0 条发现，4 个接口引脚检查（2 个算出电压，2 个拓扑不满足） |
+| 总退出码 | 0 |
+
+## 边界
+
+- 这是**真实 EDA 工程**，但不是已制造实物；不能据此声称射频距离、EMC、热或整机可靠性已通过。
+- 射频模块、滤波器、降压、天线、喇叭、麦克风等按接线表外接。
+- 射频电源为 3.8 V，不能接 5 V；Nano 烧录时拔下单独 USB 供电。
+- 请按合法获准频率和设备条件配置；低功率跳线并不使自制机自动合规。
+- 工程用于 BoardGuard 的真实工程复核；已做离线布局审查与位移建议（信号网络 MST 30,062→27,357 mil，20 条建议，不写回），自动布局未执行。
+
+## 来源
+
+原始工程由样例作者提供；本地制作资料不公开。本目录只复制可编辑工程文件，不包含采购清单、个人制作记录、Gerber 和打印 PDF。工程来源与接入过程见 [`docs/integration/2026-12-04-intercom.md`](../../../docs/integration/2026-12-04-intercom.md)。

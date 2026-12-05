@@ -64,8 +64,8 @@ test('renderDshMcpPatch 生成 dsh-mcp-client 条目', () => {
   assert.match(text, /serverName: boardguard/);
   assert.match(text, /transport: stdio/);
   assert.match(text, /command: node/);
-  assert.match(text, /- 'D:\/board-guard\/scripts\/mcp-server\.mjs'/);
-  assert.match(text, /cwd: 'D:\/board-guard'/);
+  assert.match(text, /- 'C:\/BoardGuard\/scripts\/mcp-server\.mjs'/);
+  assert.match(text, /cwd: 'C:\/BoardGuard'/);
   assert.match(text, /failOnStartupError: false/);
   assert.doesNotMatch(text, /\/\/scripts/, '不能拼出双斜杠');
 });

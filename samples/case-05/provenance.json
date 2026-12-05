@@ -3,7 +3,7 @@
   "author": "external Codex（独立验证作者；本仓库未参与样例与缺陷位置设计）",
   "deliveredAt": "2026-12-04",
   "sourceDir": "external-delivery/validation-samples/case-05",
-  "importPolicy": "逐字节复制；交付目录里的每个文件都按 manifest.json 记录的 sha256/字节数复核后才进入仓库。",
+  "importPolicy": "Original delivery was verified before import. The current manifest describes the privacy-redacted public copy; original and published metadata hashes are recorded separately.",
   "manifest": {
     "file": "manifest.json",
     "sha256": "07c7e2742f6a78800d1f373c829e24749c48dd22acccf7207e1dfc97f68354eb",
@@ -21,5 +21,40 @@
     ],
     "derivation": "delivered config.json + explicit rules"
   },
-  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。"
+  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。",
+  "privacyRedaction": {
+    "date": "2026-12-05",
+    "originalManifestSha256": "07c7e2742f6a78800d1f373c829e24749c48dd22acccf7207e1dfc97f68354eb",
+    "changes": [
+      {
+        "path": "input/supply-console.eprj3",
+        "originalSha256": "a019ef3e4b1cd8ac70c2302201852d8ece31f4deb4ec1cbeaea0aac510d6d2c2",
+        "publishedSha256": "db759c8438f8a3a233b884e53c4ae9531845e9e3b6bc121598beb73b8fb1f3d1",
+        "reason": "Public-distribution privacy redaction: account ownership metadata and local machine paths removed; electrical primitives and pin-to-net connections were not changed. Original bytes are archived privately."
+      },
+      {
+        "path": "input/sch/circuit/p1.esch2",
+        "originalSha256": "030324a3eeb3161bb6ae25bb477652cbb365ae54e46752d8bb17c845d6e7f097",
+        "publishedSha256": "efe32f834f8c0cecb067888804898541abb626172c320c07bca0c881b5139e84",
+        "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+      },
+      {
+        "path": "input/supply-console.eprj3",
+        "originalSha256": "db759c8438f8a3a233b884e53c4ae9531845e9e3b6bc121598beb73b8fb1f3d1",
+        "publishedSha256": "9f586bf5878c10c995011703dc41f593294f9b08a3da7c2ce37cb6d0319980b2",
+        "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+      },
+      {
+        "path": "input/sch/circuit/p1.esch2",
+        "originalSha256": "efe32f834f8c0cecb067888804898541abb626172c320c07bca0c881b5139e84",
+        "publishedSha256": "030324a3eeb3161bb6ae25bb477652cbb365ae54e46752d8bb17c845d6e7f097",
+        "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+      }
+    ],
+    "limitation": "Originally imported and checked byte-for-byte. This public copy has explicitly recorded metadata redactions; it is not claimed to be byte-identical to the private delivery."
+  },
+  "publicManifest": {
+    "file": "manifest.json",
+    "sha256": "e0179417c1477084a0f7a021ad91f7d34c95d05ac7f6b610a4bf78d69d9da578"
+  }
 }

@@ -71,7 +71,7 @@ export const PROVIDERS = Object.freeze([
     modelEnv: 'RELAY_MODEL',
     maxTokensEnv: 'RELAY_MAX_TOKENS',
     disableThinkingEnv: 'RELAY_DISABLE_THINKING',
-    docs: 'docs/model/sub2api.md',
+    docs: 'docs/model/providers.md',
     note: '例如 Sub2API（https://relay.example.invalid/v1）。中转站拿不到不可变快照与官方请求 ID，只算兼容层，不计厂商数。',
   }),
   Object.freeze({

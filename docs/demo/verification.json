@@ -2,7 +2,7 @@
   "verifiedAt": "2026-12-03T14:07:55.737Z",
   "clientVersion": "4.1.123.e61f456f",
   "scope": "Schematic connectivity only; no PCB routing or whole-board validation",
-  "projectFile": "C:\\Users\\PUBLIC_USER\\Documents\\LCEDA-Pro\\projects\\BoardGuard-Pullup-Demo-20261203\\boardguard-pullup-demo-20261203.eprj3",
+  "projectFile": "[LOCAL_PATH]",
   "proposal": {
     "kind": "reconnect-pullup",
     "componentId": "gge2",
@@ -45,7 +45,7 @@
     "verifiedAt": "2026-12-03T14:18:35.398Z",
     "reopenedSavedLocalProject": true,
     "sameComponentPropertiesAndConnections": true,
-    "projectPath": "C:\\Users\\PUBLIC_USER\\Documents\\LCEDA-Pro\\projects\\BoardGuard-Pullup-Demo-20261203\\boardguard-pullup-demo-20261203.eprj3",
+    "projectPath": "[LOCAL_PATH]",
     "method": "Explicit DMT_Project.openProject(projectUuid) followed by page activation",
     "clientCompatibilityNote": "CLI --path did not bind a current project in the tested headless sessions; copied-snapshot opening was not verified. This note describes the 2026-12-03 run and is superseded by the 2026-12-04 ERC rerun, which opened copied snapshots (including a Chinese path with spaces) with the headless CLI; see docs/erc/README.md.",
     "supersededBy": "docs/erc/README.md"

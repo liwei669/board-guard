@@ -414,5 +414,9 @@
     "version": "0.2.1-rc.2",
     "result": "MISSING_CREDENTIAL: llm-deepseek",
     "modelCalled": false
+  },
+  "privacy": {
+    "date": "2026-12-05",
+    "policy": "Only public demonstration circuits and redacted technical evidence are distributed. Local paths and private development files are excluded."
   }
 }

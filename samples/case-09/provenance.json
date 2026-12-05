@@ -3,7 +3,7 @@
   "author": "external Codex（独立验证作者；本仓库未参与样例与缺陷位置设计）",
   "deliveredAt": "2026-12-04",
   "sourceDir": "external-delivery/validation-samples/case-09",
-  "importPolicy": "逐字节复制；交付目录里的每个文件都按 manifest.json 记录的 sha256/字节数复核后才进入仓库。",
+  "importPolicy": "Original delivery was verified before import. The current manifest describes the privacy-redacted public copy; original and published metadata hashes are recorded separately.",
   "manifest": {
     "file": "manifest.json",
     "sha256": "2867fd8f2a06ec3fe81364a47b2449ee3ad37bbdd9bba0c987b6f252e2bb8752",
@@ -14,5 +14,52 @@
     "config.json": "54b170b3cf44fd44a22433f12bb7064fe70d6bfad6fb0e275c15d659f9dec783",
     "expected.json": "64b5f2fa837b1743058767b8d3f11d7d3d0a9c2da51e60a8b33f1823fce171c8"
   },
-  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。"
+  "sourceNote": "外部作者的交付目录未入库；这里只保留入库后的相对位置，避免把本机绝对路径写进公开仓库。",
+  "privacyRedaction": {
+    "date": "2026-12-05",
+    "originalManifestSha256": "2867fd8f2a06ec3fe81364a47b2449ee3ad37bbdd9bba0c987b6f252e2bb8752",
+    "changes": [
+      {
+        "path": "input/filter-console.eprj3",
+        "originalSha256": "8a15e0add32c8523c0c5964cf984c9938098dae295350985e7049aa541c92ae7",
+        "publishedSha256": "140ea711c8349ebcaa225fcfdb39eed289c765c0d69485b827fe090a34c14231",
+        "reason": "Public-distribution privacy redaction: account ownership metadata and local machine paths removed; electrical primitives and pin-to-net connections were not changed. Original bytes are archived privately."
+      },
+      {
+        "path": "input/filter-console.eprj3",
+        "originalSha256": "140ea711c8349ebcaa225fcfdb39eed289c765c0d69485b827fe090a34c14231",
+        "publishedSha256": "5a16f2c205250c4fa02424797a0669fd05320e63bf5ca53fe127756eba6234ab",
+        "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+      },
+      {
+        "path": "input/pcb/pcb1.epcb2",
+        "originalSha256": "6aee6f0032c77497a81935fec629fdb71e9988f736d68b35c29d2bc471eecb1b",
+        "publishedSha256": "db3cf874274d92e6b0154275f3f0666161125ae2590fcf6f2f486a4a3514b032",
+        "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+      },
+      {
+        "path": "input/sch/Schematic1_1/p1.esch2",
+        "originalSha256": "34412c6d5295dda9e1f3fc7d6a4261323d25bbea5814602ed6bb22d90a4727d6",
+        "publishedSha256": "8abc6518d7cb7f6c2908a0f4fb267ef3a7f86bb46bceb9a18243628ee152ad0e",
+        "reason": "Privacy-only removal of original project modifier and embedded document account UUIDs. Circuit primitives, pin numbers and net connectivity remain unchanged; original source is retained privately."
+      },
+      {
+        "path": "input/pcb/pcb1.epcb2",
+        "originalSha256": "db3cf874274d92e6b0154275f3f0666161125ae2590fcf6f2f486a4a3514b032",
+        "publishedSha256": "6aee6f0032c77497a81935fec629fdb71e9988f736d68b35c29d2bc471eecb1b",
+        "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+      },
+      {
+        "path": "input/sch/Schematic1_1/p1.esch2",
+        "originalSha256": "8abc6518d7cb7f6c2908a0f4fb267ef3a7f86bb46bceb9a18243628ee152ad0e",
+        "publishedSha256": "34412c6d5295dda9e1f3fc7d6a4261323d25bbea5814602ed6bb22d90a4727d6",
+        "reason": "Privacy maintenance preserves public system-library attribution and 3D model ownership references; only actual project and personal account metadata is anonymized. Electrical and library component properties are preserved."
+      }
+    ],
+    "limitation": "Originally imported and checked byte-for-byte. This public copy has explicitly recorded metadata redactions; it is not claimed to be byte-identical to the private delivery."
+  },
+  "publicManifest": {
+    "file": "manifest.json",
+    "sha256": "3c768f978fb67c11763aa52fb902b97630efd053e55a6c547aa23fd3b5b2f92f"
+  }
 }
