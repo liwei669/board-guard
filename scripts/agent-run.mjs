@@ -32,7 +32,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { changePinNet, closeSessionsFor } from '../src/eda-write.mjs';
-import { evaluateGate, findingKey, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
+import { evaluateGate, findingKey, findingLocation, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
 
 const EXIT = { SOLVED: 0, FAILED: 1, PARTIAL: 2, REVIEW_REQUIRED: 3, NO_AUTO_FIX: 3, REJECTED: 4 };
 const REVIEW_SCRIPT = resolve(import.meta.dirname, 'review-project.mjs');
@@ -185,7 +185,7 @@ function renderMarkdown(result) {
       ['最终电气发现', String(final.findings)],
       ['最终待确认', String(final.unverified)],
       ['最终原理图 DRC', `${final.drc.violations} 条 / ${final.drc.items} 个图元`],
-      ['最终 PCB 差异', `${final.pcbFindings} 条（其中 ${final.pcbPendingSync.length} 条是本次修复造成的待同步引脚）`],
+      ['最终 PCB 差异', `${final.pcbFindings} 条（其中 ${final.pcbPendingSync.length} 条落在本次修复的引脚上；其余 ${final.pcbPreExisting ?? 0} 条是修复前就存在的）`],
       ['原工程是否被改动', originalUnchanged ? '否（逐文件哈希一致）' : '是（异常）'],
     ]),
     '',
@@ -206,7 +206,7 @@ function renderMarkdown(result) {
       lines.push(mdTable(['#', '规则', '发现位置', '动作', '理由'], candidates.map((candidate, index) => [
         index + 1,
         candidate.finding.rule,
-        `${candidate.finding.component}.${candidate.finding.pin}`,
+        `${findingLocation(candidate.finding)}`,
         `${candidate.action.designator}.${candidate.action.pin} ${candidate.action.fromNet} → ${candidate.action.toNet}`,
         candidate.finding.message,
       ])));
@@ -219,7 +219,7 @@ function renderMarkdown(result) {
     lines.push(mdTable(['步', '发现', '动作', '网表差异', '原理图 DRC', 'PCB DRC', '结果'], steps.map(stepReportRow)));
     lines.push('');
     for (const step of steps) {
-      lines.push(`### 第 ${step.index} 步：${step.candidate.finding.rule} @ ${step.candidate.finding.component}.${step.candidate.finding.pin}`, '');
+      lines.push(`### 第 ${step.index} 步：${step.candidate.finding.rule} @ ${findingLocation(step.candidate.finding)}`, '');
       lines.push(mdTable(['项', '值'], [
         ['动作', `${step.candidate.action.designator}.${step.candidate.action.pin}：\`${step.candidate.action.fromNet}\` → \`${step.candidate.action.toNet}\``],
         ['理由', step.candidate.finding.message || ''],
@@ -410,14 +410,19 @@ function main() {
     const originalUnchanged = manifestsEqual(originalManifest, hashManifest(projectRoot));
     const finalReport = report;
     const pcbFindings = finalReport.pcb?.findings || [];
-    const final = {
-      ...summarize(finalReport),
-      pcbPendingSync: pcbFindings.map(finding => ({
+    const allowedKeys = new Set(allowedPins.map(pin => `${pin.component}.${pin.pin}`));
+    const pcbPendingSync = pcbFindings
+      .filter(finding => allowedKeys.has(`${finding.component}.${finding.pin}`))
+      .map(finding => ({
         key: `${finding.component}.${finding.pin}`,
         rule: finding.rule,
         schematicNet: finding.schematicNet,
         pcbNet: finding.pcbNet,
-      })),
+      }));
+    const final = {
+      ...summarize(finalReport),
+      pcbPendingSync,
+      pcbPreExisting: pcbFindings.length - pcbPendingSync.length,
     };
     const result = {
       generatedAt: new Date().toISOString(),

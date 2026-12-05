@@ -27,9 +27,20 @@ export const AGENT_STOP_REASONS = [
   'DRY_RUN',          // 只列候选，不动工程
 ];
 
-/** 电气发现的稳定键：规则 + 位置。 */
+/** 电气发现的稳定键：优先用发现自带的 key（多器件发现需要区分总线），否则规则 + 位置。 */
 export function findingKey(finding) {
+  if (typeof finding?.key === 'string' && finding.key) return finding.key;
   return [finding?.rule ?? '', finding?.component ?? '', finding?.pin ?? ''].join('|');
+}
+
+/** 发现位置的展示文本：单器件用 `位号.引脚`，多器件发现用位号列表。 */
+export function findingLocation(finding) {
+  if (!finding) return '';
+  if (finding.component) {
+    return String(finding.pin ?? '') === '' ? String(finding.component) : `${finding.component}.${finding.pin}`;
+  }
+  if (Array.isArray(finding.components)) return finding.components.join('+');
+  return '';
 }
 
 /** 引脚到网络的映射，键为 `位号.引脚号`。 */
@@ -72,6 +83,12 @@ export function selectCandidates(report) {
   if (!audit || !Array.isArray(audit.findings) || !Array.isArray(audit.proposals)) return [];
   return audit.proposals.map((proposal, index) => {
     const finding = audit.findings.find(candidate => {
+      if (proposal.kind === 'relocate-address-pin') {
+        return candidate.rule === 'I2C_ADDRESS_CONFLICT'
+          && Array.isArray(candidate.components) && candidate.components.includes(proposal.component)
+          && candidate.sdaNet === proposal.busSda && candidate.sclNet === proposal.busScl
+          && candidate.address7Bit === proposal.address7Bit;
+      }
       if (candidate.component === proposal.component && String(candidate.pin) === String(proposal.pin)) return true;
       return candidate.resistor === proposal.component && String(candidate.resistorPin) === String(proposal.pin);
     });
@@ -181,7 +198,7 @@ export function stepReportRow(step) {
   const check = name => (step.gate.checks[name]?.ok ? '过' : '不过');
   return [
     step.index,
-    `${candidate.finding.rule} @ ${candidate.finding.component}.${candidate.finding.pin}`,
+    `${candidate.finding.rule} @ ${findingLocation(candidate.finding)}`,
     `${candidate.action.designator}.${candidate.action.pin} ${candidate.action.fromNet} → ${candidate.action.toNet}`,
     check('netlistDelta'),
     check('schematicDrcNotWorse'),

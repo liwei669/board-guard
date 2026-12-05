@@ -627,7 +627,8 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
           checkedI2cTargets++;
           targets.push({
             component, sda: sda.net, scl: scl.net, addresses: [lowAddress, highAddress], ambiguous: true,
-            addressNet: address.net, evidence: profile.evidence,
+            addressNet: address.net, addressPin: address.number, addressOptions: profile.addressOptions,
+            supplyNet: supply.net, role: null, evidence: profile.evidence,
           });
           continue;
         }
@@ -636,7 +637,11 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
         continue;
       }
       checkedI2cTargets++;
-      targets.push({ component, sda: sda.net, scl: scl.net, addresses: [resolved], address: resolved, ambiguous: false, evidence: profile.evidence });
+      targets.push({
+        component, sda: sda.net, scl: scl.net, addresses: [resolved], address: resolved, ambiguous: false,
+        addressNet: address.net, addressPin: address.number, addressOptions: profile.addressOptions,
+        supplyNet: supply.net, role, evidence: profile.evidence,
+      });
     }
     const groups = new Map();
     const ambiguousTargets = [];
@@ -646,16 +651,50 @@ export function auditNetlist(input, config, profiles = defaultProfiles) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(target);
     }
+    const zeroRailCandidates = Object.entries(rails)
+      .filter(([, voltage]) => voltage === 0)
+      .map(([net]) => ({ net, pins: connections.get(net)?.length || 0 }))
+      .filter(rail => rail.pins > 0)
+      .sort((a, b) => b.pins - a.pins || a.net.localeCompare(b.net));
     for (const group of groups.values()) {
       if (group.length < 2) continue;
       const components = group.map(target => target.component.designator).sort();
       findings.push({
         rule: 'I2C_ADDRESS_CONFLICT', severity: 'error',
+        key: `I2C_ADDRESS_CONFLICT|${components.join('+')}|${group[0].sda}/${group[0].scl}@${group[0].address}`,
         components, address7Bit: group[0].address, sdaNet: group[0].sda, sclNet: group[0].scl,
         message: `${components.join(', ')} share ${group[0].sda}/${group[0].scl} and all respond to ${group[0].address}.`,
         qualification: 'Conflict holds only for populated targets on one declared bus segment with no multiplexer or isolation modeled; bus signalling is not simulated.',
         evidence: group[0].evidence,
       });
+      // A second, still bounded repair family: when exactly two resolved targets
+      // collide on one bus and one of them has its address pin tied to a declared
+      // rail, flipping that pin to the opposite declared level gives an address no
+      // other target on the bus uses. Only one such proposal per bus is emitted.
+      if (group.length !== 2) continue;
+      const busTargets = targets.filter(target => target.sda === group[0].sda && target.scl === group[0].scl);
+      const usedAddresses = new Set();
+      for (const target of busTargets) for (const address of target.addresses) usedAddresses.add(address);
+      const ordered = [...group].sort((a, b) => a.component.designator.localeCompare(b.component.designator));
+      for (const target of ordered) {
+        if (target.role !== 'gnd' && target.role !== 'vplus') continue;
+        if (!target.addressOptions || !target.addressPin) continue;
+        const altRole = target.role === 'gnd' ? 'vplus' : 'gnd';
+        const altAddress = target.addressOptions[altRole];
+        if (!altAddress || usedAddresses.has(altAddress)) continue;
+        const toNet = target.role === 'gnd' ? target.supplyNet : zeroRailCandidates[0]?.net;
+        if (!toNet || toNet === target.addressNet) continue;
+        proposals.push({
+          kind: 'relocate-address-pin', componentId: target.component.id,
+          component: target.component.designator, pin: target.addressPin,
+          fromNet: target.addressNet, toNet, toAddress: altAddress,
+          busSda: group[0].sda, busScl: group[0].scl, address7Bit: group[0].address,
+          expectedFingerprint: netlistFingerprint(input),
+          reason: `把 ${target.component.designator} 的地址脚 ${target.addressPin} 从 ${target.addressNet} 改到 ${toNet}：地址 ${group[0].address} → ${altAddress}，同总线没有其他目标占用 ${altAddress}。`,
+          evidence: target.evidence,
+        });
+        break;
+      }
     }
     const reportedAmbiguous = new Set();
     const resolvedAmbiguous = new Set();

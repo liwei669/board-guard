@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateGate, findingKey, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
+import { evaluateGate, findingKey, findingLocation, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
 
 // 最小可用的嘉立创 2.0.0 网表：pinNets 形如 { 'R1.1': '5V', 'U1.18': 'I2C_SDA' }
 function makeNetlist(pinNets) {
@@ -215,4 +215,91 @@ test('报告行：把目标、动作与六项闸门排成一行', () => {
 test('findingKey：规则 + 位置，缺失字段用空串', () => {
   assert.equal(findingKey({ rule: 'X', component: 'U1', pin: '2' }), 'X|U1|2');
   assert.equal(findingKey({ rule: 'X', component: 'U1' }), 'X|U1|');
+});
+
+test('findingKey：多器件发现优先用自带 key，避免不同总线的冲突互相覆盖', () => {
+  const finding = { rule: 'I2C_ADDRESS_CONFLICT', components: ['U5', 'U6'], key: 'I2C_ADDRESS_CONFLICT|U5+U6|SDA/SCL@0x48' };
+  assert.equal(findingKey(finding), 'I2C_ADDRESS_CONFLICT|U5+U6|SDA/SCL@0x48');
+  assert.equal(findingKey({ rule: 'X', component: '', pin: '', key: '' }), 'X||');
+});
+
+test('findingLocation：单器件打印位号.引脚，多器件发现打印位号列表', () => {
+  assert.equal(findingLocation({ component: 'U1', pin: '18' }), 'U1.18');
+  assert.equal(findingLocation({ component: 'U1' }), 'U1');
+  assert.equal(findingLocation({ components: ['U5', 'U6'] }), 'U5+U6');
+  assert.equal(findingLocation({}), '');
+});
+
+const i2cFinding = {
+  rule: 'I2C_ADDRESS_CONFLICT',
+  components: ['U5', 'U6'],
+  address7Bit: '0x48',
+  sdaNet: 'I2C_SDA',
+  sclNet: 'I2C_SCL',
+  key: 'I2C_ADDRESS_CONFLICT|U5+U6|I2C_SDA/I2C_SCL@0x48',
+  message: 'U5, U6 share I2C_SDA/I2C_SCL and all respond to 0x48.',
+};
+const i2cProposal = {
+  kind: 'relocate-address-pin',
+  componentId: 'gge5',
+  component: 'U5',
+  pin: '4',
+  fromNet: 'VSS',
+  toNet: 'P3V3',
+  busSda: 'I2C_SDA',
+  busScl: 'I2C_SCL',
+  address7Bit: '0x48',
+  toAddress: '0x49',
+  expectedFingerprint: 'fingerprint',
+  reason: '把 U5 的地址脚 4 从 VSS 改到 P3V3。',
+};
+
+test('候选：I2C 地址冲突按总线 + 地址匹配多器件发现，动作落在地址脚', () => {
+  const report = {
+    audit: { findings: [i2cFinding], unverified: [], proposals: [i2cProposal] },
+    eda: { drcViolations: 0, drcItems: 0, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    pcb: { findings: [] },
+  };
+  const candidates = selectCandidates(report);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].finding, i2cFinding);
+  assert.equal(candidates[0].findingKey, i2cFinding.key);
+  assert.deepEqual(candidates[0].action, { designator: 'U5', pin: '4', fromNet: 'VSS', toNet: 'P3V3' });
+});
+
+test('候选：I2C 提案的总线或地址对不上 → 不选，避免错配', () => {
+  for (const proposal of [
+    { ...i2cProposal, busSda: 'OTHER_SDA' },
+    { ...i2cProposal, address7Bit: '0x50' },
+    { ...i2cProposal, component: 'U7' },
+  ]) {
+    const report = { audit: { findings: [i2cFinding], unverified: [], proposals: [proposal] } };
+    assert.deepEqual(selectCandidates(report), [], JSON.stringify(proposal));
+  }
+});
+
+test('闸门：改接地址脚（VSS → P3V3）也只允许这一个引脚变化', () => {
+  const beforeI2c = makeNetlist({ 'U5.1': 'I2C_SCL', 'U5.4': 'VSS', 'U5.5': 'P3V3', 'U5.6': 'I2C_SDA', 'U6.4': 'VSS' });
+  const afterI2c = makeNetlist({ 'U5.1': 'I2C_SCL', 'U5.4': 'P3V3', 'U5.5': 'P3V3', 'U5.6': 'I2C_SDA', 'U6.4': 'VSS' });
+  const report = {
+    audit: { findings: [i2cFinding], unverified: [], proposals: [i2cProposal] },
+    eda: { drcViolations: 2, drcItems: 10, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    pcb: { findings: [] },
+  };
+  const after = {
+    audit: { findings: [], unverified: [], proposals: [] },
+    eda: { drcViolations: 2, drcItems: 10, pcbDrcViolations: 0, pcbDrcIncomplete: false },
+    pcb: { findings: [] },
+  };
+  const gate = evaluateGate({
+    beforeReport: report,
+    afterReport: after,
+    candidate: selectCandidates(report)[0],
+    beforeNetlist: beforeI2c,
+    afterNetlist: afterI2c,
+  });
+  assert.equal(gate.passed, true, gate.reasons.join('；'));
+  const row = stepReportRow({ index: 1, candidate: selectCandidates(report)[0], gate, accepted: true });
+  assert.match(row[1], /I2C_ADDRESS_CONFLICT @ U5\+U6/);
+  assert.match(row[2], /U5\.4 VSS → P3V3/);
 });

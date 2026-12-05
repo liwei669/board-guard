@@ -142,3 +142,28 @@ test('the three new rules stay opt-in and do not change the default rule set', (
   assert.deepEqual(report.coverage.rules, ['PULLUP_OVERVOLTAGE']);
   assert.deepEqual(report.findings, []);
 });
+
+test('two resolved targets on one bus get a bounded relocate-address-pin proposal', () => {
+  const report = audit(busBoard('VSS', 'VSS'), ['I2C_ADDRESS_CONFLICT']);
+  assert.equal(report.status, 'ISSUES_FOUND');
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.proposals.length, 1);
+  const [proposal] = report.proposals;
+  assert.equal(proposal.kind, 'relocate-address-pin');
+  assert.equal(proposal.component, 'U701');
+  assert.equal(proposal.pin, '4');
+  assert.equal(proposal.fromNet, 'VSS');
+  assert.equal(proposal.toNet, 'P3V3');
+  assert.equal(proposal.address7Bit, '0x48');
+  assert.equal(proposal.toAddress, '0x49');
+  assert.equal(proposal.busSda, 'I2C_SDA');
+  assert.equal(proposal.busScl, 'I2C_SCL');
+  assert.ok(proposal.expectedFingerprint);
+  assert.match(proposal.reason, /U701/);
+});
+
+test('an ambiguous address-pin conflict never gets an automatic proposal', () => {
+  const report = audit(busBoard('VSS', 'TEMP_ALERT'), ['I2C_ADDRESS_CONFLICT']);
+  assert.equal(report.findings.length, 1);
+  assert.deepEqual(report.proposals, []);
+});
