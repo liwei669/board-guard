@@ -41,10 +41,20 @@ export function manifestDigest(manifest) {
 }
 export const directoryDigest = root => manifestDigest(fileManifest(root));
 
-export function atomicJson(file, data) {
+export function atomicJson(file, data, { rename = renameSync, wait = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) } = {}) {
   mkdirSync(dirname(file), { recursive: true });
   const temp = `${file}.${randomUUID()}.tmp`;
-  try { writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' }); renameSync(temp, file); }
+  try {
+    writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
+    for (let attempt = 0; ; attempt++) {
+      try { rename(temp, file); break; }
+      catch (error) {
+        // Windows 杀毒/索引程序短暂占用时，保留旧目标而不是先删掉；总等待不超过 0.7 秒。
+        if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt >= 7) throw error;
+        wait(25 * (attempt + 1));
+      }
+    }
+  }
   finally { if (existsSync(temp)) unlinkSync(temp); }
 }
 

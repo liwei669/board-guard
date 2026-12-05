@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, symlinkSync, renameSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assertDisjoint, ownOutput, directoryDigest, copyVerified, runTransaction, recoverPending, atomicJson, acquireRunLock } from '../src/project-snapshot.mjs';
@@ -14,6 +14,22 @@ function fixture(t) {
   const digest = directoryDigest(source); copyVerified(source, projectDir, digest);
   return { root, source, workspace, projectDir, digest, snapshotDir: workspace.child('snapshots', 'step-1') };
 }
+
+test('Windows 暂时占用原子目标时有界重试，成功前不删除旧日志', t => {
+  const f = fixture(t); const path = f.workspace.child('journal.json'); atomicJson(path, { old: true }); let attempts = 0;
+  atomicJson(path, { next: true }, { wait: () => {}, rename: (a, b) => {
+    if (++attempts < 3) { assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), { old: true }); throw Object.assign(new Error('locked'), { code: 'EPERM' }); }
+    renameSync(a, b);
+  } });
+  assert.equal(attempts, 3); assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), { next: true });
+});
+
+test('持续占用不能伪装为落盘成功，也不会损坏旧日志或泄漏临时文件', t => {
+  const f = fixture(t); const path = f.workspace.child('journal.json'); atomicJson(path, { old: true }); let attempts = 0;
+  assert.throws(() => atomicJson(path, { next: true }, { wait: () => {}, rename: () => { attempts++; throw Object.assign(new Error('locked'), { code: 'EPERM' }); } }), /locked/);
+  assert.equal(attempts, 8); assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), { old: true });
+  assert.ok(!readdirSync(f.workspace.root).some(n => n.endsWith('.tmp')));
+});
 
 test('输出重叠在创建目录前拒绝', t => {
   const f = fixture(t); const bad = join(f.source, 'out');
