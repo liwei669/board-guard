@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * agent-run.mjs —— 有界自主修复闭环：审查 → 修 → 复检 → 闸门 → 保留/回滚
+ * agent-run.mjs —— 有界修复：找到问题 → 总结 → 出修改建议 → 人确认后才改
  *
- * 和「人/宿主逐步命令工具」的区别只有一点：给一个目标（这块板尽量修干净），
- * 之后的选哪条、改哪根线、改完算不算数，由这个脚本自己连续决定，不需要逐步指令。
+ * 默认只出方案（plan）：审查后把问题、修改建议、依据、复检要求写成 repair-plan.json /
+ * repair-plan.md，一个字节都不写；人确认后加 --apply <方案> 才执行修改。
+ * 权限在人：自查（只看方案）还是自动修复，由人显式选择，不是脚本自作主张。
  *
- * 边界（必须同时成立才允许动手）：
+ * 执行边界（必须同时成立才允许动手）：
  *   1. 只有 src/audit.mjs 已经给出确定性修复提案（proposals）的发现才会被选中；
  *      没有提案的发现一律不动，报告里写「需人工/模型」。
  *   2. 只改副本：整目录复制到 out/agent-run/<时间戳>/project，原工程用 SHA-256
@@ -16,15 +17,18 @@
  *      不改拓扑；PCB 不同步，差异在报告里单列。
  *
  * 用法：
- *   node scripts/agent-run.mjs <工程.eprj3> <config.json> [选项]
+ *   node scripts/agent-run.mjs <工程.eprj3> <config.json> [选项]              # 默认：只出方案
+ *   node scripts/agent-run.mjs <工程.eprj3> <config.json> --apply <方案>     # 人确认后执行
  *
  * 选项：
  *   --out <目录>       输出目录，默认 out/agent-run/<yyyyMMdd-HHmmss>
  *   --max-steps <n>    最多尝试修几个发现，默认 3
- *   --dry-run          只做一次审查并列出可自动修项，不写回
+ *   --apply <方案>     执行 repair-plan.json；会核对工程与配置的 SHA-256，对不上就拒绝
+ *   --plan-only        显式只出方案（默认行为）
+ *   --dry-run          旧参数，等同于 --plan-only
  *
- * 退出码：0 = 自力修完（电气发现 0）；2 = 修了但仍剩发现（无提案/到上限）；
- *         3 = 没有可自动修项；4 = 闸门拒绝或写回失败，已回滚；1 = 执行失败。
+ * 退出码：0 = 方案已生成 / 自力修完（电气发现 0）；2 = 修了但仍剩发现（无提案/到上限/待确认）；
+ *         3 = 没有可自动修项 / 需人工确认；4 = 闸门拒绝、写回失败或方案失效，已回滚；1 = 执行失败。
  */
 
 import { spawnSync } from 'node:child_process';
@@ -33,12 +37,13 @@ import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { changePinNet, closeSessionsFor } from '../src/eda-write.mjs';
 import { evaluateGate, findingKey, findingLocation, pinNetDelta, selectCandidates, stepReportRow } from '../src/agent-loop.mjs';
+import { buildRepairPlan, renderRepairPlanMarkdown, verifyPlan } from '../src/repair-plan.mjs';
 
 const EXIT = { SOLVED: 0, FAILED: 1, PARTIAL: 2, REVIEW_REQUIRED: 3, NO_AUTO_FIX: 3, REJECTED: 4 };
 const REVIEW_SCRIPT = resolve(import.meta.dirname, 'review-project.mjs');
 
 function parseArgs(argv) {
-  const args = { project: null, config: null, out: null, maxSteps: 3, dryRun: false, help: false };
+  const args = { project: null, config: null, out: null, maxSteps: 3, dryRun: false, planOnly: false, apply: null, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--help' || token === '-h') { args.help = true; continue; }
@@ -49,7 +54,9 @@ function parseArgs(argv) {
       continue;
     }
     const key = token.slice(2);
-    if (key === 'dry-run') { args.dryRun = true; continue; }
+    if (key === 'dry-run') { args.dryRun = true; args.planOnly = true; continue; }
+    if (key === 'plan-only') { args.planOnly = true; continue; }
+    if (key === 'apply') { args.apply = argv[i + 1]; i += 1; if (!args.apply) throw new Error('--apply 需要方案文件路径'); continue; }
     if (key === 'out') { args.out = argv[i + 1]; i += 1; continue; }
     if (key === 'max-steps') { args.maxSteps = Number(argv[i + 1]); i += 1; continue; }
     throw new Error(`未知选项：${token}`);
@@ -58,7 +65,11 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  return 'usage: node scripts/agent-run.mjs <project.eprj3> <config.json> [--out dir] [--max-steps 3] [--dry-run]';
+  return [
+    'usage: node scripts/agent-run.mjs <project.eprj3> <config.json> [--out dir] [--max-steps 3]',
+    '       node scripts/agent-run.mjs <project.eprj3> <config.json> --apply <repair-plan.json>',
+    '默认只出修复方案（不写工程）；确认方案后用 --apply 执行。',
+  ].join('\n');
 }
 
 function timestamp() {
@@ -93,6 +104,14 @@ function hashManifest(root) {
     manifest.set(resolve(file).slice(resolve(root).length + 1).replace(/\\/g, '/'), sha256(readFileSync(file)));
   }
   return manifest;
+}
+
+/** 清单的稳定摘要：按相对路径排序后逐行拼接再哈希，用来写进方案并校验工程未变。 */
+function manifestDigest(manifest) {
+  const lines = [...manifest.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, 'en'))
+    .map(([path, hash]) => `${path}\u0000${hash}`);
+  return sha256(lines.join('\n'));
 }
 
 function manifestsEqual(a, b) {
@@ -327,6 +346,34 @@ function main() {
   const projectCopy = join(projectDir, basename(projectAbs));
 
   const originalManifest = hashManifest(projectRoot);
+  const originalManifestDigest = manifestDigest(originalManifest);
+  const configDigest = sha256(readFileSync(configAbs));
+
+  // 人确认过才允许进入写回路径：先校验方案文件本身，再决定是否复制/开工程。
+  // 方案与当前工程/配置对不上就立刻失败，连副本都不复制。
+  let plan = null;
+  let planPath = null;
+  const approved = new Set();
+  const approvedActions = new Map();
+  if (args.apply) {
+    planPath = resolve(args.apply);
+    if (!existsSync(planPath)) { console.error(`方案文件不存在：${planPath}`); return EXIT.FAILED; }
+    try {
+      plan = JSON.parse(readFileSync(planPath, 'utf8'));
+    } catch (error) {
+      console.error(`方案文件解析失败：${error?.message || error}`);
+      return EXIT.FAILED;
+    }
+    const problems = verifyPlan(plan, { projectManifestDigest: originalManifestDigest, configSha256: configDigest });
+    if (problems.length) { console.error(`方案不可用（未执行任何修改）：${problems.join('；')}`); return EXIT.FAILED; }
+    if (!plan.steps.length) { console.error('方案里没有可执行的修改，未执行'); return EXIT.FAILED; }
+    for (const step of plan.steps) {
+      approved.add(step.findingKey);
+      approvedActions.set(step.findingKey, step.action);
+    }
+    console.log(`[agent-run] 已确认方案：批准 ${plan.steps.length} 条修改`);
+  }
+
   rmSync(projectDir, { recursive: true, force: true });
   cpSync(projectRoot, projectDir, { recursive: true });
 
@@ -346,13 +393,42 @@ function main() {
     candidates = selectCandidates(report);
     console.log(`[agent-run] 初始审查：发现 ${report.audit.findings.length} 条，可自动修 ${candidates.length} 条`);
 
-    if (args.dryRun) {
-      stopReason = 'DRY_RUN';
+    const mode = args.apply ? 'apply' : 'plan';
+
+    if (mode === 'plan') {
+      plan = buildRepairPlan({
+        project: projectAbs,
+        config: configAbs,
+        projectManifestDigest: originalManifestDigest,
+        configSha256: configDigest,
+        report,
+        candidates,
+      });
+      planPath = join(outDir, 'repair-plan.json');
+      plan.applyHint = `node scripts/agent-run.mjs "${projectAbs}" "${configAbs}" --out "${outDir}" --apply "${planPath}"`;
+      writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`, 'utf8');
+      writeFileSync(join(outDir, 'repair-plan.md'), renderRepairPlanMarkdown(plan), 'utf8');
+      console.log(`[agent-run] 方案已生成：可自动修 ${plan.summary.autoFixable} 条，需人工 ${plan.summary.needsHuman} 条；工程未修改`);
+      console.log(`[agent-run] 确认后执行：node scripts/agent-run.mjs "${projectAbs}" "${configAbs}" --out "${outDir}" --apply "${planPath}"`);
+      stopReason = 'PLAN_READY';
     } else {
+      console.log('[agent-run] 方案校验通过，开始执行');
+
       for (let index = 0; index < args.maxSteps; index += 1) {
-        candidates = selectCandidates(report);
+        candidates = selectCandidates(report).filter(candidate => approved.has(candidate.findingKey));
         if (!candidates.length) break;
         const candidate = candidates[0];
+        const planned = approvedActions.get(candidate.findingKey);
+        const sameAction = planned
+          && planned.designator === candidate.action.designator
+          && String(planned.pin) === String(candidate.action.pin)
+          && planned.fromNet === candidate.action.fromNet
+          && planned.toNet === candidate.action.toNet;
+        if (!sameAction) {
+          stopReason = 'PLAN_MISMATCH';
+          console.error(`[agent-run] 候选与已批准方案不一致：${candidate.findingKey}，停止执行（未写回）`);
+          break;
+        }
         const stepIndex = index + 1;
         const snapshotPath = join(outDir, 'snapshots', `step-${stepIndex}`);
         rmSync(snapshotPath, { recursive: true, force: true });
@@ -399,10 +475,12 @@ function main() {
         console.log(`[agent-run] 第 ${stepIndex} 步保留：${candidate.finding.rule} → ${candidate.action.designator}.${candidate.action.pin} ${candidate.action.fromNet}→${candidate.action.toNet}；剩余发现 ${report.audit.findings.length} 条`);
       }
 
-      candidates = selectCandidates(report);
+      const remainingAll = selectCandidates(report);
+      candidates = remainingAll.filter(candidate => approved.has(candidate.findingKey));
       if (!stopReason) {
         if (report.audit.findings.length === 0) stopReason = (report.audit.unverified || []).length ? 'REVIEW_REQUIRED' : 'SOLVED';
         else if (candidates.length) stopReason = 'LIMIT_REACHED';
+        else if (remainingAll.length) stopReason = 'AWAITING_APPROVAL';
         else stopReason = 'NO_AUTO_FIX';
       }
     }
@@ -432,6 +510,9 @@ function main() {
       projectCopy,
       maxSteps: args.maxSteps,
       dryRun: args.dryRun,
+      mode,
+      planPath,
+      approvedSteps: planPath ? plan?.steps?.length ?? 0 : 0,
       stopReason,
       exitCode: null,
       originalUnchanged,
@@ -469,7 +550,9 @@ function main() {
     else if (stopReason === 'NO_AUTO_FIX') exitCode = steps.some(step => step.accepted) ? EXIT.PARTIAL : EXIT.NO_AUTO_FIX;
     else if (stopReason === 'LIMIT_REACHED') exitCode = EXIT.PARTIAL;
     else if (stopReason === 'GATE_REJECTED' || stopReason === 'WRITEBACK_FAILED') exitCode = EXIT.REJECTED;
-    else if (stopReason === 'DRY_RUN') exitCode = EXIT.SOLVED;
+    else if (stopReason === 'PLAN_READY' || stopReason === 'DRY_RUN') exitCode = EXIT.SOLVED;
+    else if (stopReason === 'AWAITING_APPROVAL') exitCode = steps.some(step => step.accepted) ? EXIT.PARTIAL : EXIT.REVIEW_REQUIRED;
+    else if (stopReason === 'PLAN_MISMATCH') exitCode = EXIT.REJECTED;
 
     result.exitCode = exitCode;
     writeFileSync(join(outDir, 'agent-run.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
