@@ -17,6 +17,7 @@
     "agent": "node scripts/agent-bridge.mjs",
     "batch": "node scripts/agent-batch.mjs",
     "preflight": "node scripts/preflight.mjs",
+    "report": "node scripts/collect-report.mjs",
     "mcp": "node scripts/mcp-server.mjs",
     "test:agent": "node --test tests/agent-tools.test.mjs",
     "erc:demo": "node scripts/erc-check.mjs docs/demo/before-project/boardguard-pullup-demo-20261203.eprj3 out/erc-before.json && node scripts/erc-check.mjs docs/demo/after-project/boardguard-pullup-demo-20261203.eprj3 out/erc-after.json && node scripts/erc-diff.mjs out/erc-before.json out/erc-after.json"
